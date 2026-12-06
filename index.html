@@ -21,7 +21,7 @@
 <div id="app" class="app-shell" hidden>
 <header class="topbar">
   <a class="brand" href="#" aria-label="DARNA MALL"><img src="./Logodanrnamall.png" alt="DARNA MALL"></a>
-  <div class="top-actions"><button id="langBtn" class="language" type="button">عربي</button><button class="icon-btn" type="button" aria-label="Notifications">♧</button><button class="avatar" type="button" aria-label="Mon compte">●</button></div>
+  <div class="top-actions"><button id="menuBtn" class="icon-btn menu-trigger" type="button" aria-label="Menu">☰</button><button id="langBtn" class="language" type="button">عربي</button><button class="icon-btn" type="button" aria-label="Notifications">♧</button><button class="avatar" type="button" aria-label="Mon compte">●</button></div>
 </header>
 <main>
   <section class="welcome">
@@ -64,6 +64,17 @@
 <nav class="bottom-nav"><a class="nav-item selected" href="#"><span>⌂</span><small data-i18n="home">Accueil</small></a><button class="nav-item" id="chatNav" type="button"><span>▱</span><small data-i18n="chat">Chat</small></button><button class="add-button" id="addBtn" aria-label="Ajouter">＋</button><button class="nav-item" id="storeNav"><span>▤</span><small data-i18n="myShop">Ma boutique</small></button><button class="nav-item" id="accountNav"><span>○</span><small data-i18n="account">Compte</small></button></nav>
 <footer class="site-footer"><span>© 2026 DARNA MALL</span><span data-i18n="footer">Le marché près de vous</span></footer>
 </div>
+<div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+<aside id="sideDrawer" class="side-drawer" aria-label="Menu principal" aria-hidden="true">
+  <div class="drawer-head"><img src="./Logodanrnamall.png" alt="DARNA MALL"><button id="drawerClose" type="button" aria-label="Fermer">×</button></div>
+  <p class="drawer-caption">DARNA MALL · MENU</p>
+  <button class="drawer-link" data-page="support" type="button"><span>◉</span><span data-i18n="support">Support technique</span><b>›</b></button>
+  <button class="drawer-link" data-page="about" type="button"><span>ⓘ</span><span data-i18n="about">À propos de l’application</span><b>›</b></button>
+  <button class="drawer-link" data-page="settings" type="button"><span>⚙</span><span data-i18n="appSettings">Paramètres de l’application</span><b>›</b></button>
+  <button class="drawer-link" data-page="notifications" type="button"><span>♧</span><span data-i18n="notificationSettings">Paramètres des notifications</span><b>›</b></button>
+  <button id="drawerTheme" class="drawer-link" type="button"><span>☾</span><span data-i18n="darkMode">Mode sombre</span><b class="drawer-switch" id="themeState">OFF</b></button>
+  <div class="drawer-bottom"><span>© 2026 DARNA MALL</span><span data-i18n="footer">Le marché près de vous</span></div>
+</aside>
 <div id="viewLayer" class="view-layer" hidden><section class="view-panel" role="dialog" aria-modal="true" aria-labelledby="viewTitle"><button id="viewClose" class="view-close" type="button" aria-label="Fermer">×</button><div id="viewContent"></div></section></div>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <script src="./app.js"></script>
