@@ -20,10 +20,13 @@ function setLanguage(lang){
  document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(translations[lang][key])el.innerHTML=translations[lang][key]});
  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const key=el.dataset.i18nPlaceholder;if(translations[lang][key])el.placeholder=translations[lang][key]});
  document.getElementById("languageToggle").textContent=lang==="fr"?"العربية":"Français";
+ document.querySelectorAll("[data-footer-fr]").forEach(el=>{el.textContent=el.dataset[lang==="ar"?"footerAr":"footerFr"]||el.dataset.footerFr;});
+ document.documentElement.dataset.language=lang;
 }
 document.getElementById("languageToggle").addEventListener("click",()=>setLanguage(currentLanguage==="fr"?"ar":"fr"));
 const mallLanguage=document.getElementById("mallLanguage");if(mallLanguage)mallLanguage.addEventListener("click",()=>setLanguage(currentLanguage==="fr"?"ar":"fr"));
 document.getElementById("year").textContent=new Date().getFullYear();
+const mallYear=document.getElementById("mallYear");if(mallYear)mallYear.textContent=new Date().getFullYear();
 setLanguage(currentLanguage);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 
@@ -45,12 +48,12 @@ document.getElementById("merchantCreate")?.addEventListener("click",merchantNoti
 
 
 
-/* Play the branded splash on each app launch, then reveal the public mall. */
+/* Branded splash: reveal the new mall home after the intro. */
 (function launchSplash(){
  const splash=document.getElementById("appSplash");
  if(!splash)return;
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const duration=reduced?900:3100;
+ const duration=reduced?700:2600;
  window.setTimeout(()=>{splash.classList.add("is-leaving");window.setTimeout(()=>{splash.remove();showMallHome();},800)},duration);
 })();
 
