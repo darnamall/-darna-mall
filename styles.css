@@ -151,8 +151,26 @@ body.dark-mode.seller-fullscreen .view-layer{background:var(--paper)}
 .seller-product-thumb{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:10px;background:#e9eee7}
 .seller-product-no-image{display:grid;place-items:center;color:var(--green);font-size:22px}
 
-/* Hide the static sponsored demo until real paid placements are connected */
-.featured-showcase{display:none!important}
 .seller-product-controls{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
 .seller-product-controls .secondary-action{padding:7px 9px;font-size:10px}
 .store-product-art{object-fit:cover}
+
+
+/* À LA UNE — empty animated showcase banner, ready for future sponsored content */
+.featured-banner{margin:28px 0 8px;padding:18px 20px;border-radius:18px;overflow:hidden;background:linear-gradient(115deg,#123d32,#245b48 58%,#b99a61);color:#fff;box-shadow:0 12px 30px #123d3220;position:relative}
+.featured-banner:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;right:-48px;top:-105px;box-shadow:0 0 0 22px #ffffff08,0 0 0 45px #ffffff06;pointer-events:none}
+.featured-banner-head{display:flex;align-items:center;gap:9px;position:relative;z-index:1}
+.featured-banner-head strong{font-size:11px;letter-spacing:.15em}
+.featured-banner-dot{width:8px;height:8px;border-radius:50%;background:#e9d6ad;box-shadow:0 0 0 5px #ffffff20}
+.featured-banner-coming{margin-left:auto;font-size:9px;letter-spacing:.16em;color:#ead8b2;font-weight:800}
+.featured-marquee{overflow:hidden;margin:17px -20px 12px;border-top:1px solid #ffffff30;border-bottom:1px solid #ffffff30;padding:12px 0;position:relative}
+.featured-marquee-track{display:flex;align-items:center;gap:30px;width:max-content;animation:darna-marquee 22s linear infinite}
+.featured-marquee-track span{font-size:clamp(15px,3vw,21px);font-weight:800;letter-spacing:.08em;white-space:nowrap;color:#fff}
+.featured-banner>p{margin:0;font-size:11px;color:#e4eee8;position:relative;z-index:1}
+@keyframes darna-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body.rtl .featured-banner{text-align:right}
+body.rtl .featured-banner-coming{margin-left:0;margin-right:auto}
+@media(prefers-reduced-motion:reduce){.featured-marquee-track{animation:none}}
+.seller-loading{height:110px;display:grid;place-items:center}
+.seller-loading span{width:34px;height:34px;border:3px solid #dce6dc;border-top-color:var(--green);border-radius:50%;animation:seller-spin .8s linear infinite}
+@keyframes seller-spin{to{transform:rotate(360deg)}}
