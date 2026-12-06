@@ -8,10 +8,13 @@ let lang=localStorage.getItem('darna-lang')||'fr';
 function applyLanguage(){const t=translations[lang];document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');$$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});$$('[data-placeholder]').forEach(el=>el.placeholder=t[el.dataset.placeholder]||'');$('#langBtn').textContent=lang==='fr'?'عربي':'Français';$('#splash-tagline').textContent=t.tagline}
 applyLanguage();
 let noticeTimer;function notice(){const n=$('#notice');n.textContent=translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
-// Splash is shown only once per browser. Refreshes and language changes never replay it.
-const splash=$('#splash'),app=$('#app'),seen=localStorage.getItem('darna-splash-seen')==='1';
+// Always replay the animated splash when the installed PWA is opened.
+// In a normal browser, keep the first-visit-only behavior.
+const splash=$('#splash'),app=$('#app');
+const isInstalledApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const seen=localStorage.getItem('darna-splash-seen')==='1';
 function reveal(){app.hidden=false;splash.classList.add('hide');setTimeout(()=>splash.remove(),700)}
-if(seen){splash.remove();app.hidden=false}else{
+if(seen&&!isInstalledApp){splash.remove();app.hidden=false}else{
  const word='DARNA MALL',target=$('#typed-word');let i=0;
  const type=()=>{target.textContent=word.slice(0,i++);if(i<=word.length)setTimeout(type,165)};
  type();setTimeout(()=>{localStorage.setItem('darna-splash-seen','1');reveal()},4200);
