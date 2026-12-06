@@ -80,7 +80,7 @@ async function renderMarketplace(){
  }catch(error){console.error('Marketplace loading:',error);notice(lang==='ar'?'تعذر تحميل المتاجر حالياً.':'Impossible de charger les boutiques pour le moment.')}
 }
 window.addEventListener('darna-auth-changed',()=>renderMarketplace());
-$('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
+$$('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
 $$('[data-open-store]').forEach(btn=>btn.addEventListener('click',()=>openStore(btn.dataset.openStore)));
 $$('.product-card').forEach(card=>{const name=card.dataset.storeName;const title=card.querySelector('h3')?.textContent||'Produit';card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;openStore(name)})});
 
