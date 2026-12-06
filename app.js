@@ -19,13 +19,13 @@ function setLanguage(lang){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(translations[lang][key])el.innerHTML=translations[lang][key]});
  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const key=el.dataset.i18nPlaceholder;if(translations[lang][key])el.placeholder=translations[lang][key]});
- document.getElementById("languageToggle").textContent=lang==="fr"?"العربية":"Français";
+ const languageToggle=document.getElementById("languageToggle");if(languageToggle)languageToggle.textContent=lang==="fr"?"العربية":"Français";
  document.querySelectorAll("[data-footer-fr]").forEach(el=>{el.textContent=el.dataset[lang==="ar"?"footerAr":"footerFr"]||el.dataset.footerFr;});
  document.documentElement.dataset.language=lang;
 }
 document.getElementById("languageToggle").addEventListener("click",()=>setLanguage(currentLanguage==="fr"?"ar":"fr"));
 const mallLanguage=document.getElementById("mallLanguage");if(mallLanguage)mallLanguage.addEventListener("click",()=>setLanguage(currentLanguage==="fr"?"ar":"fr"));
-document.getElementById("year").textContent=new Date().getFullYear();
+const yearNode=document.getElementById("year");if(yearNode)yearNode.textContent=new Date().getFullYear();
 const mallYear=document.getElementById("mallYear");if(mallYear)mallYear.textContent=new Date().getFullYear();
 setLanguage(currentLanguage);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
@@ -39,12 +39,24 @@ document.querySelectorAll(".category-chip").forEach(chip=>chip.addEventListener(
 document.getElementById("profileStart")?.addEventListener("click",()=>alert(currentLanguage==="fr"?"La création de compte sera activée après la connexion sécurisée.":"سيتم تفعيل إنشاء الحساب بعد تجهيز تسجيل الدخول الآمن."));
 const merchantEntry=document.getElementById("merchant-entry");
 function showMallHome(){document.querySelectorAll("main > section").forEach(el=>{el.hidden=el.id!=="customer-portal"&&el.id!=="merchant-entry"});document.querySelector(".site-header").hidden=true;document.querySelector(".site-footer").hidden=true;merchantEntry.hidden=true;portal.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
+function showWelcomeGate(){portal.hidden=true;merchantEntry.hidden=true;document.querySelectorAll("main > section").forEach(el=>{el.hidden=el.id!=="welcome"});document.querySelector(".site-header").hidden=true;document.querySelector(".site-footer").hidden=true;document.querySelector(".welcome-gate").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
+document.getElementById("mallMenu")?.addEventListener("click",showWelcomeGate);
+document.querySelector(".welcome-customer")?.addEventListener("click",e=>{e.preventDefault();showMallHome();});
+document.querySelector(".welcome-merchant")?.addEventListener("click",e=>{e.preventDefault();showMerchantEntry();});
 function showMerchantEntry(){portal.hidden=true;merchantEntry.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
 document.getElementById("openMerchantSpace")?.addEventListener("click",showMerchantEntry);
 document.getElementById("merchantBack")?.addEventListener("click",showMallHome);
-const merchantNotice=()=>alert(currentLanguage==="fr"?"L’espace propriétaire arrive avec la connexion sécurisée et la création de boutique. Vous pourrez aussi continuer à faire vos achats dans DARNA MALL.":"فضاء صاحب المشروع قادم مع تسجيل الدخول الآمن وإنشاء المتجر. ويمكنك مواصلة التسوق في دارنا مول كأي زبون.");
+const merchantNotice=()=>{const note=document.querySelector(".merchant-entry-card small");if(note)note.textContent=currentLanguage==="fr"?"La connexion sécurisée et l’ouverture des boutiques seront activées lors de la prochaine étape. Vous pouvez déjà découvrir DARNA MALL comme client.":"سيتم تفعيل تسجيل الدخول الآمن وفتح المتاجر في المرحلة القادمة. ويمكنك الآن تصفح دارنا مول كزبون.";};
 document.getElementById("merchantLogin")?.addEventListener("click",merchantNotice);
 document.getElementById("merchantCreate")?.addEventListener("click",merchantNotice);
+
+/* Search the currently presented discovery cards and allow local favorites. */
+const shopSearch=document.getElementById("shopSearch");
+const mallFeedback=document.getElementById("mallFeedback");
+function filterMallCards(){if(!shopSearch)return;const term=shopSearch.value.trim().toLocaleLowerCase();let visible=0;document.querySelectorAll(".mall-product").forEach(card=>{const hay=(card.dataset.search||card.innerText).toLocaleLowerCase();const match=!term||hay.includes(term);card.hidden=!match;if(match)visible++;});if(mallFeedback){mallFeedback.hidden=!term||visible>0;mallFeedback.textContent=currentLanguage==="fr"?"Aucun résultat pour cette recherche. Essayez un autre mot.":"لا توجد نتائج لهذا البحث. جرّب كلمة أخرى.";}}
+shopSearch?.addEventListener("input",filterMallCards);
+document.getElementById("clearSearch")?.addEventListener("click",()=>{if(shopSearch){shopSearch.value="";filterMallCards();shopSearch.focus();}});
+document.querySelectorAll(".favorite-toggle").forEach((button,index)=>{const key="darna-favorite-"+index;const saved=localStorage.getItem(key)==="1";button.setAttribute("aria-pressed",String(saved));button.textContent=saved?"♥":"♡";button.addEventListener("click",()=>{const active=button.getAttribute("aria-pressed")!=="true";button.setAttribute("aria-pressed",String(active));button.textContent=active?"♥":"♡";localStorage.setItem(key,active?"1":"0");});});
 
 
 
