@@ -150,3 +150,9 @@ body.dark-mode.seller-fullscreen .view-layer{background:var(--paper)}
 /* Cloudinary product photo previews in the seller dashboard */
 .seller-product-thumb{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:10px;background:#e9eee7}
 .seller-product-no-image{display:grid;place-items:center;color:var(--green);font-size:22px}
+
+/* Hide the static sponsored demo until real paid placements are connected */
+.featured-showcase{display:none!important}
+.seller-product-controls{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+.seller-product-controls .secondary-action{padding:7px 9px;font-size:10px}
+.store-product-art{object-fit:cover}
