@@ -125,3 +125,35 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 .merchant-entry-actions button+button{background:#e8c77e;border-color:#e8c77e;color:#173e31}
 .merchant-entry-card small{display:block;max-width:500px;margin:0 auto;color:#9a927e;font-size:10px;line-height:1.7}
 @media(max-width:420px){.mall-bottom-nav .mall-nav-action{font-size:9px}.mall-bottom-nav .mall-nav-action>span{font-size:23px}.merchant-entry-top .portal-brand{font-size:13px}}
+
+
+/* DARNA MALL refinement: clean portal navigation, footer and splash transition */
+body{overflow-x:hidden}
+.app-splash{z-index:9999}
+.app-splash.is-leaving{opacity:0;visibility:hidden;transform:scale(1.025);transition:opacity .7s ease,transform .8s ease,visibility .7s}
+.mall-bottom-nav{height:76px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(255,255,255,.97);border-top:1px solid #e8eee8;box-shadow:0 -8px 28px rgba(20,55,39,.08);backdrop-filter:blur(18px);z-index:50}
+.mall-bottom-nav>a,.mall-bottom-nav>.mall-nav-action{gap:5px;color:#718078;transition:color .2s,transform .2s}
+.mall-bottom-nav>a.active,.mall-bottom-nav>a:focus-visible,.mall-bottom-nav>.mall-nav-action:focus-visible{color:#15543b}
+.mall-bottom-nav>a.active .nav-icon{background:#eaf3eb;color:#15543b}
+.mall-bottom-nav .nav-icon{width:34px;height:30px;border-radius:11px;display:grid;place-items:center}
+.mall-bottom-nav .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mall-bottom-nav b{font-size:10px;letter-spacing:.05px}
+.mall-footer{background:#103d30;color:#f7f6ef;padding:48px clamp(20px,6vw,84px) 18px;margin:0 0 76px}
+.mall-footer-main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1.35fr 1fr 1.25fr;gap:28px}
+.mall-footer-brand img{width:148px;height:60px;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)}
+.mall-footer-brand p{font-size:12px;line-height:1.8;color:#c4d2c9;max-width:220px}
+.mall-footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.mall-footer-column h3{font-size:12px;color:#e7c47a;margin:5px 0 4px;font-weight:800}
+.mall-footer-column a,.mall-footer-column span,.mall-footer-column summary{font-size:11px;line-height:1.7;color:#e1e9e2;cursor:pointer}
+.mall-footer-column a:hover,.mall-footer-column summary:hover{color:#f0cd82}
+.mall-footer-column details{width:100%;max-width:260px}
+.mall-footer-column details p{font-size:10px;line-height:1.8;color:#c4d2c9;margin:9px 0 5px}
+.mall-footer-column summary{list-style:none}
+.mall-footer-column summary::-webkit-details-marker{display:none}
+.mall-footer-column summary:after{content:"＋";float:right;color:#e7c47a}
+.mall-footer-column details[open] summary:after{content:"−"}
+.mall-footer-bottom{max-width:1240px;margin:32px auto 0;padding-top:16px;border-top:1px solid #ffffff25;display:flex;justify-content:space-between;gap:12px;color:#bdcec2;font-size:10px}
+[dir=rtl] .mall-footer-brand img{object-position:right center}
+[dir=rtl] .mall-footer-column{align-items:flex-start}
+@media(max-width:850px){.mall-footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.mall-footer-brand{grid-column:1/-1}.mall-footer-brand img{object-position:left center}}
+@media(max-width:430px){.mall-bottom-nav{height:72px}.mall-bottom-nav b{font-size:9px}.mall-bottom-nav .nav-icon{width:30px;height:28px}.mall-bottom-nav .nav-icon svg{width:19px;height:19px}.mall-footer{padding:34px 18px 16px;margin-bottom:72px}.mall-footer-main{gap:22px 14px}.mall-footer-column h3{font-size:11px}.mall-footer-column a,.mall-footer-column span,.mall-footer-column summary{font-size:10px}.mall-footer-bottom{font-size:9px;flex-wrap:wrap}}
