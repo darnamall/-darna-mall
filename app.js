@@ -61,7 +61,7 @@ function openChatAuthenticated(store){showView('<p class="eyebrow">MESSAGERIE DA
 async function renderMarketplace(){
  try{
   const auth=window.DarnaAuth;if(!auth?.listPublicStores)return;
-  const stores=await auth.listPublicStores();const productsHost=$('#productGrid'),storesHost=$('#stores');
+  const stores=await auth.listPublicStores();const productsHost=$('#productGrid'),storesHost=$('#stores');$('#featured-showcase')?.remove();
   productsHost.innerHTML='';storesHost.innerHTML='';
   Object.keys(storeProducts).forEach(k=>delete storeProducts[k]);Object.keys(publicStores).forEach(k=>delete publicStores[k]);
   for(const store of stores){
@@ -100,7 +100,7 @@ function openSellerSpace(){requireLogin(openSellerSpaceAuthenticated)}
 async function openSellerSpaceAuthenticated(){
  const t=sellerText();let profile;
  try{profile=await window.DarnaAuth.getMyStore()}catch(error){notice(lang==='ar'?'تعذر تحميل متجرك من قاعدة البيانات.':'Impossible de charger votre boutique.');return}
- if(!profile){profile=readSellerProfile()}
+ if(profile){localStorage.setItem(sellerProfileKey,JSON.stringify(profile))}else{profile=readSellerProfile()}
  if(!profile){
   showSellerView('<p class="eyebrow">'+t.space+'</p><h2 id="viewTitle">'+t.create+'</h2><p class="view-subtitle">'+t.intro+'</p><form id="sellerSetupForm" class="seller-form"><label>'+t.storeName+'<input name="store" required maxlength="50"></label><label>'+t.ownerName+'<input name="owner" required maxlength="60"></label><label>'+t.phone+'<input name="phone" required inputmode="tel" maxlength="25" placeholder="+216"></label><label>'+t.category+'<select name="category" required><option value="">'+t.categoryChoose+'</option><option>'+t.food+'</option><option>'+t.craft+'</option><option>'+t.fashion+'</option><option>'+t.local+'</option><option>'+t.services+'</option></select></label><label>'+t.city+'<input name="city" required maxlength="50"></label><label>'+t.description+'<textarea name="description" rows="3" maxlength="240"></textarea></label><button class="primary-action" type="submit">'+t.createBtn+'</button></form>');
   $('#sellerSetupForm').addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(e.currentTarget),p={store:d.get('store').trim(),owner:d.get('owner').trim(),phone:d.get('phone').trim(),category:d.get('category'),city:d.get('city').trim(),description:d.get('description').trim()};try{await window.DarnaAuth.saveStore(p);localStorage.setItem(sellerProfileKey,JSON.stringify(p));notice(lang==='ar'?'تم إنشاء متجرك ونشره.':'Votre boutique a été créée et publiée.');renderMarketplace();openSellerSpaceAuthenticated()}catch(error){notice((lang==='ar'?'تعذر حفظ المتجر: ':'Impossible d’enregistrer : ')+(error.message||''))}});
@@ -109,9 +109,9 @@ async function openSellerSpaceAuthenticated(){
  const storeId=profile.id||window.DarnaAuth.getUser()?.uid;if(!storeId){notice('Compte non identifié');return}
  let products=[];try{products=await window.DarnaAuth.listProducts(storeId)}catch(error){notice(lang==='ar'?'تعذر تحميل المنتجات.':'Impossible de charger les produits.');return}
  localStorage.setItem(sellerProductsKey,JSON.stringify(products));
- showSellerView('<p class="eyebrow">'+t.space+'</p><h2 id="viewTitle">'+safeText(profile.store)+'</h2><p class="view-subtitle">'+t.welcome+' '+safeText(profile.owner)+' · '+safeText(profile.city)+'</p><div class="seller-dashboard-stats"><article><strong>'+products.length+'</strong><span>'+t.products+'</span></article><article><strong>—</strong><span>'+t.orders+'</span></article><article><strong>—</strong><span>'+t.views+'</span></article></div><div class="seller-dashboard-actions"><button class="primary-action" id="sellerAddProduct" type="button">＋ '+t.addProduct+'</button><button class="secondary-action" id="sellerOrders" type="button">'+t.orders+'</button><button class="secondary-action" id="sellerSettings" type="button">'+t.storeSettings+'</button></div><div class="seller-products-head"><h3>'+t.manageProducts+'</h3></div><div id="sellerProductList" class="seller-product-list">'+(products.length?products.map(p=>sellerProductRow(p,t)).join(''):'<p class="empty-state">'+t.noProducts+'</p>')+'</div>');
+ showSellerView('<p class="eyebrow">'+t.space+'</p><h2 id="viewTitle">'+safeText(profile.store)+'</h2><p class="view-subtitle">'+t.welcome+' '+safeText(profile.owner)+' · '+safeText(profile.city)+'</p><div class="seller-dashboard-stats"><article><strong>'+products.length+'</strong><span>'+t.products+'</span></article></div><div class="seller-dashboard-actions"><button class="primary-action" id="sellerAddProduct" type="button">＋ '+t.addProduct+'</button><button class="secondary-action" id="sellerSettings" type="button">'+t.storeSettings+'</button></div><div class="seller-products-head"><h3>'+t.manageProducts+'</h3></div><div id="sellerProductList" class="seller-product-list">'+(products.length?products.map(p=>sellerProductRow(p,t)).join(''):'<p class="empty-state">'+t.noProducts+'</p>')+'</div>');
  $('#sellerAddProduct').addEventListener('click',()=>openSellerProductForm());
- $('#sellerOrders').addEventListener('click',()=>notice(t.coming));
+
  $('#sellerSettings').addEventListener('click',()=>openSellerSettings(profile));
  $$('#sellerProductList [data-edit-product]').forEach(b=>b.addEventListener('click',()=>openSellerProductForm(products.find(p=>p.id===b.dataset.editProduct))));
  $$('#sellerProductList [data-delete-product]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm(lang==='ar'?'هل تريد حذف هذا المنتج؟':'Supprimer ce produit ?'))return;try{await window.DarnaAuth.removeProduct(storeId,b.dataset.deleteProduct);notice(lang==='ar'?'تم حذف المنتج.':'Produit supprimé.');openSellerSpaceAuthenticated();renderMarketplace()}catch(error){notice(error.message||'Delete failed')}}));
