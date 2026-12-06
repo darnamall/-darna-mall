@@ -146,3 +146,7 @@ body.dark-mode.seller-fullscreen .view-layer{background:var(--paper)}
  body.seller-fullscreen .seller-form{grid-template-columns:1fr}
  body.seller-fullscreen .seller-form label:last-of-type,body.seller-fullscreen .seller-form button{grid-column:auto}
 }
+
+/* Cloudinary product photo previews in the seller dashboard */
+.seller-product-thumb{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:10px;background:#e9eee7}
+.seller-product-no-image{display:grid;place-items:center;color:var(--green);font-size:22px}
