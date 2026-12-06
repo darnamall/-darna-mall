@@ -6,9 +6,10 @@ service cloud.firestore {
     }
 
     function ownsStore(storeId) {
-      return signedIn()
-        && storeId == request.auth.uid
-        && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid;
+      // Store document IDs are the owner's Firebase UID.
+      // This also keeps access working for older store documents
+      // that were created before ownerUid was added.
+      return signedIn() && storeId == request.auth.uid;
     }
 
     match /users/{userId} {
@@ -17,18 +18,18 @@ service cloud.firestore {
 
     match /stores/{storeId} {
       allow read: if resource.data.published == true
-        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+        || (signedIn() && storeId == request.auth.uid);
       allow create: if signedIn()
         && storeId == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid;
       allow update: if signedIn()
-        && resource.data.ownerUid == request.auth.uid
+        && storeId == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid;
-      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() && storeId == request.auth.uid;
 
       match /products/{productId} {
-        allow read: if get(/databases/$(database)/documents/stores/$(storeId)).data.published == true
-          || ownsStore(storeId);
+        allow read: if ownsStore(storeId)
+          || get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
         allow create, update, delete: if ownsStore(storeId);
       }
     }
