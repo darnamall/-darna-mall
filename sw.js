@@ -1,4 +1,4 @@
-const CACHE='darna-mall-v5-storefront-cart';
+const CACHE='darna-mall-v6-settings-dark';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./Logodanrnamall.png','./Icondarnamall.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
