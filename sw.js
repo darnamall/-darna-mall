@@ -1,5 +1,5 @@
-const CACHE='darna-mall-v9-seller-dashboard';
-const ASSETS=['./','./index.html','./styles.css','./app.js','./Logodanrnamall.png','./Icondarnamall.png','./manifest.webmanifest'];
+const CACHE='darna-mall-v10-firebase-auth';
+const ASSETS=['./','./index.html','./styles.css','./app.js','./firebase-auth.js','./Logodanrnamall.png','./Icondarnamall.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  for(const asset of ASSETS){
