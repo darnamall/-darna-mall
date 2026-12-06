@@ -1,4 +1,4 @@
-const CACHE='darna-mall-v7-clean-header';
+const CACHE='darna-mall-v8-menu-fix';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./Logodanrnamall.png','./Icondarnamall.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
