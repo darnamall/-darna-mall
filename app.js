@@ -33,7 +33,7 @@ function showLanding(){portal.hidden=true;document.querySelector(".site-header")
 document.querySelectorAll('.welcome-customer, #customer-space .space-link').forEach(el=>el.addEventListener("click",e=>{e.preventDefault();showCustomerPortal()}));
 const portalBack=document.getElementById("portalBack");if(portalBack)portalBack.addEventListener("click",showLanding);
 document.querySelectorAll(".category-chip").forEach(chip=>chip.addEventListener("click",()=>{document.querySelectorAll(".category-chip").forEach(c=>c.classList.remove("active"));chip.classList.add("active")}));
-document.getElementById("profileStart").addEventListener("click",()=>alert(currentLanguage==="fr"?"La création de compte sera activée après la connexion sécurisée.":"سيتم تفعيل إنشاء الحساب بعد تجهيز تسجيل الدخول الآمن."));
+document.getElementById("profileStart")?.addEventListener("click",()=>alert(currentLanguage==="fr"?"La création de compte sera activée après la connexion sécurisée.":"سيتم تفعيل إنشاء الحساب بعد تجهيز تسجيل الدخول الآمن."));
 const merchantEntry=document.getElementById("merchant-entry");
 function showMallHome(){document.querySelectorAll("main > section").forEach(el=>{el.hidden=el.id!=="customer-portal"&&el.id!=="merchant-entry"});document.querySelector(".site-header").hidden=true;document.querySelector(".site-footer").hidden=true;merchantEntry.hidden=true;portal.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
 function showMerchantEntry(){portal.hidden=true;merchantEntry.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
