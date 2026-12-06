@@ -80,3 +80,23 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 @keyframes splashOrbit{to{rotate:360deg}}
 @keyframes splashLoad{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}
 @media(prefers-reduced-motion:reduce){.app-splash *{animation:none!important}}
+
+/* Refined brand reveal: letters assemble one by one, with the official logo centered. */
+.app-splash{background:radial-gradient(ellipse at 50% 46%,#174a39 0%,#103b2e 52%,#08271f 100%);gap:0}
+.splash-orbit-one{width:min(78vw,470px);border-color:#dfbd702b}
+.splash-orbit-two{width:min(104vw,630px);border-color:#dfbd7018}
+.splash-wordmark{display:flex;align-items:center;justify-content:center;gap:0;margin:0 0 24px;font-family:Manrope,'DM Sans',sans-serif;font-size:clamp(28px,8vw,43px);font-weight:900;letter-spacing:3px;line-height:1;color:#fff8e8;opacity:1;transform:none;animation:none}
+.splash-letter{display:inline-block;opacity:0;transform:translateY(22px) scale(.72);filter:blur(5px);animation:letterAssemble .48s cubic-bezier(.2,.85,.25,1.25) forwards}
+.splash-letter:nth-child(1){animation-delay:.08s}.splash-letter:nth-child(2){animation-delay:.17s}.splash-letter:nth-child(3){animation-delay:.26s}.splash-letter:nth-child(4){animation-delay:.35s}.splash-letter:nth-child(5){animation-delay:.44s}.splash-letter:nth-child(7){animation-delay:.62s}.splash-letter:nth-child(8){animation-delay:.71s}.splash-letter:nth-child(9){animation-delay:.80s}.splash-letter:nth-child(10){animation-delay:.89s}
+.splash-gold{color:#e8c77e}
+.splash-space{width:.32em}
+.splash-logo-wrap{width:clamp(132px,34vw,184px);height:clamp(132px,34vw,184px);display:grid;place-items:center;position:relative;margin:0 auto 20px;opacity:0;transform:scale(.78);animation:logoReveal .85s 1.18s cubic-bezier(.18,.9,.25,1.2) forwards}
+.splash-logo-wrap:before{content:"";position:absolute;inset:-12px;border:1px solid #e8c77e55;border-radius:50%;box-shadow:0 0 42px #e8c77e18,inset 0 0 30px #e8c77e12;animation:logoHalo 3s 1.5s ease-in-out infinite}
+.splash-logo{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px #0005);position:relative;z-index:1}
+.splash-tagline{margin-top:0;font-size:10px;letter-spacing:2px;opacity:0;animation:tagline-in .6s 1.8s ease forwards}
+.splash-loader{margin-top:34px}
+.splash-country{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));font-size:8px;letter-spacing:3px;color:#a9c4b4;opacity:.8}
+@keyframes letterAssemble{to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes logoReveal{to{opacity:1;transform:scale(1)}}
+@keyframes logoHalo{0%,100%{transform:scale(.98);opacity:.65}50%{transform:scale(1.04);opacity:1}}
+@media(prefers-reduced-motion:reduce){.splash-letter,.splash-logo-wrap,.splash-tagline{animation:none!important;opacity:1;transform:none;filter:none}}
