@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123d32"><meta name="description" content="DARNA MALL — Le marché tunisien près de vous.">
+<link rel="icon" href="./Icondarnamall.png"><link rel="apple-touch-icon" href="./Icondarnamall.png"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css"><title>DARNA MALL — Le marché près de vous</title>
+</head>
+<body>
+<div id="splash" class="splash" aria-label="DARNA MALL">
+  <div class="splash-glow"></div>
+  <div class="splash-content">
+    <img class="splash-logo" src="./Logodanrnamall.png" alt="DARNA MALL">
+    <div class="splash-word" aria-label="DARNA MALL"><span id="typed-word"></span><i class="typing-caret"></i></div>
+    <p id="splash-tagline">Le marché près de vous</p>
+    <div class="splash-progress"><span></span></div>
+  </div>
+  <span class="splash-foot">TUNISIA · MADE WITH ♥</span>
+</div>
+<div id="app" class="app-shell" hidden>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="DARNA MALL"><img src="./Logodanrnamall.png" alt="DARNA MALL"></a>
+  <div class="top-actions"><button id="langBtn" class="language" type="button">عربي</button><button class="icon-btn" type="button" aria-label="Notifications">♧</button><button class="avatar" type="button" aria-label="Mon compte">●</button></div>
+</header>
+<main>
+  <section class="welcome">
+    <div><p class="eyebrow" data-i18n="eyebrow">BIENVENUE CHEZ VOUS</p><h1 data-i18n="headline">Tout ce que vous aimez,<br><em>près de chez vous.</em></h1><p class="welcome-copy" data-i18n="subhead">Découvrez les boutiques et les créations tunisiennes.</p></div>
+    <div class="welcome-mark">✳</div>
+  </section>
+  <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" data-placeholder="search" placeholder="Rechercher un produit ou une boutique…"><kbd>⌘ K</kbd></label>
+  <section class="section-block"><div class="section-heading"><div><p class="eyebrow" data-i18n="explore">EXPLORER</p><h2 data-i18n="categories">Catégories</h2></div><a href="#categories" data-i18n="seeAll">Tout voir</a></div>
+  <div class="categories" id="categories">
+    <button class="category active" data-category="all"><span>✦</span><b data-i18n="all">Tout</b></button>
+    <button class="category" data-category="food"><span>♨</span><b data-i18n="food">Fait maison</b></button>
+    <button class="category" data-category="craft"><span>✿</span><b data-i18n="craft">Artisanat</b></button>
+    <button class="category" data-category="fashion"><span>◇</span><b data-i18n="fashion">Mode</b></button>
+    <button class="category" data-category="local"><span>❋</span><b data-i18n="local">Produits locaux</b></button>
+  </div></section>
+  <section class="section-block products-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="picked">SÉLECTION DARNA</p><h2 data-i18n="featured">À découvrir</h2></div><button class="text-link" type="button" data-i18n="newest">Les nouveautés ↓</button></div>
+  <div class="product-grid" id="productGrid">
+    <article class="product-card" data-name="kaak warka fait maison pâtisserie" data-category="food"><div class="product-photo photo-one"><span class="product-tag" data-i18n="homemade">Fait maison</span><button class="heart" aria-label="Favori">♡</button><span class="photo-symbol">❀</span></div><div class="product-info"><p class="product-place">Tunis · La Marsa</p><h3>Kaak warka maison</h3><div class="product-bottom"><strong>18,000 <small>TND</small></strong><span>♡ 4.9</span></div></div></article>
+    <article class="product-card" data-name="poterie artisanale céramique" data-category="craft"><div class="product-photo photo-two"><span class="product-tag" data-i18n="handmade">Artisanal</span><button class="heart" aria-label="Favori">♡</button><span class="photo-symbol">◉</span></div><div class="product-info"><p class="product-place">Nabeul</p><h3 data-i18n="pottery">Vase en céramique</h3><div class="product-bottom"><strong>35,000 <small>TND</small></strong><span>♡ 5.0</span></div></div></article>
+    <article class="product-card" data-name="sac tissé fait main artisanat" data-category="fashion"><div class="product-photo photo-three"><span class="product-tag" data-i18n="handmade">Artisanal</span><button class="heart" aria-label="Favori">♡</button><span class="photo-symbol">⌁</span></div><div class="product-info"><p class="product-place">Kairouan</p><h3 data-i18n="bag">Sac tissé à la main</h3><div class="product-bottom"><strong>42,000 <small>TND</small></strong><span>♡ 4.8</span></div></div></article>
+    <article class="product-card" data-name="huile olive tunisienne produit local" data-category="local"><div class="product-photo photo-four"><span class="product-tag" data-i18n="localTag">Du terroir</span><button class="heart" aria-label="Favori">♡</button><span class="photo-symbol">✳</span></div><div class="product-info"><p class="product-place">Sfax</p><h3 data-i18n="olive">Huile d’olive artisanale</h3><div class="product-bottom"><strong>28,000 <small>TND</small></strong><span>♡ 4.9</span></div></div></article>
+  </div><p id="emptyState" class="empty-state" hidden data-i18n="empty">Aucun résultat pour cette recherche.</p></section>
+  <section class="seller-banner"><div><p class="eyebrow" data-i18n="sellerEyebrow">VOUS AVEZ UN PROJET ?</p><h2 data-i18n="sellerTitle">Votre boutique mérite<br>sa place ici.</h2><p data-i18n="sellerCopy">Présentez vos produits et trouvez vos clients.</p><button type="button" id="sellerBtn" data-i18n="openShop">Ouvrir ma boutique <span>↗</span></button></div><div class="banner-art">✳</div></section>
+</main>
+<nav class="bottom-nav"><a class="nav-item selected" href="#"><span>⌂</span><small data-i18n="home">Accueil</small></a><a class="nav-item" href="#categories"><span>▦</span><small data-i18n="browse">Explorer</small></a><button class="add-button" id="addBtn" aria-label="Ajouter">＋</button><button class="nav-item" id="storeNav"><span>▤</span><small data-i18n="myShop">Ma boutique</small></button><button class="nav-item" id="accountNav"><span>○</span><small data-i18n="account">Compte</small></button></nav>
+<footer class="site-footer"><span>© 2026 DARNA MALL</span><span data-i18n="footer">Le marché près de vous</span></footer>
+</div>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body></html>
