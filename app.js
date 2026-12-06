@@ -31,7 +31,7 @@ $$('.heart').forEach(btn=>btn.addEventListener('click',()=>{btn.classList.toggle
 const storeProducts={};
 const publicStores={};
 $('#productGrid').innerHTML='';$('#stores').innerHTML='';
-$('#chatNav').hidden=true;document.querySelector('.drawer-link[data-page="support"]')?.remove();
+document.querySelector('.drawer-link[data-page="support"]')?.remove();
 let activeStore=null;
 const cartKey='darna-store-carts-v1';
 function getCarts(){try{return JSON.parse(localStorage.getItem(cartKey)||'{}')}catch(e){return {}}}
