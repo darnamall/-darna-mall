@@ -130,6 +130,8 @@ function openSellerProductForm(existing=null){
 $('#storeNav').addEventListener('click',openSellerSpace);
 $('#sellerBtn').addEventListener('click',openSellerSpace);
 $('#accountNav').addEventListener('click',()=>requireLogin(openAccountPage));
+$('#chatNav').addEventListener('click',()=>requireLogin(openChatPage));
+function openChatPage(){showView('<p class="eyebrow">DARNA MALL · CHAT</p><h2 id="viewTitle">'+(lang==='ar'?'الدردشة':'Chat')+'</h2><p class="view-subtitle">'+(lang==='ar'?'واجهة الدردشة رجعت، لكن إرسال واستقبال الرسائل لم يُربط بعد بقاعدة البيانات.':'L’accès au chat est rétabli, mais l’envoi et la réception des messages ne sont pas encore connectés à la base de données.')+'</p><div class="chat-placeholder"><span>✉</span><strong>'+(lang==='ar'?'الدردشة قيد التجهيز':'Messagerie en préparation')+'</strong><small>'+(lang==='ar'?'لن نعرض محادثات وهمية.':'Aucune conversation fictive ne sera affichée.')+'</small></div>')}
 function openAccountPage(){const user=window.DarnaAuth?.getUser();const label=user?.displayName||user?.email||'';showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">'+(lang==='ar'?'حسابي':'Mon compte')+'</h2><p class="view-subtitle">'+safeText(label)+'</p><button class="secondary-action" id="logoutBtn" type="button">'+(lang==='ar'?'تسجيل الخروج':'Se déconnecter')+'</button>');$('#logoutBtn').addEventListener('click',async()=>{await window.DarnaAuth.signOut();closeView();notice(lang==='ar'?'تم تسجيل الخروج':'Vous êtes déconnecté.')})}
 $('#addBtn').addEventListener('click',()=>{if(activeStore)openCart(activeStore);else notice('Ouvrez une boutique pour consulter son panier indépendant.')});
 $('#sellerInterest')?.addEventListener('click',()=>notice('L’inscription vendeur sera bientôt disponible.'));
