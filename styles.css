@@ -14,3 +14,40 @@
 .store-arrow{color:var(--green2);font-size:17px}
 body.rtl .store-card{direction:rtl}
 @media(max-width:620px){.store-grid{grid-template-columns:1fr;gap:9px}.store-card{padding:11px}.store-avatar{width:47px;height:47px;flex-basis:47px}}
+
+/* À LA UNE sponsored storefront */
+.featured-showcase{margin-top:34px;padding:22px;background:#f0f1e9;border:1px solid #e4e6dc;border-radius:20px;overflow:hidden}
+.sponsored-note,.featured-label{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8c744b}
+.featured-track{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.featured-tile{min-height:205px;border-radius:15px;position:relative;overflow:hidden;display:flex;align-items:end;padding:20px;color:white;background-size:cover;background-position:center}
+.featured-kaak{background:linear-gradient(90deg,#402719d9,#40271920),linear-gradient(135deg,#d4a66e,#80553a)}
+.featured-craft{background:linear-gradient(90deg,#173b32e8,#173b3220),linear-gradient(135deg,#9fb6a1,#506d5b)}
+.featured-label{position:absolute;top:14px;left:14px;background:#fff;color:#183d32;border-radius:20px;padding:6px 9px}
+.featured-tile p{font-size:10px;margin:0 0 6px;color:#f2e9d9}.featured-tile h3{font-size:21px;line-height:1.15;margin:0 0 12px;max-width:250px}
+.featured-tile button{border:0;border-radius:8px;padding:9px 12px;background:#f3e5c9;color:#173d32;font-size:10px;font-weight:800}
+.featured-footnote{font-size:10px;color:#78847e;margin:12px 2px 0}
+.store-four{background:linear-gradient(145deg,#c6b47c,#7d8650)}
+/* In-app views */
+.view-layer{position:fixed;inset:0;z-index:40;background:#102a22a8;backdrop-filter:blur(5px);display:grid;place-items:end center;padding:18px}
+.view-layer[hidden]{display:none}
+.view-panel{position:relative;width:min(100%,620px);max-height:min(86vh,780px);overflow:auto;background:#fbfcf8;border-radius:22px;padding:28px 22px 24px;box-shadow:0 22px 70px #071c1680}
+.view-close{position:absolute;right:15px;top:13px;border:0;border-radius:50%;width:34px;height:34px;background:#edf0e9;color:#173d32;font-size:24px}
+.view-panel h2{font-size:27px;margin:0 40px 8px 0;color:var(--green)}
+.view-subtitle{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 20px}
+.store-product-list{display:grid;gap:10px}
+.store-product{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--line);border-radius:13px;padding:10px}
+.store-product-art{width:58px;height:58px;flex:0 0 58px;border-radius:11px;background:#e7eadf;color:#70866f;display:grid;place-items:center;font-size:28px}
+.store-product-copy{flex:1;min-width:0}.store-product-copy span{font-size:9px;color:var(--muted)}.store-product-copy h3{font-size:13px;margin:4px 0}.store-product-copy strong{font-size:12px;color:var(--green)}.store-product-copy small{font-size:9px}
+.add-to-cart{width:36px;height:36px;border:0;border-radius:11px;background:var(--green);color:white;font-size:21px}
+.store-view-actions{display:flex;gap:9px;margin-top:18px}
+.primary-action,.secondary-action{border:0;border-radius:10px;padding:12px 15px;font-size:11px;font-weight:800}
+.primary-action{background:var(--green);color:white;flex:1}.primary-action:disabled{opacity:.45}
+.secondary-action{background:#e9eee7;color:var(--green)}
+.cart-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:12px}
+.cart-row>div:first-child{display:grid;gap:5px}.cart-row strong{font-size:12px}.cart-row span{font-size:10px;color:var(--muted)}
+.cart-controls{display:flex;align-items:center;gap:10px}.cart-controls button{border:0;border-radius:8px;width:28px;height:28px;background:#e9eee7;color:var(--green);font-size:18px}
+.cart-total{display:flex;justify-content:space-between;padding:18px 0;font-size:12px}.cart-total strong{color:var(--green);font-size:15px}
+.chat-placeholder{min-height:170px;border:1px dashed #cbd4c9;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--green)}
+.chat-placeholder span{font-size:35px}.chat-placeholder small{color:var(--muted);font-size:10px}
+body.rtl .view-panel{direction:rtl;text-align:right}body.rtl .view-close{right:auto;left:15px}body.rtl .featured-label{left:auto;right:14px}
+@media(max-width:620px){.featured-showcase{padding:15px;margin-top:27px}.featured-track{grid-template-columns:1fr}.featured-tile{min-height:175px}.featured-tile h3{font-size:19px}.view-layer{padding:8px}.view-panel{padding:25px 16px 20px;max-height:90vh}.store-view-actions{flex-direction:column}}
