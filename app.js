@@ -71,7 +71,8 @@ $('#sellerInterest')?.addEventListener('click',()=>notice('L’inscription vende
 const drawer=$('#sideDrawer'),drawerBackdrop=$('#drawerBackdrop');
 function openDrawer(){drawerBackdrop.hidden=false;drawer.classList.add('open');drawer.setAttribute('aria-hidden','false')}
 function closeDrawer(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');drawerBackdrop.hidden=true}
-$('#menuBtn').addEventListener('click',openDrawer);$('#drawerClose').addEventListener('click',closeDrawer);drawerBackdrop.addEventListener('click',closeDrawer);
+$('#menuBtn').addEventListener('click',openDrawer);
+$('#notificationBell').addEventListener('click',()=>document.querySelector('[data-page="notifications"]').click());$('#drawerClose').addEventListener('click',closeDrawer);drawerBackdrop.addEventListener('click',closeDrawer);
 const darkKey='darna-dark-mode';
 function setDark(on){document.body.classList.toggle('dark-mode',on);localStorage.setItem(darkKey,on?'1':'0');$('#themeState').textContent=on?'ON':'OFF';document.querySelector('meta[name="theme-color"]').content=on?'#101a17':'#123d32'}
 setDark(localStorage.getItem(darkKey)==='1');
