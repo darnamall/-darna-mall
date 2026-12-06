@@ -157,3 +157,18 @@ body{overflow-x:hidden}
 [dir=rtl] .mall-footer-column{align-items:flex-start}
 @media(max-width:850px){.mall-footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.mall-footer-brand{grid-column:1/-1}.mall-footer-brand img{object-position:left center}}
 @media(max-width:430px){.mall-bottom-nav{height:72px}.mall-bottom-nav b{font-size:9px}.mall-bottom-nav .nav-icon{width:30px;height:28px}.mall-bottom-nav .nav-icon svg{width:19px;height:19px}.mall-footer{padding:34px 18px 16px;margin-bottom:72px}.mall-footer-main{gap:22px 14px}.mall-footer-column h3{font-size:11px}.mall-footer-column a,.mall-footer-column span,.mall-footer-column summary{font-size:10px}.mall-footer-bottom{font-size:9px;flex-wrap:wrap}}
+
+/* Compact green footer strip: no oversized logo */
+.mall-footer{background:#103d30;color:#f7f6ef;padding:18px clamp(16px,4vw,42px) 12px;margin:0 0 76px}
+.mall-footer-main{grid-template-columns:1.15fr 1fr 1.35fr 1fr 1.2fr;gap:18px;align-items:start}
+.mall-footer-brand img{display:none!important}
+.mall-footer-wordmark{display:block;color:#fff;font-size:15px;letter-spacing:1.1px;font-weight:900;line-height:1.4}
+.mall-footer-wordmark b{color:#e7c47a}
+.mall-footer-brand p{font-size:10px;margin:5px 0 0;line-height:1.55}
+.mall-footer-column{gap:7px}
+.mall-footer-column h3{font-size:10px;margin:2px 0}
+.mall-footer-column a,.mall-footer-column span,.mall-footer-column summary{font-size:10px;line-height:1.5}
+.mall-footer-column details p{font-size:9px;line-height:1.6}
+.mall-footer-bottom{margin-top:14px;padding-top:9px;font-size:9px}
+@media(max-width:850px){.mall-footer{padding:16px 15px 10px}.mall-footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px}.mall-footer-brand{grid-column:1/-1}.mall-footer-wordmark{font-size:14px}.mall-footer-brand p{margin-top:3px}}
+@media(max-width:430px){.mall-footer{margin-bottom:72px;padding:14px 13px 9px}.mall-footer-main{gap:13px 10px}.mall-footer-column h3{font-size:10px}.mall-footer-column a,.mall-footer-column span,.mall-footer-column summary{font-size:9px}.mall-footer-bottom{margin-top:10px;padding-top:8px;font-size:8px}}
