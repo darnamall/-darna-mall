@@ -62,3 +62,21 @@ html[dir=rtl] .welcome-card-copy{text-align:right;padding:38px 8px 5px 0}html[di
 .install-banner-close{border:0;background:transparent;color:#e8e1d0;font-size:22px;line-height:1;padding:3px;cursor:pointer}
 body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 @media(max-width:420px){.install-banner{gap:9px;padding:10px 11px}.install-banner-icon{width:36px;height:36px;flex-basis:36px}.install-banner-copy strong{font-size:11px}.install-banner-copy span{font-size:10px}.install-banner-button{padding:10px 11px;font-size:11px}}
+
+/* DARNA MALL animated launch splash */
+.app-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#245b47 0,#153f32 48%,#0b2b22 100%);color:#f8f5e9;opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
+.app-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.splash-orbit{position:absolute;width:min(78vw,520px);aspect-ratio:1;border:1px solid #e4c77a26;border-radius:50%;animation:splashOrbit 12s linear infinite}
+.splash-orbit-one{transform:scale(.72);border-style:dashed}.splash-orbit-two{transform:scale(1);animation-direction:reverse}
+.splash-cart{width:112px;height:100px;display:grid;place-items:center;color:#f8f5e9;animation:splashCart 1.5s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 10px 22px #0005)}
+.splash-cart svg{width:100%;height:100%;overflow:visible}
+.splash-wordmark{margin-top:24px;font:800 clamp(27px,7vw,39px)/1 Manrope,'DM Sans',sans-serif;letter-spacing:4px;animation:splashRise .8s .25s both}
+.splash-wordmark span{color:#e2bd68}
+.splash-tagline{margin-top:13px;color:#d7dfd5;font:700 9px 'DM Sans',sans-serif;letter-spacing:2.8px;animation:splashRise .8s .4s both;text-align:center}
+.splash-loader{width:94px;height:2px;margin-top:36px;background:#ffffff26;overflow:hidden;border-radius:5px}
+.splash-loader i{display:block;width:38%;height:100%;background:#e2bd68;border-radius:5px;animation:splashLoad 1.4s ease-in-out infinite}
+@keyframes splashCart{0%{opacity:0;transform:translateY(24px) scale(.72)}65%{opacity:1;transform:translateY(-5px) scale(1.06)}100%{transform:translateY(0) scale(1)}}
+@keyframes splashRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashOrbit{to{rotate:360deg}}
+@keyframes splashLoad{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}
+@media(prefers-reduced-motion:reduce){.app-splash *{animation:none!important}}
