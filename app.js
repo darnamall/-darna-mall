@@ -13,8 +13,8 @@ const splash=$('#splash'),app=$('#app'),seen=localStorage.getItem('darna-splash-
 function reveal(){app.hidden=false;splash.classList.add('hide');setTimeout(()=>splash.remove(),700)}
 if(seen){splash.remove();app.hidden=false}else{
  const word='DARNA MALL',target=$('#typed-word');let i=0;
- const type=()=>{target.textContent=word.slice(0,i++);if(i<=word.length)setTimeout(type,105)};
- type();setTimeout(()=>{localStorage.setItem('darna-splash-seen','1');reveal()},2850);
+ const type=()=>{target.textContent=word.slice(0,i++);if(i<=word.length)setTimeout(type,165)};
+ type();setTimeout(()=>{localStorage.setItem('darna-splash-seen','1');reveal()},4200);
 }
 $('#langBtn').addEventListener('click',()=>{lang=lang==='fr'?'ar':'fr';localStorage.setItem('darna-lang',lang);applyLanguage()});
 $('#searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();let count=0;$$('.product-card').forEach(card=>{const show=card.dataset.name.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$('#emptyState').hidden=count!==0});
