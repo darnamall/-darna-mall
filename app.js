@@ -30,6 +30,8 @@ $$('.heart').forEach(btn=>btn.addEventListener('click',()=>{btn.classList.toggle
 // Storefronts and independent carts: every cart is keyed by its store.
 const storeProducts={};
 const publicStores={};
+$('#productGrid').innerHTML='';$('#stores').innerHTML='';
+$('#chatNav').hidden=true;document.querySelector('.drawer-link[data-page="support"]')?.remove();
 let activeStore=null;
 const cartKey='darna-store-carts-v1';
 function getCarts(){try{return JSON.parse(localStorage.getItem(cartKey)||'{}')}catch(e){return {}}}
@@ -54,7 +56,6 @@ function openCart(name){
  const rows=Object.entries(cart).filter(([i,q])=>q>0).map(([i,q])=>{const p=products[Number(i)];if(!p)return '';total+=p.price*q;return '<div class="cart-row"><div><strong>'+p.name+'</strong><span>'+money(p.price)+' TND × '+q+'</span></div><div class="cart-controls"><button data-qty="-1" data-index="'+i+'" type="button">−</button><b>'+q+'</b><button data-qty="1" data-index="'+i+'" type="button">＋</button></div></div>'}).join('');
  showView('<p class="eyebrow">VOTRE PANIER</p><h2 id="viewTitle">'+name+'</h2><p class="view-subtitle">Panier indépendant · les produits d’autres boutiques n’y sont pas mélangés.</p>'+(rows||'<p class="empty-state">Votre panier est vide.</p>')+'<div class="cart-total"><span>Total des articles</span><strong>'+money(total)+' TND</strong></div><button class="primary-action" id="checkoutBtn" type="button" '+(total?'':'disabled')+'>Continuer la commande</button>');
  $$('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
- $('#checkoutBtn').addEventListener('click',()=>requireLogin(()=>notice(lang==='ar'?'تم تسجيل الدخول. سيُفعّل تأكيد الطلب بعد ربط نظام الطلبات.':'Connecté. La validation sera activée après la connexion du système de commandes.')));
 }
 function openChat(store){requireLogin(()=>openChatAuthenticated(store));return}
 function openChatAuthenticated(store){showView('<p class="eyebrow">MESSAGERIE DARNA</p><h2 id="viewTitle">Chat'+(store?' · '+store:'')+'</h2><p class="view-subtitle">La messagerie permettra aux clients et aux commerçants d’échanger directement. La connexion et le service de messages doivent encore être reliés pour envoyer et recevoir de vrais messages.</p><div class="chat-placeholder"><span>☏</span><strong>Votre espace de discussion</strong><small>Messagerie en préparation</small></div>')}
