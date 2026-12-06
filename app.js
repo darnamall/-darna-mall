@@ -7,6 +7,9 @@ ar:{tagline:'السوق قريب منك',eyebrow:'مرحباً بك في دار�
 let lang=localStorage.getItem('darna-lang')||'fr';
 function applyLanguage(){const t=translations[lang];document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');$$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});$$('[data-placeholder]').forEach(el=>el.placeholder=t[el.dataset.placeholder]||'');$('#splash-tagline').textContent=t.tagline}
 applyLanguage();
+let pendingProtectedAction=null;
+function requireLogin(action){const auth=window.DarnaAuth;if(!auth){notice(lang==='ar'?'جاري تجهيز تسجيل الدخول، حاول بعد لحظة.':'Connexion en cours, réessayez dans un instant.');return}auth.ready.then(user=>{if(user){action();return}pendingProtectedAction=action;showView('<p class="eyebrow">DARNA MALL · COMPTE</p><h2 id="viewTitle">'+(lang==='ar'?'تسجيل الدخول':'Connexion')+'</h2><p class="view-subtitle">'+(lang==='ar'?'سجّل الدخول بحساب Google للمتابعة.':'Connectez-vous avec Google pour continuer.')+'</p><button class="primary-action" id="googleSignIn" type="button">'+(lang==='ar'?'المتابعة باستخدام Google':'Continuer avec Google')+'</button><p class="settings-hint">'+(lang==='ar'?'يمكنك التصفح دون تسجيل الدخول.':'Vous pouvez parcourir le site sans vous connecter.')+'</p>');$('#googleSignIn').addEventListener('click',async()=>{const b=$('#googleSignIn');b.disabled=true;try{await auth.signIn()}catch(e){notice(e.message||'Google sign-in failed');b.disabled=false}})})}
+window.addEventListener('darna-auth-changed',e=>{if(e.detail?.user&&pendingProtectedAction){const action=pendingProtectedAction;pendingProtectedAction=null;closeView();action()}});
 let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
 // Always replay the animated splash when the installed PWA is opened.
 // In a normal browser, keep the first-visit-only behavior.
@@ -54,9 +57,10 @@ function openCart(name){
  const rows=Object.entries(cart).filter(([i,q])=>q>0).map(([i,q])=>{const p=products[Number(i)];if(!p)return '';total+=p.price*q;return '<div class="cart-row"><div><strong>'+p.name+'</strong><span>'+money(p.price)+' TND × '+q+'</span></div><div class="cart-controls"><button data-qty="-1" data-index="'+i+'" type="button">−</button><b>'+q+'</b><button data-qty="1" data-index="'+i+'" type="button">＋</button></div></div>'}).join('');
  showView('<p class="eyebrow">VOTRE PANIER</p><h2 id="viewTitle">'+name+'</h2><p class="view-subtitle">Panier indépendant · les produits d’autres boutiques n’y sont pas mélangés.</p>'+(rows||'<p class="empty-state">Votre panier est vide.</p>')+'<div class="cart-total"><span>Total des articles</span><strong>'+money(total)+' TND</strong></div><button class="primary-action" id="checkoutBtn" type="button" '+(total?'':'disabled')+'>Continuer la commande</button>');
  $$('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
- $('#checkoutBtn').addEventListener('click',()=>notice('La commande sera activée après la mise en place du compte client et du traitement des commandes.'));
+ $('#checkoutBtn').addEventListener('click',()=>requireLogin(()=>notice(lang==='ar'?'تم تسجيل الدخول. سيُفعّل تأكيد الطلب بعد ربط نظام الطلبات.':'Connecté. La validation sera activée après la connexion du système de commandes.')));
 }
-function openChat(store){showView('<p class="eyebrow">MESSAGERIE DARNA</p><h2 id="viewTitle">Chat'+(store?' · '+store:'')+'</h2><p class="view-subtitle">La messagerie permettra aux clients et aux commerçants d’échanger directement. La connexion et le service de messages doivent encore être reliés pour envoyer et recevoir de vrais messages.</p><div class="chat-placeholder"><span>☏</span><strong>Votre espace de discussion</strong><small>Messagerie en préparation</small></div>')}
+function openChat(store){requireLogin(()=>openChatAuthenticated(store));return}
+function openChatAuthenticated(store){showView('<p class="eyebrow">MESSAGERIE DARNA</p><h2 id="viewTitle">Chat'+(store?' · '+store:'')+'</h2><p class="view-subtitle">La messagerie permettra aux clients et aux commerçants d’échanger directement. La connexion et le service de messages doivent encore être reliés pour envoyer et recevoir de vrais messages.</p><div class="chat-placeholder"><span>☏</span><strong>Votre espace de discussion</strong><small>Messagerie en préparation</small></div>')}
 $$('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
 $$('[data-open-store]').forEach(btn=>btn.addEventListener('click',()=>openStore(btn.dataset.openStore)));
 $$('.product-card').forEach(card=>{const name=card.dataset.storeName;const title=card.querySelector('h3')?.textContent||'Produit';card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;openStore(name)})});
@@ -71,7 +75,8 @@ const sellerText=()=>sellerCopy[lang]||sellerCopy.fr;
 const readSellerProfile=()=>{try{return JSON.parse(localStorage.getItem(sellerProfileKey)||'null')}catch(e){return null}};
 const readSellerProducts=()=>{try{return JSON.parse(localStorage.getItem(sellerProductsKey)||'[]')}catch(e){return []}};
 const safeText=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function openSellerSpace(){
+function openSellerSpace(){requireLogin(openSellerSpaceAuthenticated)}
+function openSellerSpaceAuthenticated(){
  const t=sellerText(),profile=readSellerProfile();
  if(!profile){
   showView('<p class="eyebrow">'+t.space+'</p><h2 id="viewTitle">'+t.create+'</h2><p class="view-subtitle">'+t.intro+'</p><form id="sellerSetupForm" class="seller-form"><label>'+t.storeName+'<input name="store" required maxlength="50" placeholder="'+t.storeName+'"></label><label>'+t.ownerName+'<input name="owner" required maxlength="60" placeholder="'+t.ownerName+'"></label><label>'+t.phone+'<input name="phone" required inputmode="tel" maxlength="25" placeholder="+216"></label><label>'+t.category+'<select name="category" required><option value="">'+t.categoryChoose+'</option><option>'+t.food+'</option><option>'+t.craft+'</option><option>'+t.fashion+'</option><option>'+t.local+'</option><option>'+t.services+'</option></select></label><label>'+t.city+'<input name="city" required maxlength="50" placeholder="Tunis"></label><label>'+t.description+'<textarea name="description" rows="3" maxlength="240" placeholder="'+t.description+'"></textarea></label><button class="primary-action" type="submit">'+t.createBtn+'</button></form>');
@@ -93,7 +98,8 @@ function openSellerProductForm(){
 }
 $('#storeNav').addEventListener('click',openSellerSpace);
 $('#sellerBtn').addEventListener('click',openSellerSpace);
-$('#accountNav').addEventListener('click',()=>showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">Compte client</h2><p class="view-subtitle">La connexion client et l’enregistrement des coordonnées seront ajoutés avant l’activation des commandes.</p>'));
+$('#accountNav').addEventListener('click',()=>requireLogin(openAccountPage));
+function openAccountPage(){const user=window.DarnaAuth?.getUser();const label=user?.displayName||user?.email||'';showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">'+(lang==='ar'?'حسابي':'Mon compte')+'</h2><p class="view-subtitle">'+safeText(label)+'</p><button class="secondary-action" id="logoutBtn" type="button">'+(lang==='ar'?'تسجيل الخروج':'Se déconnecter')+'</button>');$('#logoutBtn').addEventListener('click',async()=>{await window.DarnaAuth.signOut();closeView();notice(lang==='ar'?'تم تسجيل الخروج':'Vous êtes déconnecté.')})}
 $('#addBtn').addEventListener('click',()=>{if(activeStore)openCart(activeStore);else notice('Ouvrez une boutique pour consulter son panier indépendant.')});
 $('#sellerInterest')?.addEventListener('click',()=>notice('L’inscription vendeur sera bientôt disponible.'));
 
