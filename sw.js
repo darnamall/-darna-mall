@@ -1,4 +1,4 @@
-const CACHE='darna-mall-v12-cloudinary-product-photos';
+const CACHE='darna-mall-v13-live-firestore-marketplace';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./firebase-auth.js','./Logodanrnamall.png','./Icondarnamall.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
