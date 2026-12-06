@@ -187,3 +187,6 @@ body{overflow-x:hidden}
 .welcome-gate[hidden],.merchant-entry[hidden]{display:none!important}
 .welcome-card,.mall-bottom-nav button,.mall-search button{ -webkit-tap-highlight-color:transparent }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mall-menu,.favorite-toggle{transition:none}}
+
+/* Keep the marketplace as the single default experience; remove the old two-choice landing. */
+.welcome-gate,.merchant-entry,.site-footer,.install-banner{display:none!important}
