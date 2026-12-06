@@ -66,7 +66,7 @@ document.querySelectorAll(".favorite-toggle").forEach((button,index)=>{const key
  if(!splash)return;
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const duration=reduced?700:2600;
- window.setTimeout(()=>{splash.classList.add("is-leaving");window.setTimeout(()=>{splash.remove();showMallHome();},800)},duration);
+ window.setTimeout(()=>{splash.classList.add("is-leaving");window.setTimeout(()=>{splash.remove();showWelcomeGate();},800)},duration);
 })();
 
 
