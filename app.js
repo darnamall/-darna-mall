@@ -22,13 +22,14 @@ function setLanguage(lang){
  document.getElementById("languageToggle").textContent=lang==="fr"?"العربية":"Français";
 }
 document.getElementById("languageToggle").addEventListener("click",()=>setLanguage(currentLanguage==="fr"?"ar":"fr"));
+const mallLanguage=document.getElementById("mallLanguage");if(mallLanguage)mallLanguage.addEventListener("click",()=>setLanguage(currentLanguage==="fr"?"ar":"fr"));
 document.getElementById("year").textContent=new Date().getFullYear();
 setLanguage(currentLanguage);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 
 const portal=document.getElementById("customer-portal");
-function showCustomerPortal(){document.querySelector(".welcome-gate").hidden=true;document.querySelectorAll("main > section:not(.customer-portal)").forEach(el=>el.hidden=true);portal.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
-function showLanding(){portal.hidden=true;document.querySelector(".welcome-gate").hidden=false;document.querySelectorAll("main > section:not(.customer-portal)").forEach(el=>el.hidden=false);window.scrollTo({top:0,behavior:"smooth"});}
+function showCustomerPortal(){document.querySelector(".welcome-gate").hidden=true;document.querySelectorAll("main > section:not(.customer-portal)").forEach(el=>el.hidden=true);document.querySelector(".site-header").hidden=true;document.querySelector(".site-footer").hidden=true;portal.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
+function showLanding(){portal.hidden=true;document.querySelector(".site-header").hidden=false;document.querySelector(".site-footer").hidden=false;document.querySelector(".welcome-gate").hidden=false;document.querySelectorAll("main > section:not(.customer-portal)").forEach(el=>el.hidden=false);window.scrollTo({top:0,behavior:"smooth"});}
 document.querySelectorAll('.welcome-customer, #customer-space .space-link').forEach(el=>el.addEventListener("click",e=>{e.preventDefault();showCustomerPortal()}));
 document.getElementById("portalBack").addEventListener("click",showLanding);
 document.querySelectorAll(".category-chip").forEach(chip=>chip.addEventListener("click",()=>{document.querySelectorAll(".category-chip").forEach(c=>c.classList.remove("active"));chip.classList.add("active")}));
