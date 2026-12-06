@@ -20,8 +20,8 @@ if(seen&&!isInstalledApp){splash.remove();app.hidden=false}else{
  type();setTimeout(()=>{localStorage.setItem('darna-splash-seen','1');reveal()},4200);
 }
 
-$('#searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();let count=0;$('.product-card').forEach(card=>{const show=card.dataset.name.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$('.store-card').forEach(card=>{const show=card.dataset.store.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$('#emptyState').hidden=count!==0});
-$$('.category').forEach(btn=>btn.addEventListener('click',()=>{$$('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const cat=btn.dataset.category;let count=0;$('.product-card').forEach(card=>{const show=cat==='all'||card.dataset.category===cat;card.hidden=!show;if(show)count++});$('.store-card').forEach(card=>card.hidden=cat!=='all');$('#emptyState').hidden=count!==0;$('#searchInput').value=''}));
+$('#searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();let count=0;$$('.product-card').forEach(card=>{const show=card.dataset.name.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$$('.store-card').forEach(card=>{const show=card.dataset.store.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$('#emptyState').hidden=count!==0});
+$$('.category').forEach(btn=>btn.addEventListener('click',()=>{$$('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const cat=btn.dataset.category;let count=0;$$('.product-card').forEach(card=>{const show=cat==='all'||card.dataset.category===cat;card.hidden=!show;if(show)count++});$$('.store-card').forEach(card=>card.hidden=cat!=='all');$('#emptyState').hidden=count!==0;$('#searchInput').value=''}));
 $$('.heart').forEach(btn=>btn.addEventListener('click',()=>{btn.classList.toggle('liked');btn.textContent=btn.classList.contains('liked')?'♥':'♡'}));
 
 // Storefronts and independent carts: every cart is keyed by its store.
@@ -45,7 +45,7 @@ function openStore(name){
  const rows=products.map((p,i)=>'<article class="store-product"><div class="store-product-art">'+(i===0?'✿':'✳')+'</div><div class="store-product-copy"><span>'+p.category+' · '+p.place+'</span><h3>'+p.name+'</h3><strong>'+money(p.price)+' <small>TND</small></strong></div><button class="add-to-cart" data-add-product="'+i+'" type="button">＋</button></article>').join('');
  const count=Object.values(cart).reduce((a,b)=>a+b,0);
  showView('<p class="eyebrow">BOUTIQUE</p><h2 id="viewTitle">'+name+'</h2><p class="view-subtitle">Bienvenue dans cette boutique. Les articles ajoutés ici restent dans le panier de cette boutique uniquement.</p><div class="store-product-list">'+rows+'</div><div class="store-view-actions"><button class="primary-action" id="openStoreCart" type="button">Voir le panier · '+count+'</button><button class="secondary-action" id="messageStore" type="button">Contacter la boutique</button></div>');
- $('[data-add-product]').forEach(btn=>btn.addEventListener('click',()=>{const idx=Number(btn.dataset.addProduct),c=getCarts();c[name]=c[name]||{};c[name][idx]=(c[name][idx]||0)+1;saveCarts(c);btn.textContent='✓';notice('Article ajouté au panier de '+name);}));
+ $$('[data-add-product]').forEach(btn=>btn.addEventListener('click',()=>{const idx=Number(btn.dataset.addProduct),c=getCarts();c[name]=c[name]||{};c[name][idx]=(c[name][idx]||0)+1;saveCarts(c);btn.textContent='✓';notice('Article ajouté au panier de '+name);}));
  $('#openStoreCart').addEventListener('click',()=>openCart(name));
  $('#messageStore').addEventListener('click',()=>openChat(name));
 }
@@ -53,13 +53,13 @@ function openCart(name){
  const products=storeProducts[name]||[],cart=getCarts()[name]||{};let total=0;
  const rows=Object.entries(cart).filter(([i,q])=>q>0).map(([i,q])=>{const p=products[Number(i)];if(!p)return '';total+=p.price*q;return '<div class="cart-row"><div><strong>'+p.name+'</strong><span>'+money(p.price)+' TND × '+q+'</span></div><div class="cart-controls"><button data-qty="-1" data-index="'+i+'" type="button">−</button><b>'+q+'</b><button data-qty="1" data-index="'+i+'" type="button">＋</button></div></div>'}).join('');
  showView('<p class="eyebrow">VOTRE PANIER</p><h2 id="viewTitle">'+name+'</h2><p class="view-subtitle">Panier indépendant · les produits d’autres boutiques n’y sont pas mélangés.</p>'+(rows||'<p class="empty-state">Votre panier est vide.</p>')+'<div class="cart-total"><span>Total des articles</span><strong>'+money(total)+' TND</strong></div><button class="primary-action" id="checkoutBtn" type="button" '+(total?'':'disabled')+'>Continuer la commande</button>');
- $('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
+ $$('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
  $('#checkoutBtn').addEventListener('click',()=>notice('La commande sera activée après la mise en place du compte client et du traitement des commandes.'));
 }
 function openChat(store){showView('<p class="eyebrow">MESSAGERIE DARNA</p><h2 id="viewTitle">Chat'+(store?' · '+store:'')+'</h2><p class="view-subtitle">La messagerie permettra aux clients et aux commerçants d’échanger directement. La connexion et le service de messages doivent encore être reliés pour envoyer et recevoir de vrais messages.</p><div class="chat-placeholder"><span>☏</span><strong>Votre espace de discussion</strong><small>Messagerie en préparation</small></div>')}
-$('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
-$('[data-open-store]').forEach(btn=>btn.addEventListener('click',()=>openStore(btn.dataset.openStore)));
-$('.product-card').forEach(card=>{const name=card.dataset.storeName;const title=card.querySelector('h3')?.textContent||'Produit';card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;openStore(name)})});
+$$('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
+$$('[data-open-store]').forEach(btn=>btn.addEventListener('click',()=>openStore(btn.dataset.openStore)));
+$$('.product-card').forEach(card=>{const name=card.dataset.storeName;const title=card.querySelector('h3')?.textContent||'Produit';card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;openStore(name)})});
 $('#chatNav').addEventListener('click',()=>openChat());
 $('#storeNav').addEventListener('click',()=>showView('<p class="eyebrow">ESPACE VENDEUR</p><h2 id="viewTitle">Ma boutique</h2><p class="view-subtitle">L’espace vendeur permettra de créer et gérer votre boutique. L’inscription et le tableau de bord seront reliés dans une prochaine étape.</p><button class="primary-action" id="sellerInterest" type="button">Découvrir l’espace vendeur</button>'));
 $('#sellerBtn').addEventListener('click',()=>$('#storeNav').click());
@@ -81,7 +81,7 @@ const prefKey='darna-notification-preferences';
 function getNotificationPrefs(){try{return JSON.parse(localStorage.getItem(prefKey)||'{"orders":true,"messages":true,"offers":false}')}catch(e){return {orders:true,messages:true,offers:false}}}
 function saveNotificationPrefs(){const p={orders:$('#notifOrders').checked,messages:$('#notifMessages').checked,offers:$('#notifOffers').checked};localStorage.setItem(prefKey,JSON.stringify(p));notice(translations[lang].settingsSaved)}
 function page(title,body){closeDrawer();showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">'+title+'</h2>'+body)}
-$('.drawer-link[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
+$$('.drawer-link[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
  const p=btn.dataset.page,t=translations[lang];
  if(p==='support')page(t.support,'<p class="view-subtitle">'+t.supportText+'</p><div class="settings-info"><strong>'+t.supportPending+'</strong><p>FAQ · Aide à l’utilisation · Signaler un problème</p></div>');
  if(p==='about')page(t.about,'<div class="about-brand"><img src="./Logodanrnamall.png" alt="DARNA MALL"><h3>'+t.aboutTagline+'</h3><p>'+t.aboutText+'</p><span>'+t.version+' 1.0 · Tunisia</span></div>');
