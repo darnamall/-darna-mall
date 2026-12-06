@@ -31,7 +31,7 @@ setLanguage(currentLanguage);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 
 const portal=document.getElementById("customer-portal");
-function showCustomerPortal(){document.querySelector(".welcome-gate").hidden=true;document.querySelectorAll("main > section:not(.customer-portal)").forEach(el=>el.hidden=true);document.querySelector(".site-header").hidden=true;document.querySelector(".site-footer").hidden=true;portal.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
+function showCustomerPortal(){document.querySelector(".welcome-gate").hidden=true;document.querySelectorAll("main > section:not(.customer-portal)").forEach(el=>el.hidden=true);document.querySelector(".site-header").hidden=true;document.querySelector(".site-footer")?.setAttribute("hidden","");portal.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
 function showLanding(){portal.hidden=true;document.querySelector(".site-header").hidden=false;document.querySelector(".site-footer").hidden=false;document.querySelector(".welcome-gate").hidden=false;document.querySelectorAll("main > section:not(.customer-portal)").forEach(el=>el.hidden=false);window.scrollTo({top:0,behavior:"smooth"});}
 document.querySelectorAll('.welcome-customer, #customer-space .space-link').forEach(el=>el.addEventListener("click",e=>{e.preventDefault();showCustomerPortal()}));
 const portalBack=document.getElementById("portalBack");if(portalBack)portalBack.addEventListener("click",showLanding);
@@ -40,15 +40,16 @@ document.getElementById("profileStart")?.addEventListener("click",()=>alert(curr
 const merchantEntry=document.getElementById("merchant-entry");
 function showMallHome(){document.querySelectorAll("main > section").forEach(el=>{el.hidden=el.id!=="customer-portal"&&el.id!=="merchant-entry"});document.querySelector(".site-header").hidden=true;document.querySelector(".site-footer").hidden=true;merchantEntry.hidden=true;portal.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
 function showWelcomeGate(){portal.hidden=true;merchantEntry.hidden=true;document.querySelectorAll("main > section").forEach(el=>{el.hidden=el.id!=="welcome"});document.querySelector(".site-header").hidden=true;document.querySelector(".site-footer").hidden=true;document.querySelector(".welcome-gate").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
-document.getElementById("mallMenu")?.addEventListener("click",showWelcomeGate);
+document.getElementById("mallMenu")?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 document.querySelector(".welcome-customer")?.addEventListener("click",e=>{e.preventDefault();showMallHome();});
 document.querySelector(".welcome-merchant")?.addEventListener("click",e=>{e.preventDefault();showMerchantEntry();});
 function showMerchantEntry(){portal.hidden=true;merchantEntry.hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
-document.getElementById("openMerchantSpace")?.addEventListener("click",showMerchantEntry);
+
 document.getElementById("merchantBack")?.addEventListener("click",showMallHome);
 const merchantNotice=()=>{const note=document.querySelector(".merchant-entry-card small");if(note)note.textContent=currentLanguage==="fr"?"La connexion sécurisée et l’ouverture des boutiques seront activées lors de la prochaine étape. Vous pouvez déjà découvrir DARNA MALL comme client.":"سيتم تفعيل تسجيل الدخول الآمن وفتح المتاجر في المرحلة القادمة. ويمكنك الآن تصفح دارنا مول كزبون.";};
 document.getElementById("merchantLogin")?.addEventListener("click",merchantNotice);
 document.getElementById("merchantCreate")?.addEventListener("click",merchantNotice);
+document.getElementById("openMerchantSpace")?.addEventListener("click",()=>alert(currentLanguage==="fr"?"La gestion de votre boutique sera disponible après l’activation des comptes. Vous pouvez continuer à parcourir le mall.":"سيتم تفعيل إدارة متجرك بعد تجهيز الحسابات. يمكنك مواصلة تصفح السوق الآن."));
 
 /* Search the currently presented discovery cards and allow local favorites. */
 const shopSearch=document.getElementById("shopSearch");
@@ -66,24 +67,5 @@ document.querySelectorAll(".favorite-toggle").forEach((button,index)=>{const key
  if(!splash)return;
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const duration=reduced?700:2600;
- window.setTimeout(()=>{splash.classList.add("is-leaving");window.setTimeout(()=>{splash.remove();showWelcomeGate();},800)},duration);
-})();
-
-
-/* PWA install banner: use the native install prompt where supported. */
-(function(){
- const banner=document.getElementById("installBanner");
- const button=document.getElementById("installAppButton");
- const close=document.getElementById("installBannerClose");
- if(!banner||!button||!close)return;
- let installEvent=null;
- const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
- if(isStandalone||sessionStorage.getItem("darna-install-dismissed")==="1"){banner.hidden=true;return;}
- window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installEvent=event;banner.hidden=false;});
- button.addEventListener("click",async()=>{
-   if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null;banner.hidden=true;}
-   else{alert(translations[currentLanguage].installHelp);}
- });
- close.addEventListener("click",()=>{banner.hidden=true;sessionStorage.setItem("darna-install-dismissed","1");});
- window.addEventListener("appinstalled",()=>{banner.hidden=true;installEvent=null;});
+ window.setTimeout(()=>{splash.classList.add("is-leaving");window.setTimeout(()=>{splash.remove();showMallHome();},800)},duration);
 })();
