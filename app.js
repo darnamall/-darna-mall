@@ -28,12 +28,8 @@ $$('.category').forEach(btn=>btn.addEventListener('click',()=>{$$('.category').f
 $$('.heart').forEach(btn=>btn.addEventListener('click',()=>{btn.classList.toggle('liked');btn.textContent=btn.classList.contains('liked')?'♥':'♡'}));
 
 // Storefronts and independent carts: every cart is keyed by its store.
-const storeProducts={
- 'Dar Lella':[{name:'Kaak warka maison',price:18,unit:'TND',category:'Fait maison',place:'Tunis · La Marsa'}],
- 'Atelier Nabeul':[{name:'Vase en céramique',price:35,unit:'TND',category:'Artisanal',place:'Nabeul'}],
- 'Kairouan Créations':[{name:'Sac tissé à la main',price:42,unit:'TND',category:'Artisanal',place:'Kairouan'}],
- 'Dar El Khir':[{name:'Huile d’olive artisanale',price:28,unit:'TND',category:'Du terroir',place:'Sfax'}]
-};
+const storeProducts={};
+const publicStores={};
 let activeStore=null;
 const cartKey='darna-store-carts-v1';
 function getCarts(){try{return JSON.parse(localStorage.getItem(cartKey)||'{}')}catch(e){return {}}}
@@ -46,7 +42,7 @@ $('#viewLayer').addEventListener('click',e=>{if(e.target===$('#viewLayer'))close
 function money(n){return n.toFixed(3).replace('.',',')}
 function openStore(name){
  activeStore=name;const products=storeProducts[name]||[];const carts=getCarts();const cart=carts[name]||{};
- const rows=products.map((p,i)=>'<article class="store-product"><div class="store-product-art">'+(i===0?'✿':'✳')+'</div><div class="store-product-copy"><span>'+p.category+' · '+p.place+'</span><h3>'+p.name+'</h3><strong>'+money(p.price)+' <small>TND</small></strong></div><button class="add-to-cart" data-add-product="'+i+'" type="button">＋</button></article>').join('');
+ const rows=products.filter(p=>p.available!==false).map((p,i)=>'<article class="store-product">'+(p.imageUrl?'<img class="store-product-art" src="'+safeText(p.imageUrl)+'" alt="">':'<div class="store-product-art">✳</div>')+'<div class="store-product-copy"><span>'+safeText(p.category||'')+' · '+safeText(p.place||'')+'</span><h3>'+safeText(p.name)+'</h3>'+(p.discountPrice?'<del>'+money(Number(p.price))+' TND</del> ':'')+'<strong>'+money(Number(p.discountPrice||p.price))+' <small>TND</small></strong><small>'+(p.deliveryAvailable?' · Livraison disponible':' · Retrait uniquement')+'</small></div><button class="add-to-cart" data-add-product="'+i+'" type="button">＋</button></article>').join('');
  const count=Object.values(cart).reduce((a,b)=>a+b,0);
  showView('<p class="eyebrow">BOUTIQUE</p><h2 id="viewTitle">'+name+'</h2><p class="view-subtitle">Bienvenue dans cette boutique. Les articles ajoutés ici restent dans le panier de cette boutique uniquement.</p><div class="store-product-list">'+rows+'</div><div class="store-view-actions"><button class="primary-action" id="openStoreCart" type="button">Voir le panier · '+count+'</button><button class="secondary-action" id="messageStore" type="button">Contacter la boutique</button></div>');
  $$('[data-add-product]').forEach(btn=>btn.addEventListener('click',()=>{const idx=Number(btn.dataset.addProduct),c=getCarts();c[name]=c[name]||{};c[name][idx]=(c[name][idx]||0)+1;saveCarts(c);btn.textContent='✓';notice('Article ajouté au panier de '+name);}));
@@ -62,7 +58,31 @@ function openCart(name){
 }
 function openChat(store){requireLogin(()=>openChatAuthenticated(store));return}
 function openChatAuthenticated(store){showView('<p class="eyebrow">MESSAGERIE DARNA</p><h2 id="viewTitle">Chat'+(store?' · '+store:'')+'</h2><p class="view-subtitle">La messagerie permettra aux clients et aux commerçants d’échanger directement. La connexion et le service de messages doivent encore être reliés pour envoyer et recevoir de vrais messages.</p><div class="chat-placeholder"><span>☏</span><strong>Votre espace de discussion</strong><small>Messagerie en préparation</small></div>')}
-$$('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
+async function renderMarketplace(){
+ try{
+  const auth=window.DarnaAuth;if(!auth?.listPublicStores)return;
+  const stores=await auth.listPublicStores();const productsHost=$('#productGrid'),storesHost=$('#stores');
+  productsHost.innerHTML='';storesHost.innerHTML='';
+  Object.keys(storeProducts).forEach(k=>delete storeProducts[k]);Object.keys(publicStores).forEach(k=>delete publicStores[k]);
+  for(const store of stores){
+   publicStores[store.id]=store;const products=await auth.listProducts(store.id);storeProducts[store.id]=products.map(p=>({...p,price:Number(p.price),place:store.city||'',category:store.category||''}));
+   const card=document.createElement('article');card.className='store-card';card.dataset.storeName=store.id;card.dataset.store=(store.store+' '+store.category+' '+store.city).toLowerCase();
+   card.innerHTML='<div class="store-avatar store-four">✳</div><div class="store-details"><h3>'+safeText(store.store)+'</h3><p>'+safeText(store.category||'')+'</p><span>'+safeText(store.city||'')+'</span></div><span class="store-arrow">↗</span>';
+   card.addEventListener('click',()=>openStore(store.id));storesHost.appendChild(card);
+   for(const p of storeProducts[store.id]){
+    if(p.available===false)continue;
+    const product=document.createElement('article');product.className='product-card';product.dataset.name=(p.name+' '+store.store+' '+store.city).toLowerCase();product.dataset.category=(store.category||'').toLowerCase();product.dataset.storeName=store.id;
+    product.innerHTML='<div class="product-photo">'+(p.imageUrl?'<img src="'+safeText(p.imageUrl)+'" alt="'+safeText(p.name)+'" style="width:100%;height:100%;object-fit:cover">':'<span class="photo-symbol">✳</span>')+(p.discountPrice?'<span class="product-tag">PROMO</span>':'')+'</div><div class="product-info"><p class="product-place">'+safeText(store.city||'')+'</p><h3>'+safeText(p.name)+'</h3><div class="product-bottom"><strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+'</del> ':'')+money(Number(p.discountPrice||p.price))+' <small>TND</small></strong><span>'+(p.deliveryAvailable?'Livraison':'Retrait')+'</span></div></div>';
+    product.addEventListener('click',()=>openStore(store.id));productsHost.appendChild(product);
+   }
+  }
+  $('#emptyState').hidden=productsHost.children.length>0;
+  if(!stores.length){storesHost.innerHTML='<p class="empty-state">'+(lang==='ar'?'لا توجد متاجر منشورة بعد.':'Aucune boutique publiée pour le moment.')+'</p>'}
+  if(!productsHost.children.length){productsHost.innerHTML='<p class="empty-state">'+(lang==='ar'?'لا توجد منتجات منشورة بعد.':'Aucun produit publié pour le moment.')+'</p>'}
+ }catch(error){console.error('Marketplace loading:',error);notice(lang==='ar'?'تعذر تحميل المتاجر حالياً.':'Impossible de charger les boutiques pour le moment.')}
+}
+window.addEventListener('darna-auth-changed',()=>renderMarketplace());
+$('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
 $$('[data-open-store]').forEach(btn=>btn.addEventListener('click',()=>openStore(btn.dataset.openStore)));
 $$('.product-card').forEach(card=>{const name=card.dataset.storeName;const title=card.querySelector('h3')?.textContent||'Produit';card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;openStore(name)})});
 $('#chatNav').addEventListener('click',()=>openChat());
@@ -127,5 +147,6 @@ $$('.drawer-link[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
  if(p==='settings'){$('#settingsLang').addEventListener('click',()=>{lang=lang==='fr'?'ar':'fr';localStorage.setItem('darna-lang',lang);applyLanguage();notice(translations[lang].settingsSaved);closeView()});$('#settingsTheme').addEventListener('click',()=>{setDark(!document.body.classList.contains('dark-mode'));$('#settingsTheme').textContent=document.body.classList.contains('dark-mode')?'ON':'OFF'})}
 }));
 
+renderMarketplace();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 })();
