@@ -7,7 +7,7 @@ ar:{tagline:'السوق قريب منك',eyebrow:'مرحباً بك في دار�
 let lang=localStorage.getItem('darna-lang')||'fr';
 function applyLanguage(){const t=translations[lang];document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');$$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});$$('[data-placeholder]').forEach(el=>el.placeholder=t[el.dataset.placeholder]||'');$('#langBtn').textContent=lang==='fr'?'عربي':'Français';$('#splash-tagline').textContent=t.tagline}
 applyLanguage();
-let noticeTimer;function notice(){const n=$('#notice');n.textContent=translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
+let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
 // Always replay the animated splash when the installed PWA is opened.
 // In a normal browser, keep the first-visit-only behavior.
 const splash=$('#splash'),app=$('#app');
@@ -23,6 +23,49 @@ $('#langBtn').addEventListener('click',()=>{lang=lang==='fr'?'ar':'fr';localStor
 $('#searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();let count=0;$('.product-card').forEach(card=>{const show=card.dataset.name.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$('.store-card').forEach(card=>{const show=card.dataset.store.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$('#emptyState').hidden=count!==0});
 $$('.category').forEach(btn=>btn.addEventListener('click',()=>{$$('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const cat=btn.dataset.category;let count=0;$('.product-card').forEach(card=>{const show=cat==='all'||card.dataset.category===cat;card.hidden=!show;if(show)count++});$('.store-card').forEach(card=>card.hidden=cat!=='all');$('#emptyState').hidden=count!==0;$('#searchInput').value=''}));
 $$('.heart').forEach(btn=>btn.addEventListener('click',()=>{btn.classList.toggle('liked');btn.textContent=btn.classList.contains('liked')?'♥':'♡'}));
-['#sellerBtn','#addBtn','#chatNav','#storeNav','#accountNav'].forEach(s=>$(s).addEventListener('click',notice));
+
+// Storefronts and independent carts: every cart is keyed by its store.
+const storeProducts={
+ 'Dar Lella':[{name:'Kaak warka maison',price:18,unit:'TND',category:'Fait maison',place:'Tunis · La Marsa'}],
+ 'Atelier Nabeul':[{name:'Vase en céramique',price:35,unit:'TND',category:'Artisanal',place:'Nabeul'}],
+ 'Kairouan Créations':[{name:'Sac tissé à la main',price:42,unit:'TND',category:'Artisanal',place:'Kairouan'}],
+ 'Dar El Khir':[{name:'Huile d’olive artisanale',price:28,unit:'TND',category:'Du terroir',place:'Sfax'}]
+};
+let activeStore=null;
+const cartKey='darna-store-carts-v1';
+function getCarts(){try{return JSON.parse(localStorage.getItem(cartKey)||'{}')}catch(e){return {}}}
+function saveCarts(c){localStorage.setItem(cartKey,JSON.stringify(c))}
+function showView(content){$('#viewContent').innerHTML=content;$('#viewLayer').hidden=false;document.body.classList.add('view-open')}
+function closeView(){$('#viewLayer').hidden=true;$('#viewContent').innerHTML='';document.body.classList.remove('view-open')}
+$('#viewClose').addEventListener('click',closeView);
+$('#viewLayer').addEventListener('click',e=>{if(e.target===$('#viewLayer'))closeView()});
+function money(n){return n.toFixed(3).replace('.',',')}
+function openStore(name){
+ activeStore=name;const products=storeProducts[name]||[];const carts=getCarts();const cart=carts[name]||{};
+ const rows=products.map((p,i)=>'<article class="store-product"><div class="store-product-art">'+(i===0?'✿':'✳')+'</div><div class="store-product-copy"><span>'+p.category+' · '+p.place+'</span><h3>'+p.name+'</h3><strong>'+money(p.price)+' <small>TND</small></strong></div><button class="add-to-cart" data-add-product="'+i+'" type="button">＋</button></article>').join('');
+ const count=Object.values(cart).reduce((a,b)=>a+b,0);
+ showView('<p class="eyebrow">BOUTIQUE</p><h2 id="viewTitle">'+name+'</h2><p class="view-subtitle">Bienvenue dans cette boutique. Les articles ajoutés ici restent dans le panier de cette boutique uniquement.</p><div class="store-product-list">'+rows+'</div><div class="store-view-actions"><button class="primary-action" id="openStoreCart" type="button">Voir le panier · '+count+'</button><button class="secondary-action" id="messageStore" type="button">Contacter la boutique</button></div>');
+ $('[data-add-product]').forEach(btn=>btn.addEventListener('click',()=>{const idx=Number(btn.dataset.addProduct),c=getCarts();c[name]=c[name]||{};c[name][idx]=(c[name][idx]||0)+1;saveCarts(c);btn.textContent='✓';notice('Article ajouté au panier de '+name);}));
+ $('#openStoreCart').addEventListener('click',()=>openCart(name));
+ $('#messageStore').addEventListener('click',()=>openChat(name));
+}
+function openCart(name){
+ const products=storeProducts[name]||[],cart=getCarts()[name]||{};let total=0;
+ const rows=Object.entries(cart).filter(([i,q])=>q>0).map(([i,q])=>{const p=products[Number(i)];if(!p)return '';total+=p.price*q;return '<div class="cart-row"><div><strong>'+p.name+'</strong><span>'+money(p.price)+' TND × '+q+'</span></div><div class="cart-controls"><button data-qty="-1" data-index="'+i+'" type="button">−</button><b>'+q+'</b><button data-qty="1" data-index="'+i+'" type="button">＋</button></div></div>'}).join('');
+ showView('<p class="eyebrow">VOTRE PANIER</p><h2 id="viewTitle">'+name+'</h2><p class="view-subtitle">Panier indépendant · les produits d’autres boutiques n’y sont pas mélangés.</p>'+(rows||'<p class="empty-state">Votre panier est vide.</p>')+'<div class="cart-total"><span>Total des articles</span><strong>'+money(total)+' TND</strong></div><button class="primary-action" id="checkoutBtn" type="button" '+(total?'':'disabled')+'>Continuer la commande</button>');
+ $('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
+ $('#checkoutBtn').addEventListener('click',()=>notice('La commande sera activée après la mise en place du compte client et du traitement des commandes.'));
+}
+function openChat(store){showView('<p class="eyebrow">MESSAGERIE DARNA</p><h2 id="viewTitle">Chat'+(store?' · '+store:'')+'</h2><p class="view-subtitle">La messagerie permettra aux clients et aux commerçants d’échanger directement. La connexion et le service de messages doivent encore être reliés pour envoyer et recevoir de vrais messages.</p><div class="chat-placeholder"><span>☏</span><strong>Votre espace de discussion</strong><small>Messagerie en préparation</small></div>')}
+$('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
+$('[data-open-store]').forEach(btn=>btn.addEventListener('click',()=>openStore(btn.dataset.openStore)));
+$('.product-card').forEach(card=>{const name=card.dataset.storeName;const title=card.querySelector('h3')?.textContent||'Produit';card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;openStore(name)})});
+$('#chatNav').addEventListener('click',()=>openChat());
+$('#storeNav').addEventListener('click',()=>showView('<p class="eyebrow">ESPACE VENDEUR</p><h2 id="viewTitle">Ma boutique</h2><p class="view-subtitle">L’espace vendeur permettra de créer et gérer votre boutique. L’inscription et le tableau de bord seront reliés dans une prochaine étape.</p><button class="primary-action" id="sellerInterest" type="button">Découvrir l’espace vendeur</button>'));
+$('#sellerBtn').addEventListener('click',()=>$('#storeNav').click());
+$('#accountNav').addEventListener('click',()=>showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">Compte client</h2><p class="view-subtitle">La connexion client et l’enregistrement des coordonnées seront ajoutés avant l’activation des commandes.</p>'));
+$('#addBtn').addEventListener('click',()=>{if(activeStore)openCart(activeStore);else notice('Ouvrez une boutique pour consulter son panier indépendant.')});
+$('#sellerInterest')?.addEventListener('click',()=>notice('L’inscription vendeur sera bientôt disponible.'));
+
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 })();
