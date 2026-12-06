@@ -83,7 +83,7 @@ window.addEventListener('darna-auth-changed',()=>renderMarketplace());
 $('.store-card').forEach(card=>card.addEventListener('click',()=>openStore(card.dataset.storeName)));
 $$('[data-open-store]').forEach(btn=>btn.addEventListener('click',()=>openStore(btn.dataset.openStore)));
 $$('.product-card').forEach(card=>{const name=card.dataset.storeName;const title=card.querySelector('h3')?.textContent||'Produit';card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;openStore(name)})});
-$('#chatNav').addEventListener('click',()=>openChat());
+
 
 const sellerProfileKey='darna-seller-profile-v1',sellerProductsKey='darna-seller-products-v1';
 const sellerCopy={
