@@ -31,3 +31,13 @@ document.querySelectorAll('.welcome-customer, #customer-space .space-link').forE
 document.getElementById("portalBack").addEventListener("click",showLanding);
 document.querySelectorAll(".category-chip").forEach(chip=>chip.addEventListener("click",()=>{document.querySelectorAll(".category-chip").forEach(c=>c.classList.remove("active"));chip.classList.add("active")}));
 document.getElementById("profileStart").addEventListener("click",()=>alert(currentLanguage==="fr"?"La création de compte sera activée après la connexion sécurisée.":"سيتم تفعيل إنشاء الحساب بعد تجهيز تسجيل الدخول الآمن."));
+
+
+/* Play the branded splash on each app launch, then reveal the space selector. */
+(function launchSplash(){
+ const splash=document.getElementById("appSplash");
+ if(!splash)return;
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const duration=reduced?900:3100;
+ window.setTimeout(()=>{splash.classList.add("is-leaving");window.setTimeout(()=>splash.remove(),800)},duration);
+})();
