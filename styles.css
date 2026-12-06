@@ -48,3 +48,17 @@ html[dir=rtl] .welcome-card-copy{text-align:right;padding:38px 8px 5px 0}html[di
 @keyframes loader-run{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
 @keyframes splash-orbit{0%,100%{transform:scale(.96) rotate(0);opacity:.55}50%{transform:scale(1.04) rotate(8deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.splash-cart path,.splash-cart .cart-wheel,.splash-wordmark,.splash-tagline,.splash-glow,.splash-loader span{animation:none!important;opacity:1;stroke-dashoffset:0;transform:none}.app-splash{transition:none}}
+
+
+/* Fixed app installation banner */
+.install-banner{position:fixed;z-index:9000;left:clamp(12px,3vw,34px);right:clamp(12px,3vw,34px);bottom:calc(12px + env(safe-area-inset-bottom));max-width:760px;margin:auto;display:flex;align-items:center;gap:13px;padding:12px 15px;border:1px solid rgba(232,199,126,.42);border-radius:18px;background:rgba(14,55,42,.96);color:#fff9e9;box-shadow:0 12px 38px rgba(5,28,21,.28);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .35s ease,opacity .35s ease}
+.install-banner[hidden]{display:none}
+.install-banner-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#e8c77e;color:#123f32;font-size:25px;font-weight:900}
+.install-banner-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.install-banner-copy strong{font-size:13px;line-height:1.25}
+.install-banner-copy span{font-size:11px;color:#d2dfd6;line-height:1.35}
+.install-banner-button{border:0;border-radius:12px;background:#e8c77e;color:#123f32;padding:11px 14px;font:700 12px inherit;white-space:nowrap;cursor:pointer}
+.install-banner-button b{margin-inline-start:5px}
+.install-banner-close{border:0;background:transparent;color:#e8e1d0;font-size:22px;line-height:1;padding:3px;cursor:pointer}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(max-width:420px){.install-banner{gap:9px;padding:10px 11px}.install-banner-icon{width:36px;height:36px;flex-basis:36px}.install-banner-copy strong{font-size:11px}.install-banner-copy span{font-size:10px}.install-banner-button{padding:10px 11px;font-size:11px}}
