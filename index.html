@@ -37,38 +37,20 @@
     <button class="category" data-category="fashion"><span>◇</span><b data-i18n="fashion">Mode</b></button>
     <button class="category" data-category="local"><span>❋</span><b data-i18n="local">Produits locaux</b></button>
   </div></section>
-  <section class="featured-showcase" aria-label="À LA UNE">
-    <div class="section-heading"><div><p class="eyebrow">VITRINE SPONSORISÉE</p><h2>À LA UNE</h2></div><span class="sponsored-note">Sponsorisé</span></div>
-    <div class="featured-track">
-      <article class="featured-tile featured-kaak"><span class="featured-label">Sponsorisé</span><div><p>Dar Lella · Tunis</p><h3>Les douceurs faites maison</h3><button type="button" data-open-store="Dar Lella">Découvrir <span>↗</span></button></div></article>
-      <article class="featured-tile featured-craft"><span class="featured-label">Sponsorisé</span><div><p>Atelier Nabeul · Nabeul</p><h3>Le savoir-faire artisanal</h3><button type="button" data-open-store="Atelier Nabeul">Découvrir <span>↗</span></button></div></article>
-    </div>
-    <p class="featured-footnote">Les espaces À LA UNE sont réservés aux mises en avant sponsorisées.</p>
-  </section>
   <section class="section-block products-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="picked">SÉLECTION DARNA</p><h2 data-i18n="featured">À découvrir</h2></div><button class="text-link" type="button" data-i18n="newest">Les nouveautés ↓</button></div>
-  <div class="product-grid" id="productGrid">
-    <article class="product-card" data-name="kaak warka fait maison pâtisserie" data-category="food" data-store-name="Dar Lella"><div class="product-photo photo-one"><span class="product-tag" data-i18n="homemade">Fait maison</span><button class="heart" aria-label="Favori">♡</button><span class="photo-symbol">❀</span></div><div class="product-info"><p class="product-place">Tunis · La Marsa</p><h3>Kaak warka maison</h3><div class="product-bottom"><strong>18,000 <small>TND</small></strong><span>♡ 4.9</span></div></div></article>
-    <article class="product-card" data-name="poterie artisanale céramique" data-category="craft" data-store-name="Atelier Nabeul"><div class="product-photo photo-two"><span class="product-tag" data-i18n="handmade">Artisanal</span><button class="heart" aria-label="Favori">♡</button><span class="photo-symbol">◉</span></div><div class="product-info"><p class="product-place">Nabeul</p><h3 data-i18n="pottery">Vase en céramique</h3><div class="product-bottom"><strong>35,000 <small>TND</small></strong><span>♡ 5.0</span></div></div></article>
-    <article class="product-card" data-name="sac tissé fait main artisanat" data-category="fashion" data-store-name="Kairouan Créations"><div class="product-photo photo-three"><span class="product-tag" data-i18n="handmade">Artisanal</span><button class="heart" aria-label="Favori">♡</button><span class="photo-symbol">⌁</span></div><div class="product-info"><p class="product-place">Kairouan</p><h3 data-i18n="bag">Sac tissé à la main</h3><div class="product-bottom"><strong>42,000 <small>TND</small></strong><span>♡ 4.8</span></div></div></article>
-    <article class="product-card" data-name="huile olive tunisienne produit local" data-category="local" data-store-name="Dar El Khir"><div class="product-photo photo-four"><span class="product-tag" data-i18n="localTag">Du terroir</span><button class="heart" aria-label="Favori">♡</button><span class="photo-symbol">✳</span></div><div class="product-info"><p class="product-place">Sfax</p><h3 data-i18n="olive">Huile d’olive artisanale</h3><div class="product-bottom"><strong>28,000 <small>TND</small></strong><span>♡ 4.9</span></div></div></article>
-  </div><p id="emptyState" class="empty-state" hidden data-i18n="empty">Aucun résultat pour cette recherche.</p></section>
+  <div class="product-grid" id="productGrid"></div><p id="emptyState" class="empty-state" hidden data-i18n="empty">Aucun résultat pour cette recherche.</p></section>
 
   <section class="section-block stores-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="localCreators">CRÉATEURS TUNISIENS</p><h2 data-i18n="storesTitle">Boutiques à découvrir</h2></div><a href="#stores" data-i18n="seeAll">Tout voir</a></div>
-  <div class="store-grid" id="stores"> <article class="store-card" data-store-name="Dar El Khir" data-store="Dar El Khir produits locaux Sfax"><div class="store-avatar store-four">✳</div><div class="store-details"><h3>Dar El Khir</h3><p>Produits du terroir</p><span>Sfax · ★ 4.9</span></div><span class="store-arrow">↗</span></article>
-    <article class="store-card" data-store-name="Dar Lella" data-store="Dar Lella pâtisserie maison Tunis"><div class="store-avatar store-one">✿</div><div class="store-details"><h3>Dar Lella</h3><p data-i18n="storeFood">Pâtisserie & fait maison</p><span>Tunis · ★ 4.9</span></div><span class="store-arrow">↗</span></article>
-    <article class="store-card" data-store-name="Atelier Nabeul" data-store="Atelier Nabeul céramique artisanat"><div class="store-avatar store-two">◉</div><div class="store-details"><h3>Atelier Nabeul</h3><p data-i18n="storeCraft">Céramique artisanale</p><span>Nabeul · ★ 5.0</span></div><span class="store-arrow">↗</span></article>
-    <article class="store-card" data-store-name="Kairouan Créations" data-store="Kairouan Créations tissage mode"><div class="store-avatar store-three">⌁</div><div class="store-details"><h3>Kairouan Créations</h3><p data-i18n="storeFashion">Tissage & accessoires</p><span>Kairouan · ★ 4.8</span></div><span class="store-arrow">↗</span></article>
-  </div></section>
+  <div class="store-grid" id="stores"></div></section>
   <section class="seller-banner"><div><p class="eyebrow" data-i18n="sellerEyebrow">VOUS AVEZ UN PROJET ?</p><h2 data-i18n="sellerTitle">Votre boutique mérite<br>sa place ici.</h2><p data-i18n="sellerCopy">Présentez vos produits et trouvez vos clients.</p><button type="button" id="sellerBtn" data-i18n="openShop">Ouvrir ma boutique <span>↗</span></button></div><div class="banner-art">✳</div></section>
 </main>
-<nav class="bottom-nav"><a class="nav-item selected" href="#"><span>⌂</span><small data-i18n="home">Accueil</small></a><button class="nav-item" id="chatNav" type="button"><span>▱</span><small data-i18n="chat">Chat</small></button><button class="add-button" id="addBtn" aria-label="Ajouter">＋</button><button class="nav-item" id="storeNav"><span>▤</span><small data-i18n="myShop">Ma boutique</small></button><button class="nav-item" id="accountNav"><span>○</span><small data-i18n="account">Compte</small></button></nav>
+<nav class="bottom-nav"><a class="nav-item selected" href="#"><span>⌂</span><small data-i18n="home">Accueil</small></a><button class="add-button" id="addBtn" aria-label="Ajouter">＋</button><button class="nav-item" id="storeNav"><span>▤</span><small data-i18n="myShop">Ma boutique</small></button><button class="nav-item" id="accountNav"><span>○</span><small data-i18n="account">Compte</small></button></nav>
 <footer class="site-footer"><span>© 2026 DARNA MALL</span><span data-i18n="footer">Le marché près de vous</span></footer>
 </div>
 <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 <aside id="sideDrawer" class="side-drawer" aria-label="Menu principal" aria-hidden="true">
   <div class="drawer-head"><img src="./Logodanrnamall.png" alt="DARNA MALL"><button id="drawerClose" type="button" aria-label="Fermer">×</button></div>
   <p class="drawer-caption">DARNA MALL · MENU</p>
-  <button class="drawer-link" data-page="support" type="button"><span>◉</span><span data-i18n="support">Support technique</span><b>›</b></button>
   <button class="drawer-link" data-page="about" type="button"><span>ⓘ</span><span data-i18n="about">À propos de l’application</span><b>›</b></button>
   <button class="drawer-link" data-page="settings" type="button"><span>⚙</span><span data-i18n="appSettings">Paramètres de l’application</span><b>›</b></button>
   <button class="drawer-link" data-page="notifications" type="button"><span>♧</span><span data-i18n="notificationSettings">Paramètres des notifications</span><b>›</b></button>
