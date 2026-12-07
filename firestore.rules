@@ -1,51 +1,67 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
+    function signedIn() { return request.auth != null; }
+    function isConversationParticipant() {
+      return signedIn() &&
+        (resource.data.customerUid == request.auth.uid ||
+         resource.data.sellerUid == request.auth.uid);
     }
-
-    function ownsStore(storeId) {
-      // Store document IDs are the owner's Firebase UID.
-      // This also keeps access working for older store documents
-      // that were created before ownerUid was added.
-      return signedIn() && storeId == request.auth.uid;
-    }
-
     match /users/{userId} {
       allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
     }
-
     match /stores/{storeId} {
-      allow read: if resource.data.published == true
-        || (signedIn() && storeId == request.auth.uid);
-      allow create: if signedIn()
-        && storeId == request.auth.uid
-        && request.resource.data.ownerUid == request.auth.uid;
-      allow update: if signedIn()
-        && storeId == request.auth.uid
-        && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if resource.data.published == true ||
+        (signedIn() && storeId == request.auth.uid);
+      allow create: if signedIn() && storeId == request.auth.uid &&
+        request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && storeId == request.auth.uid &&
+        request.resource.data.ownerUid == request.auth.uid;
       allow delete: if signedIn() && storeId == request.auth.uid;
-
       match /products/{productId} {
-        allow read: if ownsStore(storeId)
-          || get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
-        allow create, update, delete: if ownsStore(storeId);
+        allow read: if (signedIn() && storeId == request.auth.uid) ||
+          get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
+        allow create, update, delete: if signedIn() && storeId == request.auth.uid;
       }
     }
-
     match /orders/{orderId} {
-      allow create: if signedIn()
-        && request.resource.data.customerUid == request.auth.uid
-        && request.resource.data.storeId is string;
-      allow read: if signedIn()
-        && (resource.data.customerUid == request.auth.uid
-          || get(/databases/$(database)/documents/stores/$(resource.data.storeId)).data.ownerUid == request.auth.uid);
-      allow update: if signedIn()
-        && get(/databases/$(database)/documents/stores/$(resource.data.storeId)).data.ownerUid == request.auth.uid
-        && request.resource.data.customerUid == resource.data.customerUid
-        && request.resource.data.storeId == resource.data.storeId;
+      allow create: if signedIn() &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.storeId is string &&
+        request.resource.data.sellerUid == request.resource.data.storeId &&
+        get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true;
+      allow read: if signedIn() &&
+        (resource.data.customerUid == request.auth.uid ||
+         resource.data.sellerUid == request.auth.uid);
+      allow update: if signedIn() &&
+        resource.data.sellerUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
+        request.resource.data.status in ['confirmed','rejected','preparing','ready','completed'];
       allow delete: if false;
+    }
+    match /conversations/{conversationId} {
+      allow create: if signedIn() &&
+        request.resource.data.customerUid != request.resource.data.sellerUid &&
+        (request.resource.data.customerUid == request.auth.uid ||
+         request.resource.data.sellerUid == request.auth.uid) &&
+        request.resource.data.storeId == request.resource.data.sellerUid;
+      allow read: if isConversationParticipant();
+      allow update: if isConversationParticipant() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt']);
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow read: if signedIn() &&
+          (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+           get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid);
+        allow create: if signedIn() &&
+          request.resource.data.senderUid == request.auth.uid &&
+          request.resource.data.text is string &&
+          request.resource.data.text.size() > 0 &&
+          request.resource.data.text.size() <= 4000 &&
+          (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+           get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid);
+        allow update, delete: if false;
+      }
     }
   }
 }
