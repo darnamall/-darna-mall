@@ -2,75 +2,162 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isConversationParticipant() {
-      return signedIn() &&
-        (resource.data.customerUid == request.auth.uid ||
-         resource.data.sellerUid == request.auth.uid);
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active';
+    }
+    function validStore(data, uid) {
+      return data.keys().hasOnly(['store','owner','category','city','description','published','approved','ownerUid','createdAt','updatedAt'])
+        && data.ownerUid == uid
+        && data.store is string && data.store.size() > 0 && data.store.size() <= 50
+        && data.owner is string && data.owner.size() <= 60
+        && data.category in ['food','craft','fashion','local','services']
+        && data.city is string && data.city.size() <= 50
+        && data.description is string && data.description.size() <= 240
+        && data.published is bool
+        && data.approved is bool
+        && data.updatedAt is timestamp;
+    }
+    function validProduct(data) {
+      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 70
+        && data.price is number && data.price > 0
+        && data.unit in ['piece','kilo']
+        && data.unitLabel is string && data.unitLabel.size() <= 20
+        && data.available is bool
+        && data.deliveryAvailable is bool
+        && data.deliveryFee is number && data.deliveryFee >= 0
+        && data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 90
+        && (!data.keys().hasAny(['discountPrice']) || data.discountPrice == null || (data.discountPrice is number && data.discountPrice > 0))
+        && data.imageUrl is string
+        && (data.imageUrl == '' || data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        && data.category is string && data.category.size() <= 30
+        && data.place is string && data.place.size() <= 50;
+    }
+    function validOrder(data) {
+      return data.keys().hasOnly(['storeId','sellerUid','storeName','customerName','customerPhone','address','deliveryMethod','deliveryFee','items','subtotal','total','note','paymentMethod','customerUid','status','createdAt','updatedAt'])
+        && data.storeId is string && data.storeId.size() > 0
+        && data.sellerUid == data.storeId
+        && data.storeName is string && data.storeName.size() <= 70
+        && data.customerUid == request.auth.uid
+        && data.customerName is string && data.customerName.size() > 0 && data.customerName.size() <= 80
+        && data.customerPhone is string && data.customerPhone.size() > 0 && data.customerPhone.size() <= 25
+        && data.address is string && data.address.size() <= 240
+        && data.deliveryMethod in ['delivery','pickup']
+        && data.deliveryFee is number && data.deliveryFee >= 0
+        && data.items is list && data.items.size() > 0 && data.items.size() <= 30
+        && data.subtotal is number && data.subtotal >= 0
+        && data.total is number && data.total >= 0
+        && data.note is string && data.note.size() <= 300
+        && data.paymentMethod == 'cash_on_delivery'
+        && data.status == 'pending'
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+    function validOrderItems(items) {
+      return items.size() > 0 && items.size() <= 30
+        && items.hasOnly(items)
+        && items.toSet().size() <= 30;
+    }
+    function conversationExists(storeId) {
+      return exists(/databases/$(database)/documents/stores/$(storeId))
+        && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
+    }
+    match /admins/{adminUid} {
+      allow get: if signedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
     }
     match /users/{userId} {
-      allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
+      allow read: if (signedIn() && request.auth.uid == userId) || isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['uid','displayName','name','email','photoURL','phone','address','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 25
+        && request.resource.data.address is string && request.resource.data.address.size() <= 240;
+      allow delete: if false;
     }
     match /stores/{storeId} {
-      allow read: if resource.data.published == true ||
-        (signedIn() && storeId == request.auth.uid);
-      allow create: if signedIn() && storeId == request.auth.uid &&
-        request.resource.data.ownerUid == request.auth.uid;
-      allow update: if signedIn() && storeId == request.auth.uid &&
-        request.resource.data.ownerUid == request.auth.uid;
+      allow read: if resource.data.published == true || (signedIn() && storeId == request.auth.uid) || isAdmin();
+      allow create: if signedIn() && storeId == request.auth.uid && validStore(request.resource.data, request.auth.uid)
+        && request.resource.data.createdAt is timestamp;
+      allow update: if signedIn() && storeId == request.auth.uid && validStore(request.resource.data, request.auth.uid);
       allow delete: if signedIn() && storeId == request.auth.uid;
+      match /private/{contactId} {
+        allow read, create, update, delete: if signedIn() && request.auth.uid == storeId && contactId == 'contact';
+      }
       match /ratings/{userId} {
-        // Ratings are public so the store page can load the public rating summary.
         allow read: if true;
-        allow create, update: if signedIn() && request.auth.uid == userId &&
-          request.resource.data.keys().hasOnly(['stars','updatedAt']) &&
-          request.resource.data.stars is int &&
-          request.resource.data.stars >= 1 && request.resource.data.stars <= 5;
-        allow delete: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn() && request.auth.uid == userId && request.auth.uid != storeId
+          && request.resource.data.keys().hasOnly(['stars','updatedAt'])
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == userId && request.auth.uid != storeId;
       }
       match /products/{productId} {
-        allow read: if (signedIn() && storeId == request.auth.uid) ||
-          get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
-        allow create, update, delete: if signedIn() && storeId == request.auth.uid;
+        allow read: if (signedIn() && storeId == request.auth.uid)
+          || get(/databases/$(database)/documents/stores/$(storeId)).data.published == true || isAdmin();
+        allow create: if signedIn() && storeId == request.auth.uid && validProduct(request.resource.data)
+          && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+        allow update: if signedIn() && storeId == request.auth.uid && validProduct(request.resource.data);
+        allow delete: if signedIn() && storeId == request.auth.uid;
       }
     }
     match /orders/{orderId} {
-      allow create: if signedIn() &&
-        request.resource.data.customerUid == request.auth.uid &&
-        request.resource.data.storeId is string &&
-        request.resource.data.sellerUid == request.resource.data.storeId &&
-        get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true;
-      allow read: if signedIn() &&
-        (resource.data.customerUid == request.auth.uid ||
-         resource.data.sellerUid == request.auth.uid);
-      allow update: if signedIn() &&
-        resource.data.sellerUid == request.auth.uid &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
-        request.resource.data.status in ['confirmed','rejected','preparing','ready','completed'];
+      allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
+        && validOrder(request.resource.data) && conversationExists(request.resource.data.storeId);
+      allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin());
+      allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['confirmed','rejected','preparing','ready','completed']
+        && request.resource.data.updatedAt is timestamp;
       allow delete: if false;
     }
     match /conversations/{conversationId} {
-      allow create: if signedIn() &&
-        request.resource.data.customerUid != request.resource.data.sellerUid &&
-        (request.resource.data.customerUid == request.auth.uid ||
-         request.resource.data.sellerUid == request.auth.uid) &&
-        request.resource.data.storeId == request.resource.data.sellerUid;
-      allow read: if isConversationParticipant();
-      allow update: if isConversationParticipant() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt']);
+      allow create: if signedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.sellerUid == request.resource.data.storeId
+        && request.resource.data.customerUid != request.resource.data.sellerUid
+        && conversationId == request.resource.data.storeId + '_' + request.resource.data.customerUid
+        && request.resource.data.storeId is string && request.resource.data.storeId.size() <= 128
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.sellerName is string && request.resource.data.sellerName.size() <= 80
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 80
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+        && request.resource.data.updatedAt is timestamp
+        && conversationExists(request.resource.data.storeId);
+      allow read: if isConversationParticipant() || isAdmin();
+      allow update: if isConversationParticipant()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt'])
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+        && request.resource.data.updatedAt is timestamp;
       allow delete: if false;
       match /messages/{messageId} {
         allow read: if signedIn() &&
           (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
-           get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid);
-        allow create: if signedIn() &&
-          request.resource.data.senderUid == request.auth.uid &&
-          request.resource.data.text is string &&
-          request.resource.data.text.size() > 0 &&
-          request.resource.data.text.size() <= 4000 &&
-          (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
-           get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid);
+           get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid || isAdmin());
+        allow create: if signedIn()
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
+          && (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+              get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid);
         allow update, delete: if false;
       }
+    }
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['storeId','storeName','reporterUid','reason','details','createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.storeId is string && request.resource.data.storeId.size() <= 128
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin();
+      allow update, delete: if false;
     }
   }
 }
