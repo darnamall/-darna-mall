@@ -24,7 +24,7 @@ jobs:
         run: |
           python -m pip install --quiet Pillow requests
           python - <<'PY'
-          import base64, io, os, requests
+          import base64, io, os, requests, time
           from PIL import Image, ImageOps
           repo=os.environ['REPOSITORY']; sha=os.environ['SOURCE_SHA']; token=os.environ['GH_TOKEN']
           raw=f'https://raw.githubusercontent.com/{repo}/{sha}/'
@@ -44,18 +44,24 @@ jobs:
           buf=io.BytesIO(); logo.save(buf,format='WEBP',quality=86,method=6); outputs['Logodanrnamall.webp']=buf.getvalue()
           for path,data in outputs.items():
               url=f'https://api.github.com/repos/{repo}/contents/{path}'
-              current=requests.get(url,headers=headers,params={'ref':'main'},timeout=30)
-              old_sha=None
-              if current.status_code==200:
-                  item=current.json(); old_sha=item.get('sha')
-                  try:
-                      if base64.b64decode(item.get('content',''))==data:
-                          print(path,'already optimized'); continue
-                  except Exception: pass
-              elif current.status_code!=404:
-                  current.raise_for_status()
-              payload={'message':f'Optimize PWA asset {path}','content':base64.b64encode(data).decode(),'branch':'main'}
-              if old_sha: payload['sha']=old_sha
-              result=requests.put(url,headers=headers,json=payload,timeout=60); result.raise_for_status()
-              print(path,'committed',len(data),'bytes')
+              for attempt in range(5):
+                  current=requests.get(url,headers=headers,params={'ref':'main'},timeout=30)
+                  old_sha=None
+                  if current.status_code==200:
+                      item=current.json(); old_sha=item.get('sha')
+                      try:
+                          if base64.b64decode(item.get('content',''))==data:
+                              print(path,'already optimized'); break
+                      except Exception: pass
+                  elif current.status_code!=404:
+                      current.raise_for_status()
+                  payload={'message':f'Optimize PWA asset {path}','content':base64.b64encode(data).decode(),'branch':'main'}
+                  if old_sha: payload['sha']=old_sha
+                  result=requests.put(url,headers=headers,json=payload,timeout=60)
+                  if result.status_code==409:
+                      time.sleep(2); continue
+                  result.raise_for_status()
+                  print(path,'committed',len(data),'bytes'); break
+              else:
+                  raise RuntimeError(f'Could not update {path} after retries')
           PY
