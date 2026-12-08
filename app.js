@@ -78,18 +78,21 @@ async function renderMarketplace(){
   const stores=await auth.listPublicStores();const productsHost=$('#productGrid'),storesHost=$('#stores');
   productsHost.innerHTML='';storesHost.innerHTML='';
   Object.keys(storeProducts).forEach(k=>delete storeProducts[k]);Object.keys(publicStores).forEach(k=>delete publicStores[k]);
-  for(const store of stores){
-   publicStores[store.id]=store;const products=await auth.listProducts(store.id);storeProducts[store.id]=products.map(p=>({...p,price:Number(p.price),place:store.city||'',category:store.category||''}));
-   const card=document.createElement('article');card.className='store-card';card.dataset.storeName=store.id;card.dataset.store=(store.store+' '+store.category+' '+store.city).toLowerCase();
-   card.innerHTML='<div class="store-avatar store-four">✳</div><div class="store-details"><h3>'+safeText(store.store)+'</h3><p>'+safeText(store.category||'')+'</p><span>'+safeText(store.city||'')+'</span></div><span class="store-arrow">↗</span>';
+  const storeData=await Promise.all(stores.map(async store=>({store,products:await auth.listProducts(store.id)})));
+  let displayedProducts=0;const HOME_PRODUCT_LIMIT=30;
+  for(const entry of storeData){
+   const store=entry.store,category=categoryKey(store.category);publicStores[store.id]=store;storeProducts[store.id]=entry.products.map(p=>({...p,price:Number(p.price),place:store.city||'',category}));
+   const card=document.createElement('article');card.className='store-card';card.dataset.storeName=store.id;card.dataset.category=category;card.dataset.store=(store.store+' '+categoryLabel(store.category)+' '+store.city).toLowerCase();
+   card.innerHTML='<div class="store-avatar store-four">✳</div><div class="store-details"><h3>'+safeText(store.store)+'</h3><p>'+safeText(categoryLabel(store.category))+'</p><span>'+safeText(store.city||'')+'</span></div><span class="store-arrow">↗</span>';
    card.addEventListener('click',()=>openStore(store.id));storesHost.appendChild(card);
    for(const p of storeProducts[store.id]){
-    if(p.available===false)continue;
-    const product=document.createElement('article');product.className='product-card';product.dataset.name=(p.name+' '+store.store+' '+store.city).toLowerCase();const categoryText=(store.category||'').toLowerCase();product.dataset.category=/cuisine|fait maison|food/.test(categoryText)?'food':/artisan|craft/.test(categoryText)?'craft':/mode|accessoire|fashion/.test(categoryText)?'fashion':/local|terroir/.test(categoryText)?'local':'other';product.dataset.storeName=store.id;
-    product.innerHTML='<div class="product-photo">'+(p.imageUrl?'<img src="'+safeText(p.imageUrl)+'" alt="'+safeText(p.name)+'" style="width:100%;height:100%;object-fit:cover">':'<span class="photo-symbol">✳</span>')+(p.discountPrice?'<span class="product-tag">PROMO</span>':'')+'</div><div class="product-info"><p class="product-place">'+safeText(store.city||'')+' · <button class="text-link" data-store-link="'+safeText(store.id)+'" type="button">'+safeText(store.store)+'</button></p><h3>'+safeText(p.name)+'</h3><div class="product-bottom"><strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+'</del> ':'')+money(Number(p.discountPrice||p.price))+' <small>TND</small></strong><span>'+(p.deliveryAvailable?'Livraison':'Retrait')+'</span></div></div>';
-    product.addEventListener('click',e=>{if(e.target.closest('[data-store-link]'))return;openProduct(store.id,p.id,true)});product.querySelector('[data-store-link]').addEventListener('click',e=>{e.stopPropagation();openStore(store.id)});productsHost.appendChild(product);
+    if(p.available===false||displayedProducts>=HOME_PRODUCT_LIMIT)continue;
+    const product=document.createElement('article');product.className='product-card';product.dataset.name=(p.name+' '+store.store+' '+store.city).toLowerCase();product.dataset.category=category;product.dataset.storeName=store.id;
+    product.innerHTML='<div class="product-photo">'+(p.imageUrl?'<img src="'+safeText(p.imageUrl)+'" alt="'+safeText(p.name)+'" style="width:100%;height:100%;object-fit:cover">':'<span class="photo-symbol">✳</span>')+(p.discountPrice?'<span class="product-tag">PROMO</span>':'')+'</div><div class="product-info"><p class="product-place">'+safeText(store.city||'')+' · <button class="text-link" data-store-link="'+safeText(store.id)+'" type="button">'+safeText(store.store)+'</button></p><h3>'+safeText(p.name)+'</h3><div class="product-bottom"><strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+'</del> ':'')+money(Number(p.discountPrice||p.price))+' <small>TND</small></strong><span>'+(p.deliveryAvailable?(lang==='ar'?'توصيل':'Livraison'):(lang==='ar'?'استلام':'Retrait'))+'</span></div></div>';
+    product.addEventListener('click',e=>{if(e.target.closest('[data-store-link]'))return;openProduct(store.id,p.id,true)});product.querySelector('[data-store-link]').addEventListener('click',e=>{e.stopPropagation();openStore(store.id)});productsHost.appendChild(product);displayedProducts++;
    }
   }
+  applyMarketplaceFilters();
   $('#emptyState').hidden=productsHost.children.length>0;
   if(!stores.length){storesHost.innerHTML='<p class="empty-state">'+(lang==='ar'?'لا توجد متاجر منشورة بعد.':'Aucune boutique publiée pour le moment.')+'</p>'}
   if(!productsHost.children.length){productsHost.innerHTML='<p class="empty-state">'+(lang==='ar'?'لا توجد منتجات منشورة بعد.':'Aucun produit publié pour le moment.')+'</p>'}
