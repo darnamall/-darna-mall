@@ -1,1 +1,32 @@
-{"name":"DARNA MALL","short_name":"DARNA","description":"Le marché tunisien près de vous","start_url":"./","scope":"./","display":"standalone","background_color":"#123d32","theme_color":"#123d32","icons":[{"src":"./Icondarnamall.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "DARNA MALL",
+  "short_name": "DARNA",
+  "description": "Le marché tunisien près de vous",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#123d32",
+  "theme_color": "#123d32",
+  "icons": [
+    {
+      "src": "./Icondarnamall-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./Icondarnamall-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./Icondarnamall-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
