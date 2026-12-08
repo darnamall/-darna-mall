@@ -1,4 +1,4 @@
-const CACHE='darna-mall-v29-optimized-media';
+const CACHE='darna-mall-v30-final-review';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./firebase-auth.js','./Logodanrnamall.png','./Logodanrnamall.webp','./Icondarnamall.png','./Icondarnamall-192.png','./Icondarnamall-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
