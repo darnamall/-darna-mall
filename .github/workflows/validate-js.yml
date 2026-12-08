@@ -4,6 +4,7 @@ on:
     paths:
       - 'app.js'
       - 'firebase-auth.js'
+      - 'sw.js'
       - '.github/workflows/validate-js.yml'
   workflow_dispatch:
 permissions:
@@ -19,10 +20,13 @@ jobs:
         run: |
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/app.js" -o app.js
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/firebase-auth.js" -o firebase-auth.js
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/sw.js" -o sw.js
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/manifest.webmanifest" -o manifest.webmanifest
       - name: Check classic JavaScript
         run: node --check app.js
       - name: Check Firebase ES module
         run: node --input-type=module --check < firebase-auth.js
+      - name: Check service worker JavaScript
+        run: node --check sw.js
       - name: Validate PWA manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
