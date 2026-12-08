@@ -21,8 +21,12 @@ if(seen){splash.remove();app.hidden=false}else{
  type();setTimeout(()=>{localStorage.setItem('darna-splash-seen','1');reveal()},4200);
 }
 
-$('#searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();let count=0;$$('.product-card').forEach(card=>{const show=card.dataset.name.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$$('.store-card').forEach(card=>{const show=card.dataset.store.toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!show;if(show)count++});$('#emptyState').hidden=count!==0});
-$$('.category').forEach(btn=>btn.addEventListener('click',()=>{$$('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const cat=btn.dataset.category;let count=0;$$('.product-card').forEach(card=>{const show=cat==='all'||card.dataset.category===cat;card.hidden=!show;if(show)count++});$$('.store-card').forEach(card=>card.hidden=cat!=='all');$('#emptyState').hidden=count!==0;$('#searchInput').value=''}));
+function categoryKey(value){const v=String(value||'').trim().toLocaleLowerCase();if(['food','craft','fashion','local','services'].includes(v))return v;if(/food|cuisine|fait maison|مأكولات|منزلية|حلويات/.test(v))return 'food';if(/craft|artisan|حرف|صناع|خزف/.test(v))return 'craft';if(/fashion|mode|accessoire|أزياء|ملابس|نسيج/.test(v))return 'fashion';if(/local|terroir|محلي|بلدي/.test(v))return 'local';if(/service|خدمات|مناسبات/.test(v))return 'services';return 'other'}
+function categoryLabel(value){const key=categoryKey(value);return translations[lang][key]||String(value||'')}
+let activeCategory='all';
+function applyMarketplaceFilters(){const q=$('#searchInput').value.trim().toLocaleLowerCase();let visible=0;$('.product-card,.store-card').forEach(card=>{const matchesCategory=activeCategory==='all'||card.dataset.category===activeCategory;const searchable=(card.dataset.name||card.dataset.store||'')+' '+card.textContent;const matchesSearch=!q||searchable.toLocaleLowerCase().includes(q);card.hidden=!(matchesCategory&&matchesSearch);if(!card.hidden)visible++});$('#emptyState').hidden=visible!==0}
+$('#searchInput').addEventListener('input',applyMarketplaceFilters);
+$('.category').forEach(btn=>btn.addEventListener('click',()=>{$('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');activeCategory=btn.dataset.category;applyMarketplaceFilters()}));
 $$('.heart').forEach(btn=>btn.addEventListener('click',()=>{btn.classList.toggle('liked');btn.textContent=btn.classList.contains('liked')?'♥':'♡'}));
 
 // Storefronts and independent carts: every cart is keyed by its store.
