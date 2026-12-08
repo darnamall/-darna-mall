@@ -1,0 +1,45 @@
+name: Optimize marketplace images
+on:
+  push:
+    paths:
+      - 'Icondarnamall.png'
+      - 'Logodanrnamall.png'
+      - '.github/workflows/optimize-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Optimize PNG and WebP assets
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          icon = Image.open('Icondarnamall.png').convert('RGBA')
+          for size in (192, 512):
+              image = ImageOps.fit(icon, (size, size), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+              image.save(f'Icondarnamall-{size}.png', format='PNG', optimize=True, compress_level=9)
+          image = Image.open('Logodanrnamall.png').convert('RGBA')
+          if image.width > 1600:
+              height = round(image.height * 1600 / image.width)
+              image = image.resize((1600, height), Image.Resampling.LANCZOS)
+          image.save('Logodanrnamall.png', format='PNG', optimize=True, compress_level=9)
+          image.save('Logodanrnamall.webp', format='WEBP', quality=86, method=6)
+          print('Optimized icon sizes and logo:', image.size)
+          PY
+      - name: Commit optimized assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Icondarnamall-192.png Icondarnamall-512.png Logodanrnamall.png Logodanrnamall.webp
+          if ! git diff --cached --quiet; then
+            git commit -m "Optimize PWA icons and logo assets"
+            git push
+          fi
