@@ -10,7 +10,7 @@ permissions:
   contents: write
 jobs:
   optimize:
-    if: ${{ !contains(github.event.head_commit.message, 'Optimize PWA assets') }}
+    if: ${{ !contains(github.event.head_commit.message, 'Optimize PWA asset') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-python@v5
