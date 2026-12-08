@@ -13,7 +13,7 @@ async function syncUserProfile(user){
  const ref=doc(db,"users",user.uid);
  try{
   const existing=await getDoc(ref);
-  const profile={uid:user.uid,displayName:user.displayName||"",name:user.displayName||"",email:user.email||"",photoURL:user.photoURL||"",updatedAt:serverTimestamp()};
+  const profile={uid:user.uid,displayName:user.displayName||"",name:existing.exists()?(existing.data().name||user.displayName||""):(user.displayName||""),email:user.email||"",photoURL:user.photoURL||"",updatedAt:serverTimestamp()};
   if(!existing.exists())profile.createdAt=serverTimestamp();
   await setDoc(ref,profile,{merge:true});
  }catch(error){console.error("DARNA user profile sync:",error)}
