@@ -58,10 +58,23 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/stores/$(storeId))
         && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
     }
+    function isConversationParticipant() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/conversations/$(conversationId))
+        && (
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid
+          || get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid
+        );
+    }
     match /admins/{adminUid} {
       allow get: if signedIn() && (request.auth.uid == adminUid || isAdmin());
       allow list: if isAdmin();
       allow create, update, delete: if false;
+    }
+    // Active administrators can read the complete product collection group.
+    // This recursive rule is required for collectionGroup(db, "products") queries.
+    match /{path=**}/products/{productId} {
+      allow get, list: if isAdmin();
     }
     match /users/{userId} {
       allow read: if (signedIn() && request.auth.uid == userId) || isAdmin();
