@@ -8,7 +8,17 @@ let currentUser=null,resolveReady;
 const ready=new Promise(resolve=>{resolveReady=resolve});
 await setPersistence(auth,browserLocalPersistence);
 try{await getRedirectResult(auth)}catch(error){console.error("Google redirect sign-in:",error)}
-onAuthStateChanged(auth,user=>{currentUser=user;resolveReady(user);window.dispatchEvent(new CustomEvent("darna-auth-changed",{detail:{user}}))});
+async function syncUserProfile(user){
+ if(!user)return;
+ const ref=doc(db,"users",user.uid);
+ try{
+  const existing=await getDoc(ref);
+  const profile={uid:user.uid,displayName:user.displayName||"",name:user.displayName||"",email:user.email||"",photoURL:user.photoURL||"",updatedAt:serverTimestamp()};
+  if(!existing.exists())profile.createdAt=serverTimestamp();
+  await setDoc(ref,profile,{merge:true});
+ }catch(error){console.error("DARNA user profile sync:",error)}
+}
+onAuthStateChanged(auth,async user=>{currentUser=user;await syncUserProfile(user);resolveReady(user);window.dispatchEvent(new CustomEvent("darna-auth-changed",{detail:{user}}))});
 async function signIn(){try{return await signInWithPopup(auth,provider)}catch(error){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(error.code)){await signInWithRedirect(auth,provider);return}throw error}}
 async function saveStore(profile){if(!currentUser)throw new Error("auth-required");const ref=doc(db,"stores",currentUser.uid);const data={...profile,ownerUid:currentUser.uid,published:true,updatedAt:serverTimestamp()};if(!(await getDoc(ref)).exists())data.createdAt=serverTimestamp();await setDoc(ref,data,{merge:true});return currentUser.uid}
 async function getMyStore(){if(!currentUser)return null;const snap=await getDoc(doc(db,"stores",currentUser.uid));return snap.exists()?{id:snap.id,...snap.data()}:null}
