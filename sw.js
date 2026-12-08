@@ -17,12 +17,10 @@ self.addEventListener('fetch',event=>{
  const imageRequest=request.destination==='image'||/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname);
  const fontRequest=request.destination==='font'||/fonts\.(googleapis|gstatic)\.com$/i.test(url.hostname);
  if(imageRequest||fontRequest){
-  event.respondWith((async()=>{
-   const cache=await caches.open(CACHE),cached=await cache.match(request);
-   const refresh=fetch(request).then(response=>{if(response.ok||response.type==='opaque')cache.put(request,response.clone());return response}).catch(()=>cached);
-   if(cached){event.waitUntil(refresh.then(()=>undefined));return cached}
-   return await refresh||Response.error();
-  })());
+  const cachePromise=caches.open(CACHE);
+  const refresh=cachePromise.then(cache=>fetch(request).then(response=>{if(response.ok||response.type==='opaque')cache.put(request,response.clone());return response}));
+  event.waitUntil(refresh.then(()=>undefined).catch(()=>undefined));
+  event.respondWith(cachePromise.then(cache=>cache.match(request)).then(cached=>cached||refresh).catch(()=>Response.error()));
   return;
  }
  if(url.origin!==location.origin)return;
