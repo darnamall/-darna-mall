@@ -28,7 +28,7 @@ function governorateOptions(selected=''){const found=governorates.find(x=>x.incl
 function governorateLabel(value){const item=governorates.find(x=>x.includes(String(value||'')));return item?(lang==='ar'?item[1]:item[0]):String(value||'')}
 
 let activeCategory='all';
-function applyMarketplaceFilters(){const q=$('#searchInput').value.trim().toLocaleLowerCase();let visible=0;$('.product-card,.store-card').forEach(card=>{const matchesCategory=activeCategory==='all'||card.dataset.category===activeCategory;const searchable=(card.dataset.name||card.dataset.store||'')+' '+card.textContent;const matchesSearch=!q||searchable.toLocaleLowerCase().includes(q);card.hidden=!(matchesCategory&&matchesSearch);if(!card.hidden)visible++});$('#emptyState').hidden=visible!==0}
+function applyMarketplaceFilters(){const q=$('#searchInput').value.trim().toLocaleLowerCase();let visible=0;$$('.product-card,.store-card').forEach(card=>{const matchesCategory=activeCategory==='all'||card.dataset.category===activeCategory;const searchable=(card.dataset.name||card.dataset.store||'')+' '+card.textContent;const matchesSearch=!q||searchable.toLocaleLowerCase().includes(q);card.hidden=!(matchesCategory&&matchesSearch);if(!card.hidden)visible++});$('#emptyState').hidden=visible!==0}
 $('#searchInput').addEventListener('input',applyMarketplaceFilters);
 $$('.category').forEach(btn=>btn.addEventListener('click',()=>{$$('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');activeCategory=btn.dataset.category;applyMarketplaceFilters()}));
 
