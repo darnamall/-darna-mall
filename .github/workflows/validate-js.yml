@@ -12,10 +12,14 @@ jobs:
   syntax:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Download the exact pushed source
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/app.js" -o app.js
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/firebase-auth.js" -o firebase-auth.js
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/manifest.webmanifest" -o manifest.webmanifest
       - name: Check classic JavaScript
         run: node --check app.js
       - name: Check Firebase ES module
