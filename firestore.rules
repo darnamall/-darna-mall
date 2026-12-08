@@ -100,6 +100,34 @@ service cloud.firestore {
         allow delete: if signedIn() && storeId == request.auth.uid;
       }
     }
+    match /featured/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['sellerUid','storeId','storeName','storeCity','productId','productName','price','discountPrice','imageUrl','category','status','createdAt','updatedAt'])
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.storeId == request.auth.uid
+        && exists(/databases/$(database)/documents/stores/$(request.auth.uid))
+        && get(/databases/$(database)/documents/stores/$(request.auth.uid)).data.published == true
+        && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+        && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.storeCity is string && request.resource.data.storeCity.size() <= 50
+        && request.resource.data.price is number && request.resource.data.price > 0
+        && (!request.resource.data.keys().hasAny(['discountPrice']) || request.resource.data.discountPrice == null || (request.resource.data.discountPrice is number && request.resource.data.discountPrice > 0))
+        && request.resource.data.imageUrl is string
+        && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        && request.resource.data.category is string && request.resource.data.category.size() <= 30
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid) || resource.data.status == 'approved';
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
+        && request.resource.data.status in ['approved','rejected']
+        && (request.resource.data.status != 'approved' || (request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.resource.data.startsAt))
+        && request.resource.data.decidedAt is timestamp
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
     match /orders/{orderId} {
       allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
         && validOrder(request.resource.data) && conversationExists(request.resource.data.storeId);
