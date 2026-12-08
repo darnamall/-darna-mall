@@ -11,13 +11,11 @@ let pendingProtectedAction=null;
 function requireLogin(action){const auth=window.DarnaAuth;if(!auth){notice(lang==='ar'?'جاري تجهيز تسجيل الدخول، حاول بعد لحظة.':'Connexion en cours, réessayez dans un instant.');return}auth.ready.then(user=>{if(user){action();return}pendingProtectedAction=action;showView('<p class="eyebrow">DARNA MALL · COMPTE</p><h2 id="viewTitle">'+(lang==='ar'?'تسجيل الدخول':'Connexion')+'</h2><p class="view-subtitle">'+(lang==='ar'?'سجّل الدخول بحساب Google للمتابعة.':'Connectez-vous avec Google pour continuer.')+'</p><button class="primary-action" id="googleSignIn" type="button">'+(lang==='ar'?'المتابعة باستخدام Google':'Continuer avec Google')+'</button><p class="settings-hint">'+(lang==='ar'?'يمكنك التصفح دون تسجيل الدخول.':'Vous pouvez parcourir le site sans vous connecter.')+'</p>');$('#googleSignIn').addEventListener('click',async()=>{const b=$('#googleSignIn');b.disabled=true;try{await auth.signIn()}catch(e){notice(e.message||'Google sign-in failed');b.disabled=false}})})}
 window.addEventListener('darna-auth-changed',e=>{if(e.detail?.user&&pendingProtectedAction){const action=pendingProtectedAction;pendingProtectedAction=null;closeView();action()}});
 let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
-// Always replay the animated splash when the installed PWA is opened.
-// In a normal browser, keep the first-visit-only behavior.
+// Play the animated splash only on the first visit, including installed PWA launches.
 const splash=$('#splash'),app=$('#app');
-const isInstalledApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 const seen=localStorage.getItem('darna-splash-seen')==='1';
 function reveal(){app.hidden=false;splash.classList.add('hide');setTimeout(()=>splash.remove(),700)}
-if(seen&&!isInstalledApp){splash.remove();app.hidden=false}else{
+if(seen){splash.remove();app.hidden=false}else{
  const word='DARNA MALL',target=$('#typed-word');let i=0;
  const type=()=>{target.textContent=word.slice(0,i++);if(i<=word.length)setTimeout(type,165)};
  type();setTimeout(()=>{localStorage.setItem('darna-splash-seen','1');reveal()},4200);
