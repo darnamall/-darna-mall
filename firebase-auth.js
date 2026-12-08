@@ -20,7 +20,7 @@ async function syncUserProfile(user){
 }
 onAuthStateChanged(auth,async user=>{currentUser=user;await syncUserProfile(user);resolveReady(user);window.dispatchEvent(new CustomEvent("darna-auth-changed",{detail:{user}}))});
 async function signIn(){try{return await signInWithPopup(auth,provider)}catch(error){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(error.code)){await signInWithRedirect(auth,provider);return}throw error}}
-async function saveStore(profile){if(!currentUser)throw new Error("auth-required");const ref=doc(db,"stores",currentUser.uid);const data={...profile,ownerUid:currentUser.uid,published:true,updatedAt:serverTimestamp()};if(!(await getDoc(ref)).exists())data.createdAt=serverTimestamp();await setDoc(ref,data,{merge:true});return currentUser.uid}
+async function saveStore(profile){if(!currentUser)throw new Error("auth-required");const ref=doc(db,"stores",currentUser.uid);const data={...profile,ownerUid:currentUser.uid,published:profile.published!==false,updatedAt:serverTimestamp()};if(!(await getDoc(ref)).exists())data.createdAt=serverTimestamp();await setDoc(ref,data,{merge:true});return currentUser.uid}
 async function getMyStore(){if(!currentUser)return null;const snap=await getDoc(doc(db,"stores",currentUser.uid));return snap.exists()?{id:snap.id,...snap.data()}:null}
 async function listPublicStores(){const snap=await getDocs(query(collection(db,"stores"),where("published","==",true)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.published===true)}
 async function listProducts(storeId){const snap=await getDocs(collection(db,"stores",storeId,"products"));return snap.docs.map(d=>({id:d.id,...d.data()}))}
