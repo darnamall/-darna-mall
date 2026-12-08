@@ -1,0 +1,24 @@
+name: Validate JavaScript syntax
+on:
+  push:
+    paths:
+      - 'app.js'
+      - 'firebase-auth.js'
+      - '.github/workflows/validate-js.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check classic JavaScript
+        run: node --check app.js
+      - name: Check Firebase ES module
+        run: node --input-type=module --check < firebase-auth.js
+      - name: Validate PWA manifest JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
