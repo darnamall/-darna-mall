@@ -139,7 +139,7 @@ service cloud.firestore {
         && request.resource.data.decidedAt is timestamp
         && request.resource.data.decidedBy == request.auth.uid
         && request.resource.data.updatedAt is timestamp;
-      allow delete: if false;
+      allow delete: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid && resource.data.storeId == request.auth.uid);
     }
     match /orders/{orderId} {
       allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
@@ -165,7 +165,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt is timestamp
         && conversationExists(request.resource.data.storeId);
       allow read: if isConversationParticipant(conversationId) || isAdmin();
-      allow update: if isConversationParticipant()
+      allow update: if isConversationParticipant(conversationId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt'])
         && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
         && request.resource.data.updatedAt is timestamp;
