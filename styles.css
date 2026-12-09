@@ -244,3 +244,10 @@ body.dark-mode .legal-copy{color:var(--ink)}
   .featured-slide-copy strong{font-size:12px}
   .featured-slide-copy .primary-action{width:auto;padding:6px 9px;font-size:9px}
 }
+
+/* Store profile image and customer-facing rating */
+.store-avatar{overflow:hidden;background:var(--green,#174d3b)}
+.store-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.store-card-rating{display:block;margin-top:5px;color:#b18422;font-size:10px;font-weight:800}
+.store-settings-preview{width:112px;height:112px;object-fit:cover;border-radius:16px;border:1px solid var(--line,#dce5df)}
+.rating-stars{color:#d9a52b;letter-spacing:1px}
