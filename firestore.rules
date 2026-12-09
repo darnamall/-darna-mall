@@ -88,7 +88,10 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /stores/{storeId} {
-      allow read: if resource.data.published == true || (signedIn() && storeId == request.auth.uid) || isAdmin();
+      // Owners must be able to GET their own store document even before it exists, so first-time store creation can proceed.
+      allow get: if (signedIn() && storeId == request.auth.uid) || isAdmin() || resource.data.published == true;
+      // Public store discovery is limited to published stores.
+      allow list: if isAdmin() || resource.data.published == true;
       allow create: if signedIn() && storeId == request.auth.uid && validStore(request.resource.data, request.auth.uid)
         && request.resource.data.createdAt is timestamp;
       allow update: if signedIn() && storeId == request.auth.uid && validStore(request.resource.data, request.auth.uid);
