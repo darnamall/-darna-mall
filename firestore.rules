@@ -8,13 +8,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active';
     }
     function validStore(data, uid) {
-      return data.keys().hasOnly(['store','owner','category','city','description','published','approved','ownerUid','createdAt','updatedAt'])
+      return data.keys().hasOnly(['store','owner','category','city','description','imageUrl','published','approved','ownerUid','createdAt','updatedAt'])
         && data.ownerUid == uid
         && data.store is string && data.store.size() > 0 && data.store.size() <= 50
         && data.owner is string && data.owner.size() <= 60
         && data.category in ['food','craft','fashion','local','services']
         && data.city is string && data.city.size() <= 50
         && data.description is string && data.description.size() <= 240
+        && (!data.keys().hasAny(['imageUrl']) || (data.imageUrl is string && (data.imageUrl == '' || data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))))
         && data.published is bool
         && data.approved is bool
         && data.updatedAt is timestamp;
