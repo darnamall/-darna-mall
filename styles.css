@@ -251,3 +251,5 @@ body.dark-mode .legal-copy{color:var(--ink)}
 .store-card-rating{display:block;margin-top:5px;color:#b18422;font-size:10px;font-weight:800}
 .store-settings-preview{width:112px;height:112px;object-fit:cover;border-radius:16px;border:1px solid var(--line,#dce5df)}
 .rating-stars{color:#d9a52b;letter-spacing:1px}
+
+.order-count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-inline-start:8px;padding:0 6px;border-radius:999px;background:#c73535;color:#fff;font-size:12px;font-weight:700;line-height:1;vertical-align:middle}
