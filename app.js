@@ -154,11 +154,20 @@ async function openSellerSpaceAuthenticated(){
  $('#sellerSettings').addEventListener('click',()=>openSellerSettings(profile));
  $('#sellerOrders').addEventListener('click',()=>openOrdersPage('seller'));
  $('#sellerInbox').addEventListener('click',openChatPage);
- sellerOrdersLiveUnsubscribe=window.DarnaAuth.listenStoreOrders(storeId,orders=>{
-  const count=orders.filter(order=>order.status==='pending').length;
-  const button=$('#sellerOrders');if(!button)return;
-  button.innerHTML=(lang==='ar'?'الطلبات':'Commandes')+(count?'<span class="order-count-badge" aria-label="'+count+' '+(lang==='ar'?'طلبات جديدة':'nouvelles commandes')+'">'+count+'</span>':'');
- },error=>console.error('DARNA live orders listener failed:',error));
+ try{
+  sellerOrdersLiveUnsubscribe=window.DarnaAuth.listenStoreOrders(storeId,orders=>{
+   const count=orders.filter(order=>order.status==='pending').length;
+   const button=$('#sellerOrders');if(!button)return;
+   button.replaceChildren(document.createTextNode(lang==='ar'?'الطلبات':'Commandes'));
+   if(count){const badge=document.createElement('span');badge.className='order-count-badge';badge.setAttribute('aria-label',count+' '+(lang==='ar'?'طلبات جديدة':'nouvelles commandes'));badge.textContent=String(count);button.appendChild(badge)}
+  },error=>{
+   console.error('DARNA live orders listener failed:',error);
+   notice((lang==='ar'?'تعذر تحديث الطلبات مباشرة: ':'Mise à jour des commandes impossible : ')+(error?.code||error?.message||'Firestore'));
+  });
+ }catch(error){
+  console.error('DARNA live orders listener could not start:',error);
+  notice((lang==='ar'?'تعذر تشغيل التحديث المباشر: ':'Connexion temps réel impossible : ')+(error?.code||error?.message||'Firestore'));
+ }
  $$('#sellerProductList [data-edit-product]').forEach(b=>b.addEventListener('click',()=>openSellerProductForm(products.find(p=>p.id===b.dataset.editProduct))));
  $$('#sellerProductList [data-featured-request]').forEach(b=>b.addEventListener('click',async()=>{const product=products.find(p=>p.id===b.dataset.featuredRequest);if(!product)return;b.disabled=true;try{await window.DarnaAuth.requestFeaturedProduct(profile,product);notice(lang==='ar'?'تم إرسال طلب الظهور في الواجهة للمراجعة.':'Demande À LA UNE envoyée pour validation.');openSellerSpaceAuthenticated()}catch(error){notice((lang==='ar'?'تعذر إرسال الطلب: ':'Impossible d’envoyer la demande : ')+(error.message==='featured-request-exists'?(lang==='ar'?'يوجد طلب قيد المراجعة أو منتج مقبول بالفعل.':'Une demande est déjà en attente ou approuvée.'):error.message||''));b.disabled=false}}));
  $$('#sellerProductList [data-delete-product]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm(lang==='ar'?'هل تريد حذف هذا المنتج؟':'Supprimer ce produit ?'))return;try{await window.DarnaAuth.removeProduct(storeId,b.dataset.deleteProduct);notice(lang==='ar'?'تم حذف المنتج.':'Produit supprimé.');openSellerSpaceAuthenticated();renderMarketplace()}catch(error){notice(error.message||(lang==='ar'?'تعذر حذف المنتج':'Échec de la suppression'))}}));
