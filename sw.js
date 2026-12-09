@@ -1,4 +1,10 @@
-const CACHE='darna-mall-v34-store-profile-rating';
+importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
+const CACHE='darna-mall-v35-push-notifications';
+const firebaseConfig={apiKey:'AIzaSyDIHgC-_8-nVOqekm_fiJ2oAgFlZVWhXM0',authDomain:'darna-mall-216.firebaseapp.com',projectId:'darna-mall-216',storageBucket:'darna-mall-216.firebasestorage.app',messagingSenderId:'1097719045754',appId:'1:1097719045754:web:8ea04cb5154f149743e5c3'};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const firebaseMessaging=firebase.messaging();
+firebaseMessaging.onBackgroundMessage(payload=>{const title=payload.notification?.title||'DARNA MALL';const options={body:payload.notification?.body||'',icon:'./Icondarnamall-192.png',badge:'./Icondarnamall-192.png',data:payload.data||{}};return self.registration.showNotification(title,options)});
+self.addEventListener('notificationclick',event=>{event.notification.close();const target=event.notification.data?.link||'./';event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{for(const client of list){if('focus'in client)return client.focus()}return clients.openWindow(target)}));});
 const ASSETS=['./','./index.html','./styles.css','./app.js','./firebase-auth.js','./Logodanrnamall.webp','./Icondarnamall-192.png','./Icondarnamall-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
