@@ -242,7 +242,7 @@ async function openSupportCenter(){
   supportHistory=messages;
   host.innerHTML=messages.map(m=>'<article class="support-bubble '+(m.senderRole==="user"?"mine":m.senderRole==="admin"?"admin":"")+'"><small>'+safeText(m.senderRole==="assistant"?"DARNA AI":m.senderRole==="admin"?(m.senderName||"Support DARNA MALL"):(lang==="ar"?"أنت":"Vous"))+'</small><p>'+safeText(m.text)+'</p></article>').join("")||'<p class="empty-state">'+(lang==="ar"?"مرحباً! أنا DARNA AI. أخبرني كيف أستطيع مساعدتك.":"Bonjour ! Je suis DARNA AI. Expliquez-moi comment je peux vous aider.")+'</p>';
   host.scrollTop=host.scrollHeight;
-  const escalation=[...messages].reverse().find(m=>m.senderRole==="assistant"&&m.escalationRequested===true);
+  const latestMessage=messages[messages.length-1];const escalation=latestMessage?.senderRole==="assistant"&&latestMessage.escalationRequested===true?latestMessage:null;
   if(escalation&&!supportTicketId){
    consent.hidden=false;
    consent.innerHTML='<strong>'+(lang==="ar"?"هل توافق على إنشاء تذكرة دعم؟":"Souhaitez-vous créer un ticket de support ?")+'</strong><p>'+safeText(escalation.summary||escalation.text)+'</p><div class="support-consent-actions"><button type="button" class="primary-action" id="supportConfirmTicket">'+(lang==="ar"?"نعم، أرسل البلاغ":"Oui, créer le ticket")+'</button><button type="button" class="secondary-action" id="supportDeclineTicket">'+(lang==="ar"?"ليس الآن":"Pas maintenant")+'</button></div>';
