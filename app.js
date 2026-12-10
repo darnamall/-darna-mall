@@ -233,8 +233,8 @@ async function openSupportCenter(){
  let role="customer";try{if(await window.DarnaAuth.getMyStore())role="seller"}catch(error){}
  try{await window.DarnaAuth.getOrCreateSupportChat(role)}catch(error){notice((lang==="ar"?"تعذر فتح الدعم: ":"Impossible d’ouvrir le support : ")+(error.message||""));return}
  let activeTicket=null;try{activeTicket=(await window.DarnaAuth.getMySupportTickets()).find(t=>["open","in_progress","waiting_user"].includes(t.status))||null}catch(error){}
- showView('<p class="eyebrow">DARNA MALL · SUPPORT</p><h2 id="viewTitle">DARNA AI</h2><p class="view-subtitle">'+(lang==="ar"?"المساعد الذكي الرسمي لدارنا مول · متاح لمساعدتك":"Votre assistant intelligent officiel · disponible pour vous aider")+'</p><div class="support-ai-intro"><span class="support-ai-avatar">✦</span><div><strong>DARNA AI</strong><small>'+(lang==="ar"?"متصل الآن":"En ligne")+'</small></div></div><div id="supportMessages" class="support-messages"><p class="empty-state">…</p></div><div id="supportConsent" class="support-consent" hidden></div><form id="supportSendForm" class="support-send-form"><input name="message" maxlength="1800" required placeholder="'+(lang==="ar"?"اكتب سؤالك أو مشكلتك…":"Décrivez votre question ou votre problème…")+'"><button class="primary-action" type="submit">'+(lang==="ar"?"إرسال":"Envoyer")+'</button></form><p class="support-privacy">'+(lang==="ar"?"لا تشارك كلمات المرور أو رموز التحقق أو بياناتك البنكية.":"Ne partagez jamais vos mots de passe, codes de vérification ou données bancaires.")+'</p>');
- let supportHistory=[],supportUnsubscribe=null,supportBusy=false,supportTicketId=activeTicket?.id||null;
+ showView('<p class="eyebrow">DARNA MALL · SUPPORT</p><h2 id="viewTitle">DARNA AI</h2><p class="view-subtitle">'+(lang==="ar"?"المساعد الذكي الرسمي لدارنا مول · متاح لمساعدتك":"Votre assistant intelligent officiel · disponible pour vous aider")+'</p><div class="support-ai-intro"><span class="support-ai-avatar">✦</span><div><strong>DARNA AI</strong><small id="supportModeStatus">'+(lang==="ar"?"المساعد الذكي متاح":"Assistant intelligent disponible")+'</small></div></div><div id="supportMessages" class="support-messages"><p class="empty-state">…</p></div><div id="supportConsent" class="support-consent" hidden></div><form id="supportSendForm" class="support-send-form"><input name="message" maxlength="1800" required placeholder="'+(lang==="ar"?"اكتب سؤالك أو مشكلتك…":"Décrivez votre question ou votre problème…")+'"><button class="primary-action" type="submit">'+(lang==="ar"?"إرسال":"Envoyer")+'</button></form><p class="support-privacy">'+(lang==="ar"?"لا تشارك كلمات المرور أو رموز التحقق أو بياناتك البنكية.":"Ne partagez jamais vos mots de passe, codes de vérification ou données bancaires.")+'</p>');
+ let supportHistory=[],supportUnsubscribe=null,supportStateUnsubscribe=null,supportBusy=false,supportTicketId=activeTicket?.id||null;
  const host=$("#supportMessages"),consent=$("#supportConsent"),form=$("#supportSendForm"),input=form.elements.message,sendButton=form.querySelector("button");
  if(activeTicket){consent.hidden=false;consent.innerHTML='<strong>'+(lang==="ar"?"لديك تذكرة دعم قيد المتابعة":"Vous avez déjà un ticket en cours")+"</strong><p>"+(lang==="ar"?"رقم التذكرة: ":"Référence : ")+safeText(activeTicket.id)+" · "+safeText(activeTicket.status)+"</p>"}
  function renderSupportMessages(messages){
@@ -254,19 +254,24 @@ async function openSupportCenter(){
   supportBusy=true;sendButton.disabled=true;input.disabled=true;
   try{
    await window.DarnaAuth.sendSupportMessage(text,"user");
+   let state=await window.DarnaAuth.getSupportChatState();
+   if(state.aiMode==="human")return;
    const context=supportHistory.slice(-10).map(m=>({role:m.senderRole==="assistant"||m.senderRole==="admin"?"assistant":"user",content:m.text}));
    if(!context.length||context[context.length-1].role!=="user"||context[context.length-1].content!==text)context.push({role:"user",content:text});
    const result=await window.DarnaAuth.askSupportAI(context,role);
+   state=await window.DarnaAuth.getSupportChatState();
+   if(state.aiMode==="human")return;
    await window.DarnaAuth.sendSupportMessage(result.reply,"assistant",{escalationRequested:result.escalate===true,category:result.category,summary:result.summary,priority:result.priority});
   }catch(error){
    console.error("DARNA AI support:",error);
-   try{await window.DarnaAuth.sendSupportMessage(lang==="ar"?"أعتذر، المساعد غير متاح مؤقتاً. حاول مرة أخرى بعد قليل.":"Désolé, l’assistant est temporairement indisponible. Réessayez dans un instant.","assistant")}catch(e){}
-   notice(lang==="ar"?"تعذر الاتصال بالمساعد الذكي حالياً.":"Le service DARNA AI est momentanément indisponible.");
+   let humanMode=false;try{humanMode=(await window.DarnaAuth.getSupportChatState()).aiMode==="human"}catch(e){}
+   if(!humanMode){try{await window.DarnaAuth.sendSupportMessage(lang==="ar"?"أعتذر، المساعد غير متاح مؤقتاً. حاول مرة أخرى بعد قليل.":"Désolé, l’assistant est temporairement indisponible. Réessayez dans un instant.","assistant")}catch(e){}notice(lang==="ar"?"تعذر الاتصال بالمساعد الذكي حالياً.":"Le service DARNA AI est momentanément indisponible.")}
   }finally{supportBusy=false;sendButton.disabled=false;input.disabled=false;input.value="";input.focus()}
  }
  supportUnsubscribe=window.DarnaAuth.listenSupportMessages(user.uid,renderSupportMessages,error=>notice(error.message||"Support error"));
+ supportStateUnsubscribe=window.DarnaAuth.listenSupportChatState(user.uid,state=>{const label=$("#supportModeStatus");if(label)label.textContent=state.aiMode==="human"?(lang==="ar"?"الإدارة تتولى المحادثة · الذكاء متوقف":"Un agent vous répond · DARNA AI en pause"):(lang==="ar"?"المساعد الذكي متاح":"Assistant intelligent disponible")},error=>console.warn("Support state:",error));
  form.addEventListener("submit",e=>{e.preventDefault();const text=input.value;input.value="";submitSupportText(text)});
- const close=$("#viewClose");if(close)close.addEventListener("click",()=>{if(supportUnsubscribe)supportUnsubscribe()},{once:true});
+ const close=$("#viewClose");if(close)close.addEventListener("click",()=>{if(supportUnsubscribe)supportUnsubscribe();if(supportStateUnsubscribe)supportStateUnsubscribe()},{once:true});
 }
 const drawer=$('#sideDrawer'),drawerBackdrop=$('#drawerBackdrop');
 function openDrawer(){drawerBackdrop.hidden=false;drawer.classList.add('open');drawer.setAttribute('aria-hidden','false')}
