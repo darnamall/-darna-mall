@@ -95,6 +95,11 @@ async function createSupportTicket(details){
  await updateDoc(chatRef,{status:"awaiting_admin",updatedAt:serverTimestamp()});
  return ticket.id;
 }
+async function getMySupportTickets(){
+ if(!currentUser)throw new Error("auth-required");
+ const snap=await getDocs(query(collection(db,"supportTickets"),where("uid","==",currentUser.uid)));
+ return snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+}
 async function getUserProfile(){if(!currentUser)throw new Error("auth-required");const snap=await getDoc(doc(db,"users",currentUser.uid));return snap.exists()?snap.data():null}
 async function saveUserProfile(profile){if(!currentUser)throw new Error("auth-required");const data={...profile,uid:currentUser.uid,updatedAt:serverTimestamp()};await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});return data}
-window.DarnaAuth={ready,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,createSupportTicket};
+window.DarnaAuth={ready,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,createSupportTicket,getMySupportTickets};
