@@ -67,6 +67,7 @@ async function getOrCreateSupportChat(userRole){
  if(!currentUser)throw new Error("auth-required");
  const ref=doc(db,"supportChats",currentUser.uid),snap=await getDoc(ref);
  if(!snap.exists())await setDoc(ref,{uid:currentUser.uid,userRole:userRole==="seller"?"seller":"customer",status:"active",aiMode:"ai",lastMessage:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ else if(!snap.data().aiMode)await updateDoc(ref,{aiMode:"ai",updatedAt:serverTimestamp()});
  return currentUser.uid;
 }
 async function getSupportChatState(){
