@@ -7,6 +7,14 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active';
     }
+    function hasStaffPermission(permission) {
+      return signedIn()
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/staff/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.status == 'active'
+        && get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.permissions is list
+        && permission in get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.permissions;
+    }
     function validStore(data, uid) {
       return data.keys().hasOnly(['store','owner','category','city','description','imageUrl','published','approved','ownerUid','createdAt','updatedAt'])
         && data.ownerUid == uid
@@ -67,6 +75,32 @@ service cloud.firestore {
           || get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid
         );
     }
+    match /staff/{staffEmail} {
+      allow get: if signedIn() && request.auth.token.email == staffEmail;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /recruitmentApplications/{applicationId} {
+      allow create: if request.resource.data.keys().hasOnly(['name','email','phone','location','role','experience','motivation','cv','availability','consent','status','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 1 && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() > 5 && request.resource.data.email.size() <= 160
+        && request.resource.data.phone is string && request.resource.data.phone.size() > 4 && request.resource.data.phone.size() <= 30
+        && request.resource.data.location is string && request.resource.data.location.size() > 1 && request.resource.data.location.size() <= 100
+        && request.resource.data.role is string && request.resource.data.role.size() > 1 && request.resource.data.role.size() <= 120
+        && request.resource.data.experience is string && request.resource.data.experience.size() <= 2500
+        && request.resource.data.motivation is string && request.resource.data.motivation.size() <= 2500
+        && request.resource.data.cv is string && request.resource.data.cv.size() <= 500
+        && request.resource.data.availability is string && request.resource.data.availability.size() <= 120
+        && request.resource.data.consent == true && request.resource.data.status == 'new'
+        && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy','grantedPermissions'])
+        && request.resource.data.status in ['accepted','rejected']
+        && request.resource.data.reviewedAt is timestamp
+        && request.resource.data.reviewedBy == request.auth.uid;
+      allow delete: if false;
+    }
     match /admins/{adminUid} {
       allow get: if signedIn() && (request.auth.uid == adminUid || isAdmin());
       allow list: if isAdmin();
@@ -75,10 +109,10 @@ service cloud.firestore {
     // Active administrators can read the complete product collection group.
     // This recursive rule is required for collectionGroup(db, "products") queries.
     match /{path=**}/products/{productId} {
-      allow get, list: if isAdmin();
+      allow get, list: if isAdmin() || hasStaffPermission('products');
     }
     match /users/{userId} {
-      allow read: if (signedIn() && request.auth.uid == userId) || isAdmin();
+      allow read: if (signedIn() && request.auth.uid == userId) || isAdmin() || hasStaffPermission('clients');
       allow create, update: if signedIn() && request.auth.uid == userId
         && request.resource.data.keys().hasOnly(['uid','displayName','name','email','photoURL','phone','address','createdAt','updatedAt'])
         && request.resource.data.uid == request.auth.uid
@@ -135,7 +169,7 @@ service cloud.firestore {
         && request.resource.data.category is string && request.resource.data.category.size() <= 30
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
-      allow read: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid) || resource.data.status == 'approved';
+      allow read: if isAdmin() || hasStaffPermission('featured') || (signedIn() && resource.data.sellerUid == request.auth.uid) || resource.data.status == 'approved';
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
         && request.resource.data.status in ['approved','rejected']
@@ -148,7 +182,7 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
         && validOrder(request.resource.data) && conversationExists(request.resource.data.storeId);
-      allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin());
+      allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin() || hasStaffPermission('orders'));
       allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
         && request.resource.data.status in ['confirmed','rejected','preparing','ready','completed']
@@ -209,7 +243,7 @@ service cloud.firestore {
         && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 80
         && request.resource.data.details is string && request.resource.data.details.size() <= 500
         && request.resource.data.createdAt is timestamp;
-      allow read: if isAdmin();
+      allow read: if isAdmin() || hasStaffPermission('reports');
       allow update, delete: if false;
     }
     // DARNA AI support conversations: private to the customer and active administrators.
