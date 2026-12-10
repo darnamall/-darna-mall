@@ -55,6 +55,46 @@ async function sendChatMessage(conversationId,text){if(!currentUser)throw new Er
 function listenChatMessages(conversationId,callback,onError){if(!currentUser)throw new Error("auth-required");return onSnapshot(query(collection(db,"conversations",conversationId,"messages"),orderBy("createdAt","asc")),snap=>callback(snap.docs.map(d=>({id:d.id,...d.data()}))),onError)}
 
 async function reportStore(storeId,storeName,reason,details=''){if(!currentUser)throw new Error('auth-required');const cleanReason=String(reason||'').trim(),cleanDetails=String(details||'').trim();if(!cleanReason||cleanReason.length>80||cleanDetails.length>500)throw new Error('invalid-report');const ref=await addDoc(collection(db,'reports'),{storeId:String(storeId).slice(0,128),storeName:String(storeName||'').slice(0,70),reporterUid:currentUser.uid,reason:cleanReason,details:cleanDetails,createdAt:serverTimestamp()});return ref.id}
+async function askSupportAI(messages,userRole){
+ if(!currentUser)throw new Error("auth-required");
+ const idToken=await currentUser.getIdToken();
+ const response=await fetch("https://darna-mall-ai-support.mmzhoussem.workers.dev/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({messages,userRole})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"support-ai-"+response.status);
+ return result;
+}
+async function getOrCreateSupportChat(userRole){
+ if(!currentUser)throw new Error("auth-required");
+ const ref=doc(db,"supportChats",currentUser.uid),snap=await getDoc(ref);
+ if(!snap.exists())await setDoc(ref,{uid:currentUser.uid,userRole:userRole==="seller"?"seller":"customer",status:"active",lastMessage:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ return currentUser.uid;
+}
+async function sendSupportMessage(text,senderRole="user",meta={}){
+ if(!currentUser)throw new Error("auth-required");
+ const clean=String(text||"").trim();if(!clean||clean.length>1800)throw new Error("invalid-message");
+ const uid=currentUser.uid,chatRef=doc(db,"supportChats",uid);
+ const role=["user","assistant"].includes(senderRole)?senderRole:"user";
+ const data={senderUid:role==="assistant"?"darna-ai":uid,senderRole:role,senderName:role==="assistant"?"DARNA AI":String(currentUser.displayName||currentUser.email||"Utilisateur").slice(0,80),text:clean,createdAt:serverTimestamp()};
+ if(role==="assistant"&&meta.escalationRequested===true){data.escalationRequested=true;data.category=String(meta.category||"other");data.summary=String(meta.summary||"").slice(0,240);data.priority=String(meta.priority||"normal");}
+ const batch=writeBatch(db),messageRef=doc(collection(db,"supportChats",uid,"messages"));
+ batch.set(messageRef,data);batch.update(chatRef,{lastMessage:clean.slice(0,120),updatedAt:serverTimestamp()});await batch.commit();return messageRef.id;
+}
+function listenSupportMessages(uid,callback,onError){
+ if(!currentUser||uid!==currentUser.uid)throw new Error("permission-denied");
+ return onSnapshot(query(collection(db,"supportChats",uid,"messages"),orderBy("createdAt","asc")),snap=>callback(snap.docs.map(d=>({id:d.id,...d.data()}))),onError);
+}
+async function createSupportTicket(details){
+ if(!currentUser)throw new Error("auth-required");
+ if(details?.consent!==true)throw new Error("support-consent-required");
+ const uid=currentUser.uid,chatRef=doc(db,"supportChats",uid),chatSnap=await getDoc(chatRef);
+ if(!chatSnap.exists())throw new Error("support-chat-not-found");
+ const recent=await getDocs(query(collection(db,"supportChats",uid,"messages"),orderBy("createdAt","desc")));
+ const lastEscalation=recent.docs.map(d=>d.data()).find(m=>m.senderRole==="assistant"&&m.escalationRequested===true);
+ if(!lastEscalation)throw new Error("support-escalation-not-found");
+ const ticket=await addDoc(collection(db,"supportTickets"),{uid,chatId:uid,userRole:chatSnap.data().userRole||"customer",category:String(lastEscalation.category||"other"),summary:String(lastEscalation.summary||details.summary||"Assistance requise").slice(0,240),priority:["low","normal","high"].includes(lastEscalation.priority)?lastEscalation.priority:"normal",status:"open",consent:true,consentAt:serverTimestamp(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ await updateDoc(chatRef,{status:"awaiting_admin",updatedAt:serverTimestamp()});
+ return ticket.id;
+}
 async function getUserProfile(){if(!currentUser)throw new Error("auth-required");const snap=await getDoc(doc(db,"users",currentUser.uid));return snap.exists()?snap.data():null}
 async function saveUserProfile(profile){if(!currentUser)throw new Error("auth-required");const data={...profile,uid:currentUser.uid,updatedAt:serverTimestamp()};await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});return data}
-window.DarnaAuth={ready,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore,getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages};
+window.DarnaAuth={ready,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,createSupportTicket};
