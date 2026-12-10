@@ -37,7 +37,6 @@ $$('.category').forEach(btn=>btn.addEventListener('click',()=>{$$('.category').f
 const storeProducts={};
 const publicStores={};
 $('#productGrid').innerHTML='';$('#stores').innerHTML='';
-document.querySelector('.drawer-link[data-page="support"]')?.remove();
 let activeStore=null,chatUnsubscribe=null,sellerSubView=false;
 function stopChatListener(){if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null}}
 const cartKey='darna-store-carts-v1';
