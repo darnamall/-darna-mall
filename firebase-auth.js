@@ -27,7 +27,12 @@ async function syncUserProfile(user){
   await setDoc(ref,profile,{merge:true});
  }catch(error){console.error("DARNA user profile sync:",error)}
 }
-onAuthStateChanged(auth,async user=>{currentUser=user;await syncUserProfile(user);resolveReady(user);window.dispatchEvent(new CustomEvent("darna-auth-changed",{detail:{user}}))});
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+ resolveReady(user);
+ window.dispatchEvent(new CustomEvent("darna-auth-changed",{detail:{user}}));
+ if(user)syncUserProfile(user).catch(error=>console.error("DARNA user profile sync:",error));
+});
 const isSocialInAppBrowser=typeof navigator!=='undefined'&&/(FBAN|FBAV|Instagram)/i.test(navigator.userAgent||'');
 async function signIn(){if(isSocialInAppBrowser){const arabic=localStorage.getItem('darna-lang')==='ar';throw new Error(arabic?'افتح الرابط في Chrome أو Safari لإكمال تسجيل الدخول باستخدام Google.':'Ouvrez ce lien dans Chrome ou Safari pour vous connecter avec Google.')}try{return await signInWithPopup(auth,provider)}catch(error){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(error.code)){await signInWithRedirect(auth,provider);return}throw error}}
 // Email/password sign-in can be added here later without changing the public auth API.
