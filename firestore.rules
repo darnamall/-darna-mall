@@ -203,15 +203,17 @@ service cloud.firestore {
     match /supportChats/{userUid} {
       allow read: if signedIn() && (request.auth.uid == userUid || isAdmin());
       allow create: if signedIn() && request.auth.uid == userUid
-        && request.resource.data.keys().hasOnly(['uid','userRole','status','lastMessage','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','userRole','status','aiMode','lastMessage','createdAt','updatedAt'])
         && request.resource.data.uid == userUid
         && request.resource.data.userRole in ['customer','seller']
         && request.resource.data.status == 'active'
+        && request.resource.data.aiMode == 'ai'
         && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp;
       allow update: if (isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt']))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt','aiMode'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiMode']) || request.resource.data.aiMode in ['ai','human']))
         || (signedIn() && request.auth.uid == userUid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt'])
           && request.resource.data.status in ['active','awaiting_admin','in_progress','waiting_user']
@@ -228,7 +230,8 @@ service cloud.firestore {
           && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1800
           && request.resource.data.createdAt is timestamp
           && ((request.auth.uid == userUid && request.resource.data.senderRole == 'user' && request.resource.data.senderUid == request.auth.uid)
-            || (request.auth.uid == userUid && request.resource.data.senderRole == 'assistant' && request.resource.data.senderUid == 'darna-ai')
+            || (request.auth.uid == userUid && request.resource.data.senderRole == 'assistant' && request.resource.data.senderUid == 'darna-ai'
+              && get(/databases/$(database)/documents/supportChats/$(userUid)).data.aiMode != 'human')
             || (isAdmin() && request.resource.data.senderRole == 'admin' && request.resource.data.senderUid == request.auth.uid))
           && (!request.resource.data.keys().hasAny(['escalationRequested']) || request.resource.data.escalationRequested is bool)
           && (!request.resource.data.keys().hasAny(['category']) || (request.resource.data.category is string && request.resource.data.category.size() <= 40))
