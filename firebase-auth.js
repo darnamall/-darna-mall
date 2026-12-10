@@ -66,8 +66,17 @@ async function askSupportAI(messages,userRole){
 async function getOrCreateSupportChat(userRole){
  if(!currentUser)throw new Error("auth-required");
  const ref=doc(db,"supportChats",currentUser.uid),snap=await getDoc(ref);
- if(!snap.exists())await setDoc(ref,{uid:currentUser.uid,userRole:userRole==="seller"?"seller":"customer",status:"active",lastMessage:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ if(!snap.exists())await setDoc(ref,{uid:currentUser.uid,userRole:userRole==="seller"?"seller":"customer",status:"active",aiMode:"ai",lastMessage:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
  return currentUser.uid;
+}
+async function getSupportChatState(){
+ if(!currentUser)throw new Error("auth-required");
+ const snap=await getDoc(doc(db,"supportChats",currentUser.uid));
+ if(!snap.exists())throw new Error("support-chat-not-found");
+ return {aiMode:snap.data().aiMode==="human"?"human":"ai",status:snap.data().status||"active"};
+}
+function listenSupportChatState(uid,callback,onError){
+ return onSnapshot(doc(db,"supportChats",uid),snap=>{if(snap.exists())callback({aiMode:snap.data().aiMode==="human"?"human":"ai",status:snap.data().status||"active"})},onError);
 }
 async function sendSupportMessage(text,senderRole="user",meta={}){
  if(!currentUser)throw new Error("auth-required");
@@ -102,4 +111,4 @@ async function getMySupportTickets(){
 }
 async function getUserProfile(){if(!currentUser)throw new Error("auth-required");const snap=await getDoc(doc(db,"users",currentUser.uid));return snap.exists()?snap.data():null}
 async function saveUserProfile(profile){if(!currentUser)throw new Error("auth-required");const data={...profile,uid:currentUser.uid,updatedAt:serverTimestamp()};await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});return data}
-window.DarnaAuth={ready,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,createSupportTicket,getMySupportTickets};
+window.DarnaAuth={ready,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
