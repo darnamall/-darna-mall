@@ -8,17 +8,16 @@ let lang=localStorage.getItem('darna-lang')||'fr';
 function applyLanguage(){const t=translations[lang];document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');$$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});$$('[data-placeholder]').forEach(el=>el.placeholder=t[el.dataset.placeholder]||'');$('#splash-tagline').textContent=t.tagline}
 applyLanguage();
 let pendingProtectedAction=null;
-// Reliable customer-to-store chat entry point: capture clicks before nested UI handlers.
-document.addEventListener('click',e=>{
- const button=e.target.closest?.('#chatWithStore');
- if(!button)return;
- e.preventDefault();
- e.stopImmediatePropagation();
- const storeId=button.dataset.chatStore;
- if(!storeId){notice(lang==='ar'?'تعذر تحديد المتجر. أعد فتح صفحة المتجر.':'Boutique introuvable. Rouvrez sa page.');return}
- requireLogin(()=>startStoreChat(storeId));
-},true);
-function requireLogin(action){const auth=window.DarnaAuth;if(!auth){notice(lang==='ar'?'جاري تجهيز تسجيل الدخول، حاول بعد لحظة.':'Connexion en cours, réessayez dans un instant.');return}auth.ready.then(user=>{if(user){action();return}pendingProtectedAction=action;showView('<p class="eyebrow">DARNA MALL · COMPTE</p><h2 id="viewTitle">'+(lang==='ar'?'تسجيل الدخول':'Connexion')+'</h2><p class="view-subtitle">'+(lang==='ar'?'سجّل الدخول بحساب Google للمتابعة.':'Connectez-vous avec Google pour continuer.')+'</p><button class="primary-action" id="googleSignIn" type="button">'+(lang==='ar'?'المتابعة باستخدام Google':'Continuer avec Google')+'</button><p class="settings-hint">'+(lang==='ar'?'يمكنك التصفح دون تسجيل الدخول.':'Vous pouvez parcourir le site sans vous connecter.')+'</p>');$('#googleSignIn').addEventListener('click',async()=>{const b=$('#googleSignIn');b.disabled=true;try{await auth.signIn()}catch(e){notice(e.message||(lang==='ar'?'فشل تسجيل الدخول باستخدام Google':'Échec de la connexion Google'));b.disabled=false}})})}
+function requireLogin(action){
+ const auth=window.DarnaAuth;
+ if(!auth){notice(lang==='ar'?'تعذر تجهيز تسجيل الدخول. أعد تحميل الصفحة.':'Connexion indisponible. Rechargez la page.');return}
+ auth.ready.then(user=>{
+  if(user){action();return}
+  pendingProtectedAction=action;
+  showView('<p class="eyebrow">DARNA MALL · COMPTE</p><h2 id="viewTitle">'+(lang==='ar'?'تسجيل الدخول':'Connexion')+'</h2><p class="view-subtitle">'+(lang==='ar'?'سجّل الدخول بحساب Google للمتابعة.':'Connectez-vous avec Google pour continuer.')+'</p><button class="primary-action" id="googleSignIn" type="button">'+(lang==='ar'?'المتابعة باستخدام Google':'Continuer avec Google')+'</button><p class="settings-hint">'+(lang==='ar'?'يمكنك التصفح دون تسجيل الدخول.':'Vous pouvez parcourir le site sans vous connecter.')+'</p>');
+  $('#googleSignIn').addEventListener('click',async()=>{const b=$('#googleSignIn');b.disabled=true;try{await auth.signIn()}catch(e){notice(e.message||(lang==='ar'?'فشل تسجيل الدخول باستخدام Google':'Échec de la connexion Google'));b.disabled=false}});
+ }).catch(error=>{console.error('DARNA auth readiness:',error);notice(lang==='ar'?'تعذر التحقق من تسجيل الدخول. أعد المحاولة.':'Impossible de vérifier la connexion. Réessayez.')});
+}
 window.addEventListener('darna-auth-changed',e=>{if(e.detail?.user&&pendingProtectedAction){const action=pendingProtectedAction;pendingProtectedAction=null;closeView();action()}});
 let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
 // Play the animated splash only on the first visit, including installed PWA launches.
@@ -70,6 +69,14 @@ async function openStore(name){
  const rows=products.map(p=>p.available===false?'':'<article class="store-product"><button class="store-product-open" data-open-product="'+safeText(p.id)+'" type="button">'+(p.imageUrl?'<img class="store-product-art" src="'+safeText(p.imageUrl)+'" alt="">':'<div class="store-product-art">✳</div>')+'<div class="store-product-copy"><strong>'+safeText(p.name)+'</strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+' TND</del> ':'')+'<b>'+money(Number(p.discountPrice||p.price))+' <small>TND</small></b><small>'+(p.deliveryAvailable?(lang==='ar'?' · التوصيل متاح':' · Livraison disponible'):(lang==='ar'?' · الاستلام فقط':' · Retrait uniquement'))+'</small></div></button><button class="add-to-cart" data-add-product="'+safeText(p.id)+'" type="button">＋</button></article>').join('');
  const count=Object.values(cart).reduce((x,y)=>x+y,0);
  showView('<p class="eyebrow">'+(lang==='ar'?'المتجر':'BOUTIQUE')+'</p><h2 id="viewTitle">'+safeText(store.store||name)+'</h2><p class="view-subtitle">'+safeText(store.description|| (lang==='ar'?'اكتشف منتجات هذا المتجر وتواصل مع صاحبه.':'Découvrez les produits de cette boutique et contactez son propriétaire.'))+'</p><div id="storeRatingSummary" class="store-rating-summary">'+(lang==='ar'?'جاري تحميل التقييمات…':'Chargement des avis…')+'</div><div class="store-product-list">'+(rows||'<p class="empty-state">'+(lang==='ar'?'لا توجد منتجات متاحة حالياً.':'Aucun produit disponible pour le moment.')+'</p>')+'</div><section class="store-review"><h3>'+(lang==='ar'?'قيّم هذا المتجر':'Évaluer cette boutique')+'</h3><p>'+(lang==='ar'?'اختر تقييماً من نجمة إلى خمس نجوم.':'Donnez une note de 1 à 5 étoiles.')+'</p><div class="store-rating-input">'+[1,2,3,4,5].map(n=>'<button type="button" data-store-rating="'+n+'" aria-label="'+n+' étoiles">★</button>').join('')+'</div><button class="primary-action" id="submitStoreRating" type="button">'+(lang==='ar'?'إرسال التقييم':'Envoyer mon avis')+'</button></section><div class="store-view-actions"><button class="secondary-action" id="chatWithStore" data-chat-store="'+safeText(name)+'" type="button">'+(lang==='ar'?'تحدث مع صاحب المتجر':'Contacter la boutique')+'</button><button class="secondary-action" id="reportStoreBtn" type="button">'+(lang==='ar'?'الإبلاغ عن المتجر':'Signaler la boutique')+'</button><button class="primary-action" id="openStoreCart" type="button">'+(lang==='ar'?'سلة المتجر':'Panier')+' · '+count+'</button></div>');
+ const chatButton=$('#chatWithStore');
+ if(chatButton)chatButton.addEventListener('click',e=>{
+  e.preventDefault();
+  const storeId=chatButton.dataset.chatStore;
+  if(!storeId){notice(lang==='ar'?'تعذر تحديد المتجر. أعد فتح صفحة المتجر.':'Boutique introuvable. Rouvrez sa page.');return}
+  requireLogin(()=>startStoreChat(storeId));
+ });
+
  $$('[data-open-product]').forEach(btn=>btn.addEventListener('click',()=>openProduct(name,btn.dataset.openProduct)));
  $$('[data-add-product]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.addProduct,c=getCarts();c[name]=c[name]||{};c[name][id]=(c[name][id]||0)+1;saveCarts(c);btn.textContent='✓';const count=Object.values(c[name]).reduce((sum,q)=>sum+q,0);$('#openStoreCart').textContent=(lang==='ar'?'السلة':'Panier')+' · '+count;notice(lang==='ar'?'تمت الإضافة إلى السلة.':'Article ajouté au panier.')}));
  $('#openStoreCart').addEventListener('click',()=>openCart(name));$('#reportStoreBtn').addEventListener('click',()=>requireLogin(()=>openStoreReport(name)));
