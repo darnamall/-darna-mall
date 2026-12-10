@@ -228,6 +228,45 @@ $$('[data-i18n="newest"]').forEach(btn=>btn.addEventListener('click',()=>{const 
 
 
 
+
+async function openSupportCenter(){
+ const user=window.DarnaAuth?.getUser();if(!user){requireLogin(openSupportCenter);return}
+ let role="customer";try{if(await window.DarnaAuth.getMyStore())role="seller"}catch(error){}
+ try{await window.DarnaAuth.getOrCreateSupportChat(role)}catch(error){notice((lang==="ar"?"تعذر فتح الدعم: ":"Impossible d’ouvrir le support : ")+(error.message||""));return}
+ showView('<p class="eyebrow">DARNA MALL · SUPPORT</p><h2 id="viewTitle">DARNA AI</h2><p class="view-subtitle">'+(lang==="ar"?"المساعد الذكي الرسمي لدارنا مول · متاح لمساعدتك":"Votre assistant intelligent officiel · disponible pour vous aider")+'</p><div class="support-ai-intro"><span class="support-ai-avatar">✦</span><div><strong>DARNA AI</strong><small>'+(lang==="ar"?"متصل الآن":"En ligne")+'</small></div></div><div id="supportMessages" class="support-messages"><p class="empty-state">…</p></div><div id="supportConsent" class="support-consent" hidden></div><form id="supportSendForm" class="support-send-form"><input name="message" maxlength="1800" required placeholder="'+(lang==="ar"?"اكتب سؤالك أو مشكلتك…":"Décrivez votre question ou votre problème…")+'"><button class="primary-action" type="submit">'+(lang==="ar"?"إرسال":"Envoyer")+'</button></form><p class="support-privacy">'+(lang==="ar"?"لا تشارك كلمات المرور أو رموز التحقق أو بياناتك البنكية.":"Ne partagez jamais vos mots de passe, codes de vérification ou données bancaires.")+'</p>');
+ let supportHistory=[],supportUnsubscribe=null,supportBusy=false,supportTicketId=null;
+ const host=$("#supportMessages"),consent=$("#supportConsent"),form=$("#supportSendForm"),input=form.elements.message,sendButton=form.querySelector("button");
+ function renderSupportMessages(messages){
+  supportHistory=messages;
+  host.innerHTML=messages.map(m=>'<article class="support-bubble '+(m.senderRole==="user"?"mine":m.senderRole==="admin"?"admin":"")+'"><small>'+safeText(m.senderRole==="assistant"?"DARNA AI":m.senderRole==="admin"?(m.senderName||"Support DARNA MALL"):(lang==="ar"?"أنت":"Vous"))+'</small><p>'+safeText(m.text)+'</p></article>').join("")||'<p class="empty-state">'+(lang==="ar"?"مرحباً! أنا DARNA AI. أخبرني كيف أستطيع مساعدتك.":"Bonjour ! Je suis DARNA AI. Expliquez-moi comment je peux vous aider.")+'</p>';
+  host.scrollTop=host.scrollHeight;
+  const escalation=[...messages].reverse().find(m=>m.senderRole==="assistant"&&m.escalationRequested===true);
+  if(escalation&&!supportTicketId){
+   consent.hidden=false;
+   consent.innerHTML='<strong>'+(lang==="ar"?"هل توافق على إنشاء تذكرة دعم؟":"Souhaitez-vous créer un ticket de support ?")+'</strong><p>'+safeText(escalation.summary||escalation.text)+'</p><div class="support-consent-actions"><button type="button" class="primary-action" id="supportConfirmTicket">'+(lang==="ar"?"نعم، أرسل البلاغ":"Oui, créer le ticket")+'</button><button type="button" class="secondary-action" id="supportDeclineTicket">'+(lang==="ar"?"ليس الآن":"Pas maintenant")+'</button></div>';
+   $("#supportConfirmTicket").onclick=async()=>{const b=$("#supportConfirmTicket");b.disabled=true;try{supportTicketId=await window.DarnaAuth.createSupportTicket({consent:true,summary:escalation.summary});consent.innerHTML='<strong>'+(lang==="ar"?"تم إرسال البلاغ بنجاح":"Ticket envoyé avec succès")+'</strong><p>'+(lang==="ar"?"رقم التذكرة: ":"Référence : ")+safeText(supportTicketId)+'</p>';notice(lang==="ar"?"تم إرسال تذكرتك إلى فريق DARNA MALL.":"Votre ticket a été transmis à l’équipe DARNA MALL.")}catch(error){notice((lang==="ar"?"تعذر إنشاء التذكرة: ":"Impossible de créer le ticket : ")+(error.message||""));b.disabled=false}};
+   $("#supportDeclineTicket").onclick=async()=>{consent.hidden=true;await submitSupportText(lang==="ar"?"لا، أريد متابعة المحادثة.":"Non, je souhaite continuer la conversation.")};
+  }else if(!supportTicketId){consent.hidden=true}
+ }
+ async function submitSupportText(value){
+  const text=String(value||"").trim();if(!text||supportBusy)return;
+  supportBusy=true;sendButton.disabled=true;input.disabled=true;
+  try{
+   await window.DarnaAuth.sendSupportMessage(text,"user");
+   const context=supportHistory.slice(-10).map(m=>({role:m.senderRole==="assistant"?"assistant":"user",content:m.text}));
+   context.push({role:"user",content:text});
+   const result=await window.DarnaAuth.askSupportAI(context,role);
+   await window.DarnaAuth.sendSupportMessage(result.reply,"assistant",{escalationRequested:result.escalate===true,category:result.category,summary:result.summary,priority:result.priority});
+  }catch(error){
+   console.error("DARNA AI support:",error);
+   try{await window.DarnaAuth.sendSupportMessage(lang==="ar"?"أعتذر، المساعد غير متاح مؤقتاً. حاول مرة أخرى بعد قليل.":"Désolé, l’assistant est temporairement indisponible. Réessayez dans un instant.","assistant")}catch(e){}
+   notice(lang==="ar"?"تعذر الاتصال بالمساعد الذكي حالياً.":"Le service DARNA AI est momentanément indisponible.");
+  }finally{supportBusy=false;sendButton.disabled=false;input.disabled=false;input.value="";input.focus()}
+ }
+ supportUnsubscribe=window.DarnaAuth.listenSupportMessages(user.uid,renderSupportMessages,error=>notice(error.message||"Support error"));
+ form.addEventListener("submit",e=>{e.preventDefault();const text=input.value;input.value="";submitSupportText(text)});
+ const close=$("#viewClose");if(close)close.addEventListener("click",()=>{if(supportUnsubscribe)supportUnsubscribe()},{once:true});
+}
 const drawer=$('#sideDrawer'),drawerBackdrop=$('#drawerBackdrop');
 function openDrawer(){drawerBackdrop.hidden=false;drawer.classList.add('open');drawer.setAttribute('aria-hidden','false')}
 function closeDrawer(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');drawerBackdrop.hidden=true}
@@ -243,7 +282,7 @@ async function saveNotificationPrefs(){const p={orders:$('#notifOrders').checked
 function page(title,body){closeDrawer();showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">'+title+'</h2>'+body)}
 $$('.drawer-link[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
  const p=btn.dataset.page,t=translations[lang];
- if(p==='support')page(t.support,'<p class="view-subtitle">'+t.supportText+'</p><div class="settings-info"><strong>'+t.supportPending+'</strong><p>FAQ · Aide à l’utilisation · Signaler un problème</p></div>');
+ if(p==='support')requireLogin(openSupportCenter);
  if(p==='about')page(t.about,'<div class="about-brand"><img src="./Logodanrnamall.png" alt="DARNA MALL"><h3>'+t.aboutTagline+'</h3><p>'+t.aboutText+'</p><span>'+t.version+' 1.0 · Tunisia</span></div>');
  if(p==='privacy')page(t.privacy,lang==='ar'?'<div class="legal-copy"><p><strong>آخر تحديث: ديسمبر 2026</strong></p><p>تحترم دارنا مول خصوصيتك. تجمع المنصة المعلومات التي تقدمها عند استخدام الحساب أو إتمام الطلبات، ومنها الاسم ورقم الهاتف والعنوان، إضافة إلى معلومات حساب Google الأساسية مثل البريد الإلكتروني والاسم وصورة الحساب.</p><p>نستخدم هذه البيانات لتسجيل الدخول، وإدارة المتاجر والطلبات والمحادثات، والتواصل بشأن الطلبات، وتحسين الخدمة وحمايتها.</p><p>تُحفظ بيانات الحساب والمتاجر والطلبات والمحادثات في Firebase. وقد تُرفع صور المنتجات إلى Cloudinary. لا نطلب بيانات الدفع البنكي داخل التطبيق حالياً.</p><p>تُشارك بيانات الطلب الضرورية، مثل الاسم والهاتف والعنوان وملاحظات الطلب، مع صاحب المتجر المعني لتنفيذ الطلب. ولا ينبغي أن تكون بيانات الاتصال الخاصة بصاحب المتجر متاحة للعامة.</p><p>يمكنك طلب تصحيح بياناتك أو حذف حسابك عبر التواصل مع فريق المنصة. قد نحتفظ ببعض سجلات الطلبات أو البلاغات عند الحاجة التشغيلية أو القانونية.</p></div>':'<div class="legal-copy"><p><strong>Dernière mise à jour : décembre 2026</strong></p><p>DARNA MALL respecte votre vie privée. La plateforme traite les informations que vous fournissez lors de l’utilisation du compte ou d’une commande : nom, numéro de téléphone et adresse, ainsi que les informations de base du compte Google (nom, adresse e-mail et photo de profil).</p><p>Ces données servent à l’authentification, à la gestion des boutiques, commandes et conversations, au suivi des commandes et à la sécurité du service.</p><p>Les données de compte, boutiques, commandes et conversations sont stockées dans Firebase. Les images de produits peuvent être hébergées sur Cloudinary. L’application ne demande actuellement aucune donnée de carte bancaire.</p><p>Les informations nécessaires à une commande, notamment le nom, le téléphone, l’adresse et la note, sont communiquées au vendeur concerné afin de traiter cette commande. Les coordonnées privées du vendeur ne doivent pas être publiques.</p><p>Vous pouvez demander la rectification de vos données ou la suppression de votre compte en contactant l’équipe de la plateforme. Certaines données de commande ou de signalement peuvent être conservées pour des raisons opérationnelles ou légales.</p></div>');
  if(p==='terms')page(t.terms,lang==='ar'?'<div class="legal-copy"><p><strong>آخر تحديث: ديسمبر 2026</strong></p><p>دارنا مول منصة لعرض المتاجر والمنتجات التونسية وربط الزبائن بأصحاب المشاريع. تصفح المتاجر متاح للجميع، بينما تتطلب الطلبات والدردشة وإدارة المتجر تسجيل الدخول.</p><p>يتحمل صاحب المتجر مسؤولية دقة الأسعار والوصف والصور والتوفر ومعلومات التوصيل، ومسؤولية تنفيذ الطلبات والالتزام بالقوانين المعمول بها.</p><p>على الزبون تقديم معلومات اتصال وعنوان صحيحة عند الطلب. يتم الاتفاق على تفاصيل التسليم والدفع عند الاستلام مباشرة مع المتجر.</p><p>يُمنع نشر محتوى مضلل أو غير قانوني أو انتهاك حقوق الآخرين. يمكن الإبلاغ عن المتاجر المخالفة، وقد تتخذ المنصة إجراءات مراجعة أو تقييد عند الضرورة.</p><p>قد تتغير ميزات المنصة أو تتوقف مؤقتاً لأعمال الصيانة. استخدامك للخدمة يعني موافقتك على هذه الشروط.</p></div>':'<div class="legal-copy"><p><strong>Dernière mise à jour : décembre 2026</strong></p><p>DARNA MALL est une plateforme de découverte des boutiques et produits tunisiens. La navigation est publique ; les commandes, conversations et outils vendeur nécessitent une connexion.</p><p>Chaque vendeur est responsable de l’exactitude des prix, descriptions, photos, disponibilités et conditions de livraison, ainsi que du traitement des commandes et du respect des lois applicables.</p><p>Le client doit fournir des coordonnées et une adresse exactes. Les modalités de livraison et le paiement à la réception sont convenus directement avec la boutique.</p><p>Il est interdit de publier des contenus trompeurs, illégaux ou portant atteinte aux droits d’autrui. Les utilisateurs peuvent signaler une boutique ; la plateforme peut examiner les signalements et prendre des mesures appropriées.</p><p>Les fonctionnalités peuvent évoluer ou être temporairement indisponibles pour maintenance. L’utilisation du service implique l’acceptation de ces conditions.</p></div>');
