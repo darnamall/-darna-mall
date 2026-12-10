@@ -253,3 +253,27 @@ body.dark-mode .legal-copy{color:var(--ink)}
 .rating-stars{color:#d9a52b;letter-spacing:1px}
 
 .order-count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-inline-start:8px;padding:0 6px;border-radius:999px;background:#c73535;color:#fff;font-size:12px;font-weight:700;line-height:1;vertical-align:middle}
+
+
+/* DARNA AI support centre */
+.support-ai-intro{display:flex;align-items:center;gap:12px;padding:13px 15px;margin:14px 0;border:1px solid var(--line,#dce5df);border-radius:15px;background:var(--surface,#fff)}
+.support-ai-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#123d32;color:#fff;font-size:22px}
+.support-ai-intro>div{display:grid;gap:3px}.support-ai-intro small{font-size:11px;color:#16865d}
+.support-messages{display:flex;flex-direction:column;gap:10px;max-height:48vh;min-height:180px;overflow:auto;padding:12px 2px}
+.support-bubble{max-width:86%;align-self:flex-start;padding:11px 14px;border:1px solid var(--line,#dce5df);border-radius:15px 15px 15px 4px;background:var(--surface,#f4f7f4);overflow-wrap:anywhere}
+.support-bubble.mine{align-self:flex-end;background:#e2f1e7;border-color:#cce3d3;border-radius:15px 15px 4px 15px}
+.support-bubble.admin{border-color:#d8c69d;background:#fbf7ed}
+.support-bubble small{font-size:10px;font-weight:800;color:var(--muted,#69776e)}
+.support-bubble p{margin:5px 0 0;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.support-send-form{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--background,#fff)}
+.support-send-form input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line,#dce5df);border-radius:13px;background:var(--surface,#fff);color:inherit;font:inherit}
+.support-send-form button{flex:0 0 auto}
+.support-privacy{margin:0;color:var(--muted,#77847b);font-size:10px;line-height:1.5}
+.support-consent{margin:10px 0;padding:14px;border:1px solid #d8c69d;border-radius:14px;background:#fbf7ed;color:#51452d}
+.support-consent[hidden]{display:none}
+.support-consent p{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.support-consent-actions{display:flex;gap:8px;flex-wrap:wrap}
+.support-consent-actions button{font-size:12px}
+body.dark-mode .support-bubble.mine{background:#193e30;border-color:#315e49}
+body.dark-mode .support-consent{background:#332e21;border-color:#76633b;color:#f0e5c9}
+@media(max-width:520px){.support-bubble{max-width:92%}.support-send-form{gap:6px}.support-send-form button{padding:10px 12px}}
