@@ -233,9 +233,11 @@ async function openSupportCenter(){
  const user=window.DarnaAuth?.getUser();if(!user){requireLogin(openSupportCenter);return}
  let role="customer";try{if(await window.DarnaAuth.getMyStore())role="seller"}catch(error){}
  try{await window.DarnaAuth.getOrCreateSupportChat(role)}catch(error){notice((lang==="ar"?"تعذر فتح الدعم: ":"Impossible d’ouvrir le support : ")+(error.message||""));return}
+ let activeTicket=null;try{activeTicket=(await window.DarnaAuth.getMySupportTickets()).find(t=>["open","in_progress","waiting_user"].includes(t.status))||null}catch(error){}
  showView('<p class="eyebrow">DARNA MALL · SUPPORT</p><h2 id="viewTitle">DARNA AI</h2><p class="view-subtitle">'+(lang==="ar"?"المساعد الذكي الرسمي لدارنا مول · متاح لمساعدتك":"Votre assistant intelligent officiel · disponible pour vous aider")+'</p><div class="support-ai-intro"><span class="support-ai-avatar">✦</span><div><strong>DARNA AI</strong><small>'+(lang==="ar"?"متصل الآن":"En ligne")+'</small></div></div><div id="supportMessages" class="support-messages"><p class="empty-state">…</p></div><div id="supportConsent" class="support-consent" hidden></div><form id="supportSendForm" class="support-send-form"><input name="message" maxlength="1800" required placeholder="'+(lang==="ar"?"اكتب سؤالك أو مشكلتك…":"Décrivez votre question ou votre problème…")+'"><button class="primary-action" type="submit">'+(lang==="ar"?"إرسال":"Envoyer")+'</button></form><p class="support-privacy">'+(lang==="ar"?"لا تشارك كلمات المرور أو رموز التحقق أو بياناتك البنكية.":"Ne partagez jamais vos mots de passe, codes de vérification ou données bancaires.")+'</p>');
- let supportHistory=[],supportUnsubscribe=null,supportBusy=false,supportTicketId=null;
+ let supportHistory=[],supportUnsubscribe=null,supportBusy=false,supportTicketId=activeTicket?.id||null;
  const host=$("#supportMessages"),consent=$("#supportConsent"),form=$("#supportSendForm"),input=form.elements.message,sendButton=form.querySelector("button");
+ if(activeTicket){consent.hidden=false;consent.innerHTML='<strong>'+(lang==="ar"?"لديك تذكرة دعم قيد المتابعة":"Vous avez déjà un ticket en cours")+"</strong><p>"+(lang==="ar"?"رقم التذكرة: ":"Référence : ")+safeText(activeTicket.id)+" · "+safeText(activeTicket.status)+"</p>"}
  function renderSupportMessages(messages){
   supportHistory=messages;
   host.innerHTML=messages.map(m=>'<article class="support-bubble '+(m.senderRole==="user"?"mine":m.senderRole==="admin"?"admin":"")+'"><small>'+safeText(m.senderRole==="assistant"?"DARNA AI":m.senderRole==="admin"?(m.senderName||"Support DARNA MALL"):(lang==="ar"?"أنت":"Vous"))+'</small><p>'+safeText(m.text)+'</p></article>').join("")||'<p class="empty-state">'+(lang==="ar"?"مرحباً! أنا DARNA AI. أخبرني كيف أستطيع مساعدتك.":"Bonjour ! Je suis DARNA AI. Expliquez-moi comment je peux vous aider.")+'</p>';
@@ -253,8 +255,8 @@ async function openSupportCenter(){
   supportBusy=true;sendButton.disabled=true;input.disabled=true;
   try{
    await window.DarnaAuth.sendSupportMessage(text,"user");
-   const context=supportHistory.slice(-10).map(m=>({role:m.senderRole==="assistant"?"assistant":"user",content:m.text}));
-   context.push({role:"user",content:text});
+   const context=supportHistory.slice(-10).map(m=>({role:m.senderRole==="assistant"||m.senderRole==="admin"?"assistant":"user",content:m.text}));
+   if(!context.length||context[context.length-1].role!=="user"||context[context.length-1].content!==text)context.push({role:"user",content:text});
    const result=await window.DarnaAuth.askSupportAI(context,role);
    await window.DarnaAuth.sendSupportMessage(result.reply,"assistant",{escalationRequested:result.escalate===true,category:result.category,summary:result.summary,priority:result.priority});
   }catch(error){
