@@ -214,7 +214,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt']))
         || (signedIn() && request.auth.uid == userUid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt'])
-          && request.resource.data.status in ['active','awaiting_admin']
+          && request.resource.data.status in ['active','awaiting_admin','in_progress','waiting_user']
           && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
           && request.resource.data.updatedAt is timestamp);
       allow delete: if false;
