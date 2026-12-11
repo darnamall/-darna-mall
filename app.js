@@ -307,7 +307,7 @@ const prefKey='darna-notification-preferences';
 function getNotificationPrefs(){try{return JSON.parse(localStorage.getItem(prefKey)||'{"orders":true,"messages":true,"offers":false}')}catch(e){return {orders:true,messages:true,offers:false}}}
 async function saveNotificationPrefs(){const p={orders:$('#notifOrders').checked,messages:$('#notifMessages').checked,offers:$('#notifOffers').checked};localStorage.setItem(prefKey,JSON.stringify(p));try{await window.DarnaAuth?.syncPushPreferences(p);notice(translations[lang].settingsSaved)}catch(error){notice((lang==='ar'?'تعذر تحديث تفضيلات الإشعارات: ':'Impossible de synchroniser les préférences : ')+(error.message||''))}}
 function page(title,body){closeDrawer();showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">'+title+'</h2>'+body)}
-$('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
+$$('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
  const p=btn.dataset.page,t=translations[lang];
  if(p==='account'){closeDrawer();requireLogin(openAccountPage);return}
  if(p==='orders'){closeDrawer();requireLogin(()=>openOrdersPage('customer'));return}
