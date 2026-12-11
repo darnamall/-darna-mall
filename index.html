@@ -25,9 +25,9 @@
   <button id="accountQuickBtn" class="icon-btn account-trigger" type="button" aria-label="Mon compte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.7-3.5 3.1-5.2 7-5.2s6.3 1.7 7 5.2"/></svg></button>
 </header>
 <main>
-  <section class="welcome">
-    <div><p class="eyebrow" data-i18n="eyebrow">BIENVENUE CHEZ VOUS</p><h1 data-i18n="headline">Tout ce que vous aimez,<br><em>près de chez vous.</em></h1><p class="welcome-copy" data-i18n="subhead">Découvrez les boutiques et les créations tunisiennes.</p></div>
-    <div class="welcome-mark">✳</div>
+  <section class="home-featured-hero" aria-label="À LA UNE">
+    <div class="home-featured-top"><div><p class="eyebrow" data-i18n="featuredEyebrow">LA SÉLECTION DU MOMENT</p><h1 data-i18n="featuredBannerTitle">À LA UNE</h1><p class="home-featured-caption" data-i18n="featuredHeroCopy">Les pépites des boutiques tunisiennes, en vedette.</p></div><span class="featured-live"><i></i> DARNA MALL</span></div>
+    <div id="featuredCarousel" class="featured-carousel"><p class="featured-empty" data-i18n="featuredBannerText">Les produits sélectionnés apparaîtront ici après validation.</p></div>
   </section>
   <label class="searchbox"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></span><input id="searchInput" type="search" data-placeholder="search" placeholder="Rechercher un produit ou une boutique…"><kbd><span>⌘</span> K</kbd></label>
   <section class="section-block"><div class="section-heading"><div><p class="eyebrow" data-i18n="explore">EXPLORER</p><h2 data-i18n="categories">Catégories</h2></div><a href="#categories" data-i18n="seeAll">Tout voir</a></div>
@@ -38,7 +38,10 @@
     <button class="category" data-category="fashion"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 9-8 9-8-9 8-9Z"/></svg></span><b data-i18n="fashion">Mode</b></button>
     <button class="category" data-category="local"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2m0-14.2L4.9 19.1"/></svg></span><b data-i18n="local">Produits locaux</b></button>
   </div></section>
-  <section class="featured-section" aria-label="À LA UNE"><div class="section-heading featured-section-heading"><div><p class="eyebrow" data-i18n="featuredEyebrow">LA SÉLECTION DU MOMENT</p><h2 data-i18n="featuredBannerTitle">À LA UNE</h2></div><span class="featured-live"><i></i> DARNA MALL</span></div><div id="featuredCarousel" class="featured-carousel"><p class="featured-empty" data-i18n="featuredBannerText">Les projets tunisiens arrivent bientôt sur cette vitrine.</p></div></section>
+  <section class="darna-discover section-block" aria-label="Découvrir les services DARNA">
+    <div class="section-heading"><div><p class="eyebrow" data-i18n="discoverEyebrow">BIEN PLUS QU’UN MARCHÉ</p><h2 data-i18n="discoverTitle">Découvrez DARNA MALL</h2></div><span class="discover-count">10 EXPÉRIENCES</span></div>
+    <div id="darnaServices" class="darna-services-grid"></div>
+  </section>
   <section class="section-block products-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="picked">SÉLECTION DARNA</p><h2 data-i18n="featured">À découvrir</h2></div><button class="text-link" type="button" data-i18n="newest">Les nouveautés ↓</button></div>
   <div class="product-grid" id="productGrid"></div><p id="emptyState" class="empty-state" hidden data-i18n="empty">Aucun résultat pour cette recherche.</p></section>
 
