@@ -359,6 +359,9 @@ function closeDrawer(){
 }
 $('#menuBtn').addEventListener('click',openDrawer);
 $('#accountQuickBtn').addEventListener('click',()=>requireLogin(openAccountPage));
+$('#awardsQuickBtn').addEventListener('click',()=>notice(lang==='ar'?'DARNA AWARDS: المساحة قيد التجهيز.':'DARNA AWARDS : espace en préparation.'));
+$('#liveNav').addEventListener('click',()=>notice(lang==='ar'?'DARNA LIVE: المساحة قيد التجهيز.':'DARNA LIVE : espace en préparation.'));
+$('#loyaltyNav').addEventListener('click',()=>notice(lang==='ar'?'DARNA FIDÉLITÉ: المساحة قيد التجهيز.':'DARNA FIDÉLITÉ : espace en préparation.'));
 $('#drawerClose').addEventListener('click',closeDrawer);drawerBackdrop.addEventListener('click',closeDrawer);
 $('#drawerLogout').addEventListener('click',async()=>{const auth=window.DarnaAuth;if(!auth?.getUser()){closeDrawer();requireLogin(openAccountPage);return}const button=$('#drawerLogout');button.disabled=true;try{await auth.signOut();closeDrawer();notice(lang==='ar'?'تم تسجيل الخروج':'Vous êtes déconnecté.')}catch(error){notice((lang==='ar'?'تعذر تسجيل الخروج: ':'Impossible de se déconnecter : ')+(error.message||''))}finally{button.disabled=false}});
 const darkKey='darna-dark-mode';
