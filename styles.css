@@ -1191,3 +1191,9 @@ body.dark-mode .header-awards{background:#3b3325;border-color:#77613b;color:#f0d
 }
 
 .marketplace-feature-section{margin:34px 0}.marketplace-feature-section .section-heading{margin-bottom:16px}.marketplace-feature-section .product-grid:empty{display:none}.marketplace-feature-section .product-grid:not(:empty)+.empty-state{display:none}.marketplace-feature-section .empty-state{padding:18px 20px;border:1px dashed var(--line);border-radius:16px;color:#87918a;font-size:13px}@media(max-width:700px){.marketplace-feature-section{margin:26px 0}.marketplace-feature-section .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.marketplace-feature-section .product-photo{height:145px}}
+
+.traiteur-specialties{border:1px solid var(--line,#dce8dc);border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.traiteur-specialties legend{padding:0 6px;font-weight:800;color:var(--ink,#18342a)}
+.traiteur-specialties .seller-availability{font-size:12px}
+.seller-form [hidden]{display:none!important}
+body.dark-mode .traiteur-specialties{border-color:#405747}
