@@ -734,3 +734,25 @@ body.dark-mode .drawer-logout{background:#382521;border-color:#624038;color:#f0b
  .primary-action,.secondary-action,.seller-banner button,.support-send-form button,.support-consent-actions button,.store-view-actions button,.cart-controls button,.seller-dashboard-actions button,.order-actions button,.drawer-logout{min-height:44px;padding:11px 14px;border-radius:13px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.topbar .icon-btn,.category,.primary-action,.secondary-action,.nav-item,.add-button{transition:none}}
+
+
+/* Drawer scroll isolation: the menu scrolls independently from the page */
+.side-drawer{
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(28,87,71,.35) transparent;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+.side-drawer>*{flex-shrink:0}
+.side-drawer::-webkit-scrollbar{width:4px}
+.side-drawer::-webkit-scrollbar-track{background:transparent}
+.side-drawer::-webkit-scrollbar-thumb{background:rgba(28,87,71,.28);border-radius:20px}
+.drawer-head{position:sticky;top:-22px;z-index:3;background:linear-gradient(180deg,#fbfcf8 82%,rgba(251,252,248,0))}
+body.dark-mode .drawer-head{background:linear-gradient(180deg,#15231c 82%,rgba(21,35,28,0))}
+@media(max-width:620px){
+  .side-drawer{max-height:100dvh;overscroll-behavior:contain}
+}

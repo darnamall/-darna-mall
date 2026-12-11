@@ -302,8 +302,35 @@ async function openSupportCenter(){
  const close=$("#viewClose");if(close)close.addEventListener("click",()=>{if(supportUnsubscribe)supportUnsubscribe();if(supportStateUnsubscribe)supportStateUnsubscribe()},{once:true});
 }
 const drawer=$('#sideDrawer'),drawerBackdrop=$('#drawerBackdrop');
-function openDrawer(){drawerBackdrop.hidden=false;drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');$('#menuBtn').setAttribute('aria-expanded','true')}
-function closeDrawer(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');drawerBackdrop.hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
+let drawerScrollY=0;
+function openDrawer(){
+  if(drawer.classList.contains('open'))return;
+  drawerScrollY=window.scrollY||window.pageYOffset||0;
+  document.body.style.position='fixed';
+  document.body.style.top='-'+drawerScrollY+'px';
+  document.body.style.left='0';
+  document.body.style.right='0';
+  document.body.style.width='100%';
+  document.body.style.overflow='hidden';
+  drawerBackdrop.hidden=false;
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden','false');
+  $('#menuBtn').setAttribute('aria-expanded','true');
+}
+function closeDrawer(){
+  if(!drawer.classList.contains('open'))return;
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden','true');
+  drawerBackdrop.hidden=true;
+  $('#menuBtn').setAttribute('aria-expanded','false');
+  document.body.style.position='';
+  document.body.style.top='';
+  document.body.style.left='';
+  document.body.style.right='';
+  document.body.style.width='';
+  document.body.style.overflow='';
+  window.scrollTo(0,drawerScrollY);
+}
 $('#menuBtn').addEventListener('click',openDrawer);
 $('#accountQuickBtn').addEventListener('click',()=>requireLogin(openAccountPage));
 $('#drawerClose').addEventListener('click',closeDrawer);drawerBackdrop.addEventListener('click',closeDrawer);
