@@ -5,7 +5,7 @@ fr:{tagline:'Le marché près de vous',drawerWelcome:'Bienvenue chez vous',drawe
 ar:{tagline:'السوق قريب منك',drawerWelcome:'مرحباً بك في دارنا',drawerSubtitle:'مساحتك في دارنا مول',drawerYourSpace:'مساحتك',drawerInformation:'المعلومات والإعدادات',drawerOrders:'طلباتي',drawerLogout:'تسجيل الدخول / تسجيل الخروج',eyebrow:'مرحباً بك في دارك',headline:'كل ما تحب،<br><em>قريب منك.</em>',subhead:'اكتشف المتاجر والمنتجات التونسية.',explore:'اكتشف',categories:'الأقسام',seeAll:'عرض الكل',all:'الكل',food:'مأكولات منزلية',craft:'صناعات يدوية',fashion:'أزياء',local:'منتجات محلية',services:'خدمات',picked:'اختيارات دارنا',featured:'اكتشف منتجاتنا',featuredBannerTitle:'في الواجهة',featuredEyebrow:'اختيارات هذا الأسبوع',featuredBannerText:'قريباً، مساحة متحركة لعرض المشاريع التونسية.',featuredHeroCopy:'اكتشف اختيارات مميزة من المتاجر التونسية.',discoverEyebrow:'أكثر من مجرد سوق',discoverTitle:'اكتشف خدمات دارنا مول',newest:'الأحدث ↓',privacy:'سياسة الخصوصية',terms:'شروط الاستخدام',contact:'اتصل بنا',homemade:'صنع منزلي',handmade:'صناعة يدوية',pottery:'مزهرية خزفية',bag:'حقيبة منسوجة يدوياً',localTag:'من خيراتنا',olive:'زيت زيتون حرفي',sellerEyebrow:'عندك مشروع؟',sellerTitle:'متجرك يستحق<br>مكانه هنا.',sellerCopy:'اعرض منتجاتك واعثر على حرفائك.',openShop:'افتح متجري',home:'الرئيسية',browse:'اكتشف',chat:'الدردشة',myShop:'متجري',account:'حسابي',footer:'السوق قريب منك',localCreators:'صنّاع تونسيون',storesTitle:'متاجر تستحق الاكتشاف',storeFood:'حلويات ومنتجات منزلية',storeCraft:'خزف وصناعات يدوية',storeFashion:'نسيج وإكسسوارات',search:'ابحث عن منتج أو متجر…',empty:'لا توجد نتائج لهذا البحث.',notice:'هذه الميزة ستكون متاحة قريباً.',support:'الدعم الفني',about:'حول التطبيق',appSettings:'إعدادات التطبيق',notificationSettings:'إعدادات الإشعارات',darkMode:'الوضع الداكن',languageSetting:'اللغة',version:'الإصدار',supportText:'هل لديك سؤال أو تواجه مشكلة؟ فريق الدعم سيساعدك.',supportPending:'قناة الدعم الفني ستكون متاحة قريباً.',aboutText:'دارنا مول يقرّب الحرفاء من المتاجر والصنّاع وأصحاب المشاريع التونسية.',aboutTagline:'متجرك في جيبك.',notifOrders:'تحديثات الطلبات',notifMessages:'الرسائل الجديدة',notifOffers:'العروض والمنتجات الجديدة',save:'حفظ',settingsSaved:'تم حفظ الإعدادات.'}
 };
 let lang=localStorage.getItem('darna-lang')||'fr';
-function applyLanguage(){const t=translations[lang];document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});$('[data-placeholder]').forEach(el=>el.placeholder=t[el.dataset.placeholder]||'');$('#splash-tagline').textContent=t.tagline;renderDarnaServices()}
+function applyLanguage(){const t=translations[lang];document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');$$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});$$('[data-placeholder]').forEach(el=>el.placeholder=t[el.dataset.placeholder]||'');$('#splash-tagline').textContent=t.tagline;renderDarnaServices()}
 function renderDarnaServices(){
  const host=$('#darnaServices');if(!host)return;
  const items=lang==='ar'?[
@@ -17,8 +17,7 @@ function renderDarnaServices(){
  ['▤','DARNA DEVIS','اطلب عروض الأسعار وقارنها','devis'],
  ['🏆','DARNA AWARDS','جوائز وشارات تميز المتاجر','awards'],
  ['▶','DARNA LIVE','تسوق وتابع البث المباشر','live'],
- ['↗','DARNA SOCIAL PROMOTION','روّج منتجات المتاجر على صفحات دارنا'],
- ['↗','DARNA SOCIAL PROMOTION','روّج منتجات المتاجر على صفحات دارنا','social-promotion','social-promotion']
+ ['↗','DARNA SOCIAL PROMOTION','روّج منتجات المتاجر على صفحات دارنا','social-promotion']
  ]:[
  ['🍰','TRAITEUR','Réservation d’événements, plats et formules','traiteur'],
  ['％','PROMO','Offres et réductions des boutiques','promo'],
@@ -28,10 +27,10 @@ function renderDarnaServices(){
  ['▤','DARNA DEVIS','Demandez et comparez des devis','devis'],
  ['🏆','DARNA AWARDS','Prix et badges pour les boutiques','awards'],
  ['▶','DARNA LIVE','Shopping et diffusion en direct','live'],
- ['↗','DARNA SOCIAL PROMOTION','Mise en avant des produits sur les réseaux','social-promotion'],
- ['✧','DARNA AI MANAGEMENT','Une équipe intelligente pour DARNA MALL']
+ ['↗','DARNA SOCIAL PROMOTION','Mise en avant des produits sur les réseaux','social-promotion']
  ];
- host.innerHTML=items.map((x,i)=>'<button class="darna-service-card" type="button" data-feature-space="'+x[3]+'" aria-label="'+x[1]+' · '+(lang==='ar'?'مساحة قيد التجهيز':'Espace en préparation')+'"><span class="darna-service-icon" aria-hidden="true">'+x[0]+'</span><span class="darna-service-copy"><strong>'+x[1]+'</strong><small>'+x[2]+'</small><em>'+(lang==='ar'?'مساحة قيد التجهيز':'Espace en préparation')+'</em></span><span class="darna-service-index">'+String(i+1).padStart(2,'0')+'</span></button>').join('');host.querySelectorAll('[data-feature-space]').forEach(button=>button.addEventListener('click',()=>notice(lang==='ar'?'هذه المساحة محجوزة وسيتم تفعيلها عند تطوير الخدمة.':'Cet espace est réservé et sera activé lors du développement du service.')));
+ host.innerHTML=items.map((x,i)=>'<button class="darna-service-card" type="button" data-feature-space="'+x[3]+'" aria-label="'+x[1]+' · '+(lang==='ar'?'مساحة قيد التجهيز':'Espace en préparation')+'"><span class="darna-service-icon" aria-hidden="true">'+x[0]+'</span><span class="darna-service-copy"><strong>'+x[1]+'</strong><small>'+x[2]+'</small><em>'+(lang==='ar'?'مساحة قيد التجهيز':'Espace en préparation')+'</em></span><span class="darna-service-index">'+String(i+1).padStart(2,'0')+'</span></button>').join('');
+ host.querySelectorAll('[data-feature-space]').forEach(button=>button.addEventListener('click',()=>notice(lang==='ar'?'هذه المساحة محجوزة وسيتم تفعيلها عند تطوير الخدمة.':'Cet espace est réservé et sera activé lors du développement du service.')));
 }
 applyLanguage();
 let pendingProtectedAction=null;
