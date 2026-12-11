@@ -6,6 +6,33 @@ ar:{tagline:'السوق قريب منك',drawerWelcome:'مرحباً بك في �
 };
 let lang=localStorage.getItem('darna-lang')||'fr';
 function applyLanguage(){const t=translations[lang];document.documentElement.lang=lang;document.body.classList.toggle('rtl',lang==='ar');$$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});$$('[data-placeholder]').forEach(el=>el.placeholder=t[el.dataset.placeholder]||'');$('#splash-tagline').textContent=t.tagline}
+function renderDarnaServices(){
+ const host=$('#darnaServices');if(!host)return;
+ const items=lang==='ar'?[
+ ['🍰','TRAITEUR','حجوزات المناسبات والأطباق والباقات'],
+ ['％','PROMO','عروض وتخفيضات المتاجر'],
+ ['🎉','FÊTES & SAISONS','مواسم وأعياد ومناسبات تونسية'],
+ ['⌖','DARNA EXPRESS','اكتشف المشاريع القريبة منك'],
+ ['✦','DARNA FIDÉLITÉ','نقاط ومكافآت للزبائن'],
+ ['▤','DARNA DEVIS','اطلب عروض الأسعار وقارنها'],
+ ['🏆','DARNA AWARDS','جوائز وشارات تميز المتاجر'],
+ ['▶','DARNA LIVE','تسوق وتابع البث المباشر'],
+ ['↗','DARNA SOCIAL PROMOTION','روّج منتجات المتاجر على صفحات دارنا'],
+ ['✧','DARNA AI','فريق ذكي لإدارة ومساندة دارنا']
+ ]:[
+ ['🍰','TRAITEUR','Réservation d’événements, plats et formules'],
+ ['％','PROMO','Offres et réductions des boutiques'],
+ ['🎉','FÊTES & SAISONS','Fêtes, saisons et temps forts tunisiens'],
+ ['⌖','DARNA EXPRESS','Découvrez les projets près de vous'],
+ ['✦','DARNA FIDÉLITÉ','Points et récompenses clients'],
+ ['▤','DARNA DEVIS','Demandez et comparez des devis'],
+ ['🏆','DARNA AWARDS','Prix et badges pour les boutiques'],
+ ['▶','DARNA LIVE','Shopping et diffusion en direct'],
+ ['↗','DARNA SOCIAL PROMOTION','Mise en avant des produits sur les réseaux'],
+ ['✧','DARNA AI MANAGEMENT','Une équipe intelligente pour DARNA MALL']
+ ];
+ host.innerHTML=items.map((x,i)=>'<article class="darna-service-card"><span class="darna-service-icon" aria-hidden="true">'+x[0]+'</span><div class="darna-service-copy"><strong>'+x[1]+'</strong><small>'+x[2]+'</small></div><span class="darna-service-index">'+String(i+1).padStart(2,'0')+'</span></article>').join('');
+}
 applyLanguage();
 let pendingProtectedAction=null;
 function requireLogin(action){

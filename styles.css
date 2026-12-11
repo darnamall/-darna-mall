@@ -1057,3 +1057,73 @@ body.dark-mode .featured-section{background:#17271e;border-color:#304638}
 @media(min-width:900px){
   .featured-slide{height:350px;flex-basis:250px}
 }
+
+
+/* DARNA MALL — product-first home and discovery hub */
+.home-featured-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:28px 0 0;padding:22px 20px 18px;
+  border-radius:28px;background:
+    radial-gradient(circle at 88% 8%,rgba(213,190,139,.26),transparent 28%),
+    linear-gradient(135deg,#073d30 0%,#0d5944 58%,#1b7054 100%);
+  color:#fff;box-shadow:0 18px 40px rgba(8,54,40,.2)
+}
+.home-featured-hero:before{
+ content:"";position:absolute;z-index:-1;width:260px;height:260px;right:-100px;top:60px;
+ border:1px solid rgba(255,255,255,.13);border-radius:50%;
+ box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)
+}
+.home-featured-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.home-featured-top .eyebrow{font-size:9px;letter-spacing:.16em;color:#e3c995;margin:0 0 7px}
+.home-featured-top h1{font-size:clamp(23px,4vw,31px);line-height:1.05;color:#fff;margin:0}
+.home-featured-caption{font-size:11px;line-height:1.45;color:#d5e6dc;margin:7px 0 0;max-width:240px}
+.home-featured-hero .featured-live{flex-shrink:0;background:#ffffff18;border-color:#ffffff38;color:#fff}
+.home-featured-hero .featured-carousel{gap:12px;padding:2px 1px 10px}
+.home-featured-hero .featured-slide{flex:0 0 clamp(190px,24vw,235px);height:285px;border-radius:19px;box-shadow:0 12px 25px #001b1238}
+.home-featured-hero .featured-slide-copy{padding:13px}
+.home-featured-hero .featured-slide-copy h3{font-size:16px}
+.home-featured-hero .featured-slide-copy p{font-size:9px}
+.home-featured-hero .featured-slide-copy strong{font-size:15px;margin-bottom:8px}
+.home-featured-hero .featured-slide-copy .primary-action{min-height:32px;padding:7px 10px;font-size:9px}
+.home-featured-hero .featured-empty{color:#e2eee6;font-size:12px;padding:18px 4px}
+.darna-discover{margin-top:30px}
+.darna-discover .section-heading{margin-bottom:15px}
+.darna-discover .section-heading h2{font-size:clamp(19px,2.5vw,24px);color:#18342a}
+.discover-count{font-size:9px;letter-spacing:.08em;color:#80683f;background:#f2eadb;padding:9px 11px;border-radius:30px;white-space:nowrap}
+.darna-services-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.darna-service-card{
+ min-height:105px;position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;
+ padding:13px;border-radius:18px;background:linear-gradient(145deg,#fff,#f1f6f0);
+ border:1px solid #e2ebe1;box-shadow:0 7px 18px rgba(20,57,42,.055)
+}
+.darna-service-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:13px;background:#e2eee4;color:#176047;font-size:19px}
+.darna-service-copy{min-width:0}
+.darna-service-copy strong{display:block;color:#183c30;font-size:12px;line-height:1.25}
+.darna-service-copy small{display:block;color:#748278;font-size:9px;line-height:1.35;margin-top:4px}
+.darna-service-index{position:absolute;right:10px;top:8px;color:#b9c9bb;font-size:8px;letter-spacing:.08em}
+body.rtl .darna-service-index{right:auto;left:10px}
+body.dark-mode .darna-discover .section-heading h2{color:#edf2ed}
+body.dark-mode .darna-service-card{background:#1d3026;border-color:#304638}
+body.dark-mode .darna-service-copy strong{color:#edf2ed}
+body.dark-mode .darna-service-copy small{color:#aab8ad}
+body.dark-mode .darna-service-icon{background:#294537;color:#b7ddc3}
+@media(max-width:700px){
+ .home-featured-hero{margin:22px 0 0;padding:17px 14px 13px;border-radius:23px}
+ .home-featured-top{margin-bottom:10px}
+ .home-featured-top h1{font-size:23px}
+ .home-featured-caption{font-size:10px;max-width:195px}
+ .home-featured-hero .featured-slide{flex-basis:66vw;height:255px;border-radius:17px}
+ .home-featured-hero .featured-slide-copy{padding:11px}
+ .home-featured-hero .featured-slide-copy h3{font-size:14px}
+ .home-featured-hero .featured-slide-copy p{font-size:8px}
+ .home-featured-hero .featured-slide-copy strong{font-size:13px}
+ .home-featured-hero .featured-slide-copy .primary-action{font-size:8px;min-height:29px}
+ .darna-discover{margin-top:26px}
+ .darna-discover .section-heading h2{font-size:18px}
+ .darna-services-grid{gap:8px}
+ .darna-service-card{min-height:92px;padding:10px;gap:8px;border-radius:15px}
+ .darna-service-icon{width:34px;height:34px;flex-basis:34px;border-radius:11px;font-size:16px}
+ .darna-service-copy strong{font-size:10px}
+ .darna-service-copy small{font-size:8px}
+ .discover-count{font-size:8px;padding:8px}
+}
