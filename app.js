@@ -193,7 +193,10 @@ async function openSellerSpaceAuthenticated(){
   return;
  }
  const storeId=profile.id||window.DarnaAuth.getUser()?.uid;if(!storeId){notice(lang==='ar'?'الحساب غير معروف':'Compte non identifié');return}
- let products=[],featuredRequests=[],storeOrders=[];try{[products,featuredRequests,storeOrders]=await Promise.all([window.DarnaAuth.listProducts(storeId),window.DarnaAuth.listMyFeaturedRequests(),window.DarnaAuth.listStoreOrders(storeId)])}catch(error){notice(lang==='ar'?'تعذر تحميل بيانات المتجر.':'Impossible de charger les données de la boutique.');return}
+ let products=[],featuredRequests=[],storeOrders=[];
+ try{products=await window.DarnaAuth.listProducts(storeId)}catch(error){console.error('DARNA products load failed:',error);showSellerView('<p class="eyebrow">'+t.space+'</p><h2 id="viewTitle">'+(lang==='ar'?'تعذر تحميل المنتجات':'Impossible de charger les produits')+'</h2><p class="view-subtitle">'+safeText(error.code||error.message||'Firestore')+'</p><button class="primary-action" id="sellerRetry" type="button">'+(lang==='ar'?'إعادة المحاولة':'Réessayer')+'</button>');$('#sellerRetry').addEventListener('click',openSellerSpaceAuthenticated);return}
+ try{featuredRequests=await window.DarnaAuth.listMyFeaturedRequests()}catch(error){console.warn('DARNA featured requests unavailable; product management remains enabled:',error)}
+ try{storeOrders=await window.DarnaAuth.listStoreOrders(storeId)}catch(error){console.warn('DARNA seller orders unavailable; product management remains enabled:',error)}
  const pendingOrders=storeOrders.filter(order=>order.status==='pending').length;
  const featuredByProduct=new Map();featuredRequests.forEach(r=>{if(!featuredByProduct.has(r.productId))featuredByProduct.set(r.productId,r)});
  
