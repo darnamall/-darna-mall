@@ -1141,3 +1141,9 @@ body.dark-mode .darna-service-icon{background:#294537;color:#b7ddc3}
  color:#8b7044;background:#f3ead8;border-radius:20px;padding:3px 7px
 }
 body.dark-mode .darna-service-copy em{color:#e7d4ad;background:#493d2b}
+
+.header-awards{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 10px;border:1px solid rgba(194,163,103,.42);border-radius:999px;background:linear-gradient(135deg,#fffaf0,#f0e3c8);color:#73582c;font:700 10px/1 inherit;cursor:pointer}
+.header-awards svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.dark-mode .header-awards{background:#3b3325;border-color:#77613b;color:#f0d9a8}
+.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:380px){.header-awards{padding:0 7px;font-size:9px;gap:3px}}
