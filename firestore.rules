@@ -16,11 +16,16 @@ service cloud.firestore {
         && permission in get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.permissions;
     }
     function validStore(data, uid) {
-      return data.keys().hasOnly(['store','owner','category','city','description','imageUrl','published','approved','ownerUid','createdAt','updatedAt'])
+      return data.keys().hasOnly(['store','owner','category','city','description','imageUrl','published','approved','ownerUid','createdAt','updatedAt','storeType','specialties','serviceModes','leadTime','capacity'])
         && data.ownerUid == uid
         && data.store is string && data.store.size() > 0 && data.store.size() <= 50
         && data.owner is string && data.owner.size() <= 60
         && data.category in ['food','craft','fashion','local','services']
+        && (!data.keys().hasAny(['storeType']) || data.storeType in ['classic','traiteur','couture','clothing'])
+        && (!data.keys().hasAny(['specialties']) || (data.specialties is string && data.specialties.size() <= 500))
+        && (!data.keys().hasAny(['serviceModes']) || (data.serviceModes is string && data.serviceModes.size() <= 180))
+        && (!data.keys().hasAny(['leadTime']) || (data.leadTime is string && data.leadTime.size() <= 80))
+        && (!data.keys().hasAny(['capacity']) || data.capacity == null || (data.capacity is int && data.capacity >= 1 && data.capacity <= 5000))
         && data.city is string && data.city.size() <= 50
         && data.description is string && data.description.size() <= 240
         && (!data.keys().hasAny(['imageUrl']) || (data.imageUrl is string && (data.imageUrl == '' || data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))))
@@ -29,7 +34,7 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
     function validProduct(data) {
-      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt'])
+      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt','productKind','details','serves','preparationTime','sizes'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 70
         && data.price is number && data.price > 0
         && data.unit in ['piece','kilo']
@@ -42,7 +47,12 @@ service cloud.firestore {
         && data.imageUrl is string
         && (data.imageUrl == '' || data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
         && data.category is string && data.category.size() <= 30
-        && data.place is string && data.place.size() <= 50;
+        && data.place is string && data.place.size() <= 50
+        && (!data.keys().hasAny(['productKind']) || (data.productKind is string && data.productKind.size() <= 40))
+        && (!data.keys().hasAny(['details']) || (data.details is string && data.details.size() <= 500))
+        && (!data.keys().hasAny(['serves']) || data.serves == null || (data.serves is int && data.serves >= 1 && data.serves <= 5000))
+        && (!data.keys().hasAny(['preparationTime']) || (data.preparationTime is string && data.preparationTime.size() <= 80))
+        && (!data.keys().hasAny(['sizes']) || (data.sizes is string && data.sizes.size() <= 180));
     }
     function validOrder(data) {
       return data.keys().hasOnly(['storeId','sellerUid','storeName','customerName','customerPhone','address','deliveryMethod','deliveryFee','items','subtotal','total','note','paymentMethod','customerUid','status','createdAt','updatedAt'])
