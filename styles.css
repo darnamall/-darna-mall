@@ -1127,3 +1127,17 @@ body.dark-mode .darna-service-icon{background:#294537;color:#b7ddc3}
  .darna-service-copy small{font-size:8px}
  .discover-count{font-size:8px;padding:8px}
 }
+
+
+/* Nine reserved service spaces — customer app only */
+.darna-service-card{
+ width:100%;text-align:start;color:inherit;font:inherit;cursor:pointer;
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease
+}
+.darna-service-card:active{transform:scale(.985)}
+.darna-service-card:focus-visible{outline:3px solid #c8a96c;outline-offset:3px}
+.darna-service-copy em{
+ display:inline-flex;margin-top:6px;font-style:normal;font-size:8px;
+ color:#8b7044;background:#f3ead8;border-radius:20px;padding:3px 7px
+}
+body.dark-mode .darna-service-copy em{color:#e7d4ad;background:#493d2b}
