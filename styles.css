@@ -960,3 +960,100 @@ body.dark-mode .drawer-profile{background:linear-gradient(120deg,#203b2a,#192a20
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+
+/* =========================================================
+   DARNA MALL — readability + À LA UNE refinement
+   Keep text contrast intentional and reduce oversized typography.
+   ========================================================= */
+:root{
+  --ink:#18342a;
+  --muted:#68786e;
+}
+body{color:#18342a}
+.section-heading h2,.featured-section-heading h2,
+.product-info h3,.store-details h3,.store-product-copy h3,
+.view-panel h2,.drawer-link,.setting-row{color:#18342a}
+.section-heading h2{font-size:clamp(19px,2.5vw,24px)}
+.section-heading .eyebrow,.featured-section-heading .eyebrow{
+  font-size:9px;letter-spacing:.13em;color:#80683f
+}
+.welcome h1{font-size:clamp(29px,4.3vw,45px);line-height:1.12}
+.welcome-copy{font-size:13px;line-height:1.55}
+.searchbox input{font-size:14px;color:#18342a}
+.product-info h3{font-size:13px;line-height:1.35}
+.product-place,.store-details p,.featured-footnote{color:#68786e}
+.drawer-caption{color:#80683f}
+.drawer-link{font-size:12px}
+.drawer-bottom{color:#68786e}
+.view-subtitle,.settings-hint{color:#68786e}
+.featured-section{
+  padding:21px 20px 13px;
+  border-radius:25px;
+  background:linear-gradient(145deg,#edf4eb,#fbfcf8 78%);
+  border-color:#dce8da
+}
+.featured-section-heading{margin-bottom:14px}
+.featured-section-heading h2{font-size:21px;color:#18342a}
+.featured-carousel{
+  gap:14px;padding:3px 2px 14px;
+  scroll-padding-inline:2px
+}
+.featured-slide{
+  flex:0 0 clamp(205px,24vw,250px);
+  height:345px;border:1px solid #ffffff70;border-radius:22px;
+  box-shadow:0 12px 28px rgba(13,43,31,.14)
+}
+.featured-slide:after{
+  inset:18% 0 0;
+  background:linear-gradient(180deg,transparent 0%,rgba(5,25,18,.28) 34%,rgba(5,25,18,.92) 100%)
+}
+.featured-slide-copy{padding:17px}
+.featured-slide-copy h3{font-size:18px;line-height:1.18;margin-bottom:5px}
+.featured-slide-copy p{font-size:10px;line-height:1.4;color:#f0f4ef;margin-bottom:7px}
+.featured-slide-copy strong{font-size:16px;margin-bottom:10px;color:#fff}
+.featured-slide-copy strong del{font-size:10px;color:#e8d9ba}
+.featured-slide-copy .primary-action{
+  min-height:37px;padding:8px 12px;border-radius:11px;
+  font-size:10px;background:#f2dfb9;color:#183f32
+}
+.featured-live{font-size:9px;padding:7px 10px}
+body.dark-mode .section-heading h2,
+body.dark-mode .featured-section-heading h2,
+body.dark-mode .product-info h3,
+body.dark-mode .store-details h3,
+body.dark-mode .drawer-link{color:#edf2ed}
+body.dark-mode .product-place,
+body.dark-mode .store-details p,
+body.dark-mode .view-subtitle,
+body.dark-mode .settings-hint{color:#aab8ad}
+body.dark-mode .searchbox input{color:#edf2ed}
+body.dark-mode .featured-section{background:#17271e;border-color:#304638}
+@media(max-width:700px){
+  .section-heading{margin-bottom:14px}
+  .section-heading h2{font-size:18px}
+  .welcome{min-height:215px;padding:25px 19px}
+  .welcome h1{font-size:clamp(27px,7.2vw,34px)}
+  .welcome-copy{font-size:11px;max-width:220px}
+  .searchbox{height:53px}
+  .searchbox input{font-size:12px}
+  .featured-section{margin:29px -3px 0;padding:16px 12px 8px;border-radius:21px}
+  .featured-section-heading{margin-bottom:11px}
+  .featured-section-heading h2{font-size:18px}
+  .featured-carousel{gap:11px;padding-bottom:12px}
+  .featured-slide{flex-basis:69vw;height:315px;border-radius:19px}
+  .featured-slide-copy{padding:14px}
+  .featured-slide-copy h3{font-size:16px}
+  .featured-slide-copy p{font-size:9px}
+  .featured-slide-copy strong{font-size:15px;margin-bottom:8px}
+  .featured-slide-copy .primary-action{min-height:34px;padding:7px 10px;font-size:9px}
+  .product-info h3{font-size:11px}
+  .product-bottom strong{font-size:13px}
+}
+@media(max-width:380px){
+  .featured-slide{flex-basis:74vw;height:300px}
+  .featured-slide-copy h3{font-size:15px}
+}
+@media(min-width:900px){
+  .featured-slide{height:350px;flex-basis:250px}
+}
