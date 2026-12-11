@@ -95,17 +95,26 @@ function openCart(name){
  if(rows)$('#checkoutOrder').addEventListener('click',()=>requireLogin(()=>openCheckout(name)));
  $$('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
 }
-let featuredTimer=null,featuredIndex=0;
+let featuredIndex=0;
 async function renderFeaturedCarousel(){
  const host=$('#featuredCarousel');if(!host||!window.DarnaAuth?.listFeaturedProducts)return;
  try{
-  const items=(await window.DarnaAuth.listFeaturedProducts()).filter(item=>publicStores[item.storeId]?.published===true);if(featuredTimer){clearInterval(featuredTimer);featuredTimer=null}
+  const items=(await window.DarnaAuth.listFeaturedProducts()).filter(item=>publicStores[item.storeId]?.published===true);
   if(!items.length){host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'ستظهر هنا المنتجات المختارة بعد موافقة الإدارة.':'Les produits sélectionnés apparaîtront ici après validation.')+'</p>';return}
-  featuredIndex=0;
-  const draw=()=>{const item=items[featuredIndex],store=publicStores[item.storeId]||{};host.innerHTML='<article class="featured-slide"><img class="featured-slide-image" src="'+safeText(item.imageUrl||'')+'" alt="'+safeText(item.productName)+'"><div class="featured-slide-copy"><span class="featured-pill">✦ À LA UNE</span><h3>'+safeText(item.productName)+'</h3><p>'+safeText(item.storeName||store.store||'')+' · '+safeText(item.storeCity||store.city||'')+'</p><strong>'+money(Number(item.discountPrice||item.price||0))+' TND</strong><button class="primary-action" type="button" id="featuredDiscover">'+(lang==='ar'?'اكتشف المنتج':'Découvrir')+'</button></div></article><div class="featured-controls">'+items.map((_,i)=>'<button type="button" class="featured-dot '+(i===featuredIndex?'active':'')+'" data-featured-index="'+i+'" aria-label="'+(i+1)+'"></button>').join('')+'<span>'+(featuredIndex+1)+' / '+items.length+'</span></div>';$('#featuredDiscover')?.addEventListener('click',()=>{if(storeProducts[item.storeId]?.some(p=>p.id===item.productId))openProduct(item.storeId,item.productId);else openStore(item.storeId)});$$('[data-featured-index]').forEach(b=>b.addEventListener('click',()=>{featuredIndex=Number(b.dataset.featuredIndex);draw()}))};
-  draw();let touchStartX=0;host.ontouchstart=e=>{touchStartX=e.changedTouches[0].clientX};host.ontouchend=e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(items.length>1&&Math.abs(delta)>40){featuredIndex=(featuredIndex+(delta<0?1:items.length-1))%items.length;draw()}};if(items.length>1)featuredTimer=setInterval(()=>{featuredIndex=(featuredIndex+1)%items.length;draw()},5000);
+  host.innerHTML=items.map((item,index)=>{
+   const store=publicStores[item.storeId]||{};
+   const price=Number(item.discountPrice||item.price||0);
+   const oldPrice=item.discountPrice&&Number(item.price)>price?'<del>'+money(Number(item.price))+' TND</del> ':'';
+   return '<article class="featured-slide"><img class="featured-slide-image" src="'+safeText(item.imageUrl||'')+'" alt="'+safeText(item.productName)+'" loading="'+(index<2?'eager':'lazy')+'"><div class="featured-slide-copy"><span class="featured-pill">✦ À LA UNE</span><h3>'+safeText(item.productName)+'</h3><p>'+safeText(item.storeName||store.store||'')+' · '+safeText(item.storeCity||store.city||'')+'</p><strong>'+oldPrice+money(price)+' TND</strong><button class="primary-action" type="button" data-featured-open="'+index+'">'+(lang==='ar'?'اكتشف المنتج':'Découvrir le produit')+' ↗</button></div></article>';
+  }).join('');
+  host.querySelectorAll('[data-featured-open]').forEach(button=>button.addEventListener('click',()=>{
+   const item=items[Number(button.dataset.featuredOpen)];
+   if(storeProducts[item.storeId]?.some(p=>p.id===item.productId))openProduct(item.storeId,item.productId);
+   else openStore(item.storeId);
+  }));
  }catch(error){console.warn('À LA UNE:',error);host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'تعذر تحميل المنتجات المميزة حالياً.':'Impossible de charger la sélection pour le moment.')+'</p>'}
 }
+
 async function renderMarketplace(){
  try{
   const auth=window.DarnaAuth;if(!auth?.listPublicStores)return;
