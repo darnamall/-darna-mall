@@ -21,14 +21,14 @@ async function refresh(){
  try{
   const [stores,data]=await Promise.all([auth().listPublicStores(),request('/api/live/rooms')]);
   const rooms=new Map((data.rooms||[]).map(x=>[String(x.name).replace(/^darna-/,''),x]));
-  const live=stores.filter(s=>rooms.has(s.id)&&Number(rooms.get(s.id).numParticipants)>0);
+  const live=stores.filter(s=>rooms.has(s.id));
   $('#liveCount').textContent=live.length+' LIVE';
   const own=stores.find(s=>s.id===auth().getUser()?.uid);
   $('#liveControls').innerHTML=own?'<button type="button" class="primary-action live-start-btn" id="liveStart">● '+tr('ابدأ البث المباشر','Démarrer mon live')+'</button>':'';
   $('#liveStart')?.addEventListener('click',start);
   $('#liveRefresh')?.addEventListener('click',()=>refresh());
   if(!live.length){host.innerHTML='<div class="live-empty-state"><div class="live-empty-icon"><span></span><i></i></div><strong>'+tr('لا توجد بثوث مباشرة حالياً','Aucun live pour le moment')+'</strong><p>'+tr('عندما تبدأ المتاجر البث، ستجدها هنا.','Les lives des boutiques apparaîtront ici dès leur démarrage.')+'</p></div>';return}
-  host.innerHTML='<div class="live-rooms-list">'+live.map(s=>'<article class="live-room-card"><div class="live-room-cover">'+(s.imageUrl?'<img src="'+safe(s.imageUrl)+'" alt="">':'✦')+'<b>● LIVE</b></div><div class="live-room-info"><strong>'+safe(s.store||s.owner||'DARNA')+'</strong><small>'+safe(s.city||'')+' · '+Number(rooms.get(s.id).numParticipants)+' '+tr('متصل','connectés')+'</small><button class="primary-action" data-watch="'+safe(s.id)+'" type="button">'+tr('شاهد البث','Regarder le live')+'</button></div></article>').join('')+'</div>';
+  host.innerHTML='<div class="live-rooms-list">'+live.map(s=>'<article class="live-room-card"><div class="live-room-cover">'+(s.imageUrl?'<img src="'+safe(s.imageUrl)+'" alt="">':'✦')+'<b>● LIVE</b></div><div class="live-room-info"><strong>'+safe(s.store||s.owner||'DARNA')+'</strong><small>'+safe(s.city||'')+' · '+Math.max(1,Number(rooms.get(s.id).numParticipants)||0)+' '+tr('مشاهد','spectateurs')+'</small><button class="primary-action" data-watch="'+safe(s.id)+'" type="button">'+tr('شاهد البث','Regarder le live')+'</button></div></article>').join('')+'</div>';
   host.querySelectorAll('[data-watch]').forEach(b=>b.addEventListener('click',()=>watch(b.dataset.watch,live.find(s=>s.id===b.dataset.watch))));
  }catch(e){host.innerHTML='<div class="live-empty-state"><strong>'+tr('تعذر تحميل البثوث','Impossible de charger les lives')+'</strong><p>'+safe(e.message)+'</p><button class="secondary-action" id="liveRetry">'+tr('إعادة المحاولة','Réessayer')+'</button></div>';$('#liveRetry')?.addEventListener('click',refresh)}finally{discoveryBusy=false}
 }
