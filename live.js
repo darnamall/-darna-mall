@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const API='https://darna-live-api.mmzhoussem.workers.dev';let room=null,role=null,store=null,sdk=null,discoveryTimer=null,discoveryBusy=false,pinUnsubscribe=null,liveProducts=[],liveTapUnsubscribe=null,presenceUnsubscribe=null,liveTapQueue=0,liveTapTimer=null,liveTapTotal=0,livePresenceInitial=true,liveCommentsUnsubscribe=null,liveCommentsEnabled=true,liveViewerIds=new Set(),livePeakViewers=0,liveSessionId=null,liveStartedAtMs=0,autoExitHandled=false;
+const API='https://darna-live-api.mmzhoussem.workers.dev';let room=null,role=null,store=null,sdk=null,discoveryTimer=null,discoveryBusy=false,pinUnsubscribe=null,liveProducts=[],liveTapUnsubscribe=null,presenceUnsubscribe=null,liveTapQueue=0,liveTapTimer=null,liveTapTotal=0,livePresenceInitial=true,liveCommentsUnsubscribe=null,liveCommentsEnabled=true,liveViewerIds=new Set(),livePeakViewers=0,livePinnedProduct=null,liveSessionId=null,liveStartedAtMs=0,autoExitHandled=false;
 const $=s=>document.querySelector(s),ar=()=>document.documentElement.lang==='ar',tr=(a,f)=>ar()?a:f;
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const auth=()=>window.DarnaAuth;
@@ -65,7 +65,7 @@ async function connect(s,r){
   liveRoom=new S.Room({adaptiveStream:true,dynacast:true});room=liveRoom;autoExitHandled=false;liveRoom.on(S.RoomEvent.Disconnected,()=>{if(r==='viewer'&&!autoExitHandled){autoExitHandled=true;leave(true).catch(error=>console.warn('Live auto-exit:',error))}});
   const count=()=>{const n=$('#liveCountRoom');if(n)n.textContent=String(1+liveRoom.remoteParticipants.size)};
    const ownUid=auth().getUser()?.uid||'';
-   liveViewerIds=new Set();livePeakViewers=0;liveTapTotal=0;liveTapQueue=0;liveSessionId=null;liveStartedAtMs=Date.now();livePresenceInitial=true;
+   liveViewerIds=new Set();livePeakViewers=0;livePinnedProduct=null;liveTapTotal=0;liveTapQueue=0;liveSessionId=null;liveStartedAtMs=Date.now();livePresenceInitial=true;
    const tapLabel=$('#liveTapCount');if(tapLabel)tapLabel.textContent='♥ 0';
    if(liveTapUnsubscribe){liveTapUnsubscribe();liveTapUnsubscribe=null;}
    if(presenceUnsubscribe){presenceUnsubscribe();presenceUnsubscribe=null;}
@@ -102,7 +102,7 @@ async function connect(s,r){
   bindLiveComments();setLiveCommentsState(true);
   if(pinUnsubscribe){pinUnsubscribe();pinUnsubscribe=null;}
   pinUnsubscribe=auth().listenLiveProduct(s.id,p=>{
-   showPinnedProduct(p);setLiveCommentsState(p?.commentsEnabled!==false);
+   livePinnedProduct=p?.active?p:null;showPinnedProduct(p);setLiveCommentsState(p?.commentsEnabled!==false);
    if(r==='viewer'&&p&&p.liveActive===false&&!autoExitHandled){autoExitHandled=true;leave(true).catch(error=>console.warn('Live ended exit:',error))}
   },e=>console.warn('Live product sync:',e));
   if(r==='seller'){
@@ -220,5 +220,7 @@ async function leave(back){
  if(r){try{await r.disconnect()}catch(e){}}
  if(back)await openPage()
 }
-window.DarnaLive={openPage};
+window.DarnaLive={openPage,getSupportContext(){
+ if(!room||!store)return {isLive:false};
+ return {isLive:true,role:role==="seller"?"seller":"viewer",storeName:String(store.store||store.owner||"DARNA").slice(0,80),sessionActive:!!liveSessionId,viewerCount:1+(room.remoteParticipants?.size||0),tapCount:liveTapTotal,commentsEnabled:liveCommentsEnabled,commentsCount:document.querySelectorAll("#liveCommentsList .live-comment-item").length,pinnedProduct:livePinnedProduct?{name:String(livePinnedProduct.productName||"").slice(0,100),price:Number(livePinnedProduct.discountPrice||livePinnedProduct.price)||null}:null};}};
 })();
