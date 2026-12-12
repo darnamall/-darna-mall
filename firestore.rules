@@ -161,107 +161,100 @@ service cloud.firestore {
         allow delete: if signedIn() && storeId == request.auth.uid;
       }
     }
-    // Public live product pin state; only the store owner can publish or clear it.
+    // DARNA LIVE — one root document per store, isolated data per session.
     match /liveSessions/{storeId} {
-      allow read: if true;
+      function publicLiveStore() {
+        return exists(/databases/$(database)/documents/stores/$(storeId))
+          && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
+      }
 
-      // A new live session can create a clean root document.
+      function validLiveStats(stats) {
+        return stats == null || (
+          stats is map
+          && stats.keys().hasOnly(['totalTaps','uniqueViewers','peakViewers','durationSeconds'])
+          && stats.totalTaps is int && stats.totalTaps >= 0
+          && stats.uniqueViewers is int && stats.uniqueViewers >= 0
+          && stats.peakViewers is int && stats.peakViewers >= 0
+          && stats.durationSeconds is int && stats.durationSeconds >= 0
+        );
+      }
+
+      function validLiveRoot(data) {
+        return data.storeId == storeId
+          && data.active is bool
+          && data.updatedAt is timestamp
+          && (!data.keys().hasAny(['liveActive']) || data.liveActive is bool)
+          && (!data.keys().hasAny(['sessionId']) || (data.sessionId is string && data.sessionId.size() > 0 && data.sessionId.size() <= 128))
+          && (!data.keys().hasAny(['liveStartedAt']) || data.liveStartedAt is timestamp)
+          && (!data.keys().hasAny(['liveEndedAt']) || data.liveEndedAt == null || data.liveEndedAt is timestamp)
+          && (!data.keys().hasAny(['liveStats']) || validLiveStats(data.liveStats))
+          && (!data.active || (
+            data.productId is string
+            && data.productId.size() > 0
+            && data.productId.size() <= 128
+            && exists(/databases/$(database)/documents/stores/$(storeId)/products/$(data.productId))
+            && data.productName is string
+            && data.productName.size() > 0
+            && data.productName.size() <= 70
+            && data.productName == get(/databases/$(database)/documents/stores/$(storeId)/products/$(data.productId)).data.name
+            && data.price is number
+            && data.price > 0
+            && data.price == get(/databases/$(database)/documents/stores/$(storeId)/products/$(data.productId)).data.price
+            && (!data.keys().hasAny(['discountPrice']) || data.discountPrice == null || (data.discountPrice is number && data.discountPrice >= 0))
+            && data.imageUrl is string
+            && (data.imageUrl == '' || data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+          ));
+      }
+
+      allow get: if signedIn()
+        && (request.auth.uid == storeId || isAdmin() || publicLiveStore());
+      allow list: if false;
+
       allow create: if signedIn()
         && request.auth.uid == storeId
+        && publicLiveStore()
         && request.resource.data.keys().hasOnly([
           'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
           'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats'
         ])
-        && request.resource.data.storeId == storeId
-        && request.resource.data.active is bool
-        && request.resource.data.updatedAt is timestamp
-        && (!request.resource.data.keys().hasAny(['liveActive']) || request.resource.data.liveActive is bool)
-        && (!request.resource.data.keys().hasAny(['sessionId']) || (request.resource.data.sessionId is string && request.resource.data.sessionId.size() <= 128))
-        && (!request.resource.data.keys().hasAny(['liveStartedAt']) || request.resource.data.liveStartedAt is timestamp)
-        && (!request.resource.data.keys().hasAny(['liveEndedAt']) || request.resource.data.liveEndedAt == null || request.resource.data.liveEndedAt is timestamp)
-        && (!request.resource.data.keys().hasAny(['liveStats']) || request.resource.data.liveStats == null || (
-          request.resource.data.liveStats is map
-          && request.resource.data.liveStats.keys().hasOnly(['totalTaps','uniqueViewers','peakViewers','durationSeconds'])
-          && request.resource.data.liveStats.totalTaps is int && request.resource.data.liveStats.totalTaps >= 0
-          && request.resource.data.liveStats.uniqueViewers is int && request.resource.data.liveStats.uniqueViewers >= 0
-          && request.resource.data.liveStats.peakViewers is int && request.resource.data.liveStats.peakViewers >= 0
-          && request.resource.data.liveStats.durationSeconds is int && request.resource.data.liveStats.durationSeconds >= 0
-        ))
-        && (!request.resource.data.active || (
-          request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
-          && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
-          && request.resource.data.price is number && request.resource.data.price > 0
-          && (request.resource.data.discountPrice == null || request.resource.data.discountPrice is number)
-          && request.resource.data.imageUrl is string
-          && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
-        ));
+        && validLiveRoot(request.resource.data);
 
-      // Existing documents may contain legacy fields. Preserve them, but only
-      // allow this owner to change the live/product fields managed by DARNA LIVE.
+      // Preserve any legacy fields already on the root document. Only the
+      // owner may change fields explicitly managed by DARNA LIVE.
       allow update: if signedIn()
         && request.auth.uid == storeId
-        && resource.data.storeId == storeId
-        && request.resource.data.storeId == storeId
+        && publicLiveStore()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
           'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats'
         ])
-        && request.resource.data.active is bool
-        && request.resource.data.updatedAt is timestamp
-        && (!request.resource.data.keys().hasAny(['liveActive']) || request.resource.data.liveActive is bool)
-        && (!request.resource.data.keys().hasAny(['sessionId']) || (request.resource.data.sessionId is string && request.resource.data.sessionId.size() <= 128))
-        && (!request.resource.data.keys().hasAny(['liveStartedAt']) || request.resource.data.liveStartedAt is timestamp)
-        && (!request.resource.data.keys().hasAny(['liveEndedAt']) || request.resource.data.liveEndedAt == null || request.resource.data.liveEndedAt is timestamp)
-        && (!request.resource.data.keys().hasAny(['liveStats']) || request.resource.data.liveStats == null || (
-          request.resource.data.liveStats is map
-          && request.resource.data.liveStats.keys().hasOnly(['totalTaps','uniqueViewers','peakViewers','durationSeconds'])
-          && request.resource.data.liveStats.totalTaps is int && request.resource.data.liveStats.totalTaps >= 0
-          && request.resource.data.liveStats.uniqueViewers is int && request.resource.data.liveStats.uniqueViewers >= 0
-          && request.resource.data.liveStats.peakViewers is int && request.resource.data.liveStats.peakViewers >= 0
-          && request.resource.data.liveStats.durationSeconds is int && request.resource.data.liveStats.durationSeconds >= 0
-        ))
-        && (!request.resource.data.active || (
-          request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
-          && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
-          && request.resource.data.price is number && request.resource.data.price > 0
-          && (request.resource.data.discountPrice == null || request.resource.data.discountPrice is number)
-          && request.resource.data.imageUrl is string
-          && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
-        ));
-      allow delete: if signedIn() && request.auth.uid == storeId;
+        && validLiveRoot(request.resource.data);
 
-      // Legacy counter documents remain readable, but seller accounts cannot tap.
+      allow delete: if false;
+
+      // Legacy paths are read-only. Current clients write to session-scoped paths.
       match /taps/{userId} {
-        allow read: if true;
-        allow create: if signedIn() && request.auth.uid == userId && request.auth.uid != storeId
-          && request.resource.data.keys().hasOnly(['uid','displayName','tapCount','updatedAt'])
-          && request.resource.data.uid == userId
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() <= 60
-          && request.resource.data.tapCount is int
-          && request.resource.data.tapCount >= 1 && request.resource.data.tapCount <= 20
-          && request.resource.data.updatedAt == request.time;
-        allow update: if signedIn() && request.auth.uid == userId && request.auth.uid != storeId
-          && resource.data.uid == userId
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','tapCount','updatedAt'])
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() <= 60
-          && request.resource.data.tapCount is int
-          && request.resource.data.tapCount > resource.data.tapCount
-          && request.resource.data.tapCount <= resource.data.tapCount + 20
-          && request.resource.data.updatedAt == request.time
-          && request.time > resource.data.updatedAt + duration.value(400, 'ms');
-        allow delete: if false;
+        allow read: if signedIn() && publicLiveStore();
+        allow write: if false;
+      }
+      match /participants/{userId} {
+        allow read: if signedIn() && publicLiveStore();
+        allow write: if false;
       }
 
-      // Each broadcast gets a unique counter collection so every new live starts at zero.
+      // One tap document per viewer per broadcast session.
       match /sessions/{sessionId}/taps/{userId} {
-        allow read: if true;
+        function currentLiveSession() {
+          return exists(/databases/$(database)/documents/liveSessions/$(storeId))
+            && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.liveActive == true
+            && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.sessionId == sessionId;
+        }
+
+        allow read: if signedIn() && publicLiveStore();
         allow create: if signedIn()
           && request.auth.uid == userId
           && request.auth.uid != storeId
-          && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.liveActive == true
-          && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.sessionId == sessionId
+          && currentLiveSession()
           && request.resource.data.keys().hasOnly(['uid','displayName','tapCount','updatedAt'])
           && request.resource.data.uid == userId
           && request.resource.data.displayName is string
@@ -273,8 +266,7 @@ service cloud.firestore {
         allow update: if signedIn()
           && request.auth.uid == userId
           && request.auth.uid != storeId
-          && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.liveActive == true
-          && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.sessionId == sessionId
+          && currentLiveSession()
           && resource.data.uid == userId
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','tapCount','updatedAt'])
           && request.resource.data.displayName is string
@@ -282,28 +274,22 @@ service cloud.firestore {
           && request.resource.data.tapCount is int
           && request.resource.data.tapCount > resource.data.tapCount
           && request.resource.data.tapCount <= resource.data.tapCount + 20
-          && request.resource.data.updatedAt == request.time
-          && request.time > resource.data.updatedAt + duration.value(400, 'ms');
+          && request.resource.data.updatedAt == request.time;
         allow delete: if false;
       }
 
+      // Joining notifications and the live viewer list are session-scoped.
       match /sessions/{sessionId}/participants/{userId} {
-        allow read: if true;
+        function currentLiveSession() {
+          return exists(/databases/$(database)/documents/liveSessions/$(storeId))
+            && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.liveActive == true
+            && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.sessionId == sessionId;
+        }
+
+        allow read: if signedIn() && publicLiveStore();
         allow create, update: if signedIn()
           && request.auth.uid == userId
-          && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.liveActive == true
-          && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.sessionId == sessionId
-          && request.resource.data.keys().hasOnly(['uid','displayName','joinedAt'])
-          && request.resource.data.uid == userId
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() <= 60
-          && request.resource.data.joinedAt is timestamp;
-        allow delete: if signedIn() && request.auth.uid == userId;
-      }
-
-      match /participants/{userId} {
-        allow read: if true;
-        allow create, update: if signedIn() && request.auth.uid == userId
+          && currentLiveSession()
           && request.resource.data.keys().hasOnly(['uid','displayName','joinedAt'])
           && request.resource.data.uid == userId
           && request.resource.data.displayName is string
