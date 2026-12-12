@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, onSnapshot, serverTimestamp, deleteField, writeBatch, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, writeBatch, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getMessaging, getToken, isSupported, onMessage } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 const firebaseConfig={apiKey:"AIzaSyDIHgC-_8-nVOqekm_fiJ2oAgFlZVWhXM0",authDomain:"darna-mall-216.firebaseapp.com",projectId:"darna-mall-216",storageBucket:"darna-mall-216.firebasestorage.app",messagingSenderId:"1097719045754",appId:"1:1097719045754:web:8ea04cb5154f149743e5c3"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
@@ -93,6 +93,36 @@ function listenLiveParticipants(storeId,sessionId,callback,onError){
  if(!sessionId){callback({participants:[],changes:[]});return ()=>{};}
  return onSnapshot(collection(db,"liveSessions",storeId,"sessions",sessionId,"participants"),snap=>callback({participants:snap.docs.map(item=>({id:item.id,...item.data()})),changes:snap.docChanges().map(change=>({type:change.type,id:change.doc.id,...change.doc.data()}))}),onError);
 }
+function listenLiveComments(storeId,sessionId,callback,onError){
+ if(!sessionId){callback([]);return ()=>{};}
+ const commentsQuery=query(collection(db,"liveSessions",storeId,"sessions",sessionId,"comments"),orderBy("createdAt","asc"),limit(60));
+ return onSnapshot(commentsQuery,snap=>callback(snap.docs.map(item=>({id:item.id,...item.data()}))),onError);
+}
+async function sendLiveComment(storeId,sessionId,text){
+ if(!currentUser)throw new Error("auth-required");
+ const message=String(text||"").trim();
+ if(!sessionId||!message||message.length>300)throw new Error("invalid-live-comment");
+ const root=await getDoc(doc(db,"liveSessions",storeId));
+ if(!root.exists()||root.data().liveActive!==true||root.data().sessionId!==sessionId)throw new Error("live-session-ended");
+ if(root.data().commentsEnabled===false)throw new Error("live-comments-disabled");
+ if(currentUser.uid!==storeId){
+  const participant=await getDoc(doc(db,"liveSessions",storeId,"sessions",sessionId,"participants",currentUser.uid));
+  if(!participant.exists())throw new Error("live-participant-required");
+ }
+ const displayName=String(currentUser.displayName||currentUser.email||"Client").slice(0,60);
+ const ref=await addDoc(collection(db,"liveSessions",storeId,"sessions",sessionId,"comments"),{
+  uid:currentUser.uid,displayName,text:message,createdAt:serverTimestamp()
+ });
+ return ref.id;
+}
+async function setLiveCommentsEnabled(storeId,sessionId,enabled){
+ if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");
+ if(!sessionId)throw new Error("live-session-id-required");
+ const ref=doc(db,"liveSessions",storeId),snap=await getDoc(ref);
+ if(!snap.exists()||snap.data().liveActive!==true||snap.data().sessionId!==sessionId)throw new Error("live-session-ended");
+ await updateDoc(ref,{commentsEnabled:enabled===true,updatedAt:serverTimestamp()});
+ return enabled===true;
+}
 async function listPublicStores(){const snap=await getDocs(query(collection(db,"stores"),where("published","==",true)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.published===true)}
 async function listProducts(storeId){const snap=await getDocs(collection(db,"stores",storeId,"products"));return snap.docs.map(d=>({id:d.id,...d.data()}))}
 async function saveProduct(storeId,product,id){if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");const ref=id?doc(db,"stores",storeId,"products",id):doc(collection(db,"stores",storeId,"products"));const data={...product,updatedAt:serverTimestamp()};if(!id)data.createdAt=serverTimestamp();await setDoc(ref,data,{merge:true});return ref.id}
@@ -171,4 +201,4 @@ async function getMySupportTickets(){
 }
 async function getUserProfile(){if(!currentUser)throw new Error("auth-required");const snap=await getDoc(doc(db,"users",currentUser.uid));return snap.exists()?snap.data():null}
 async function saveUserProfile(profile){if(!currentUser)throw new Error("auth-required");const data={...profile,uid:currentUser.uid,updatedAt:serverTimestamp()};await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});return data}
-window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
+window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
