@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const API='https://darna-live-api.mmzhoussem.workers.dev';let room=null,role=null,store=null,sdk=null,discoveryTimer=null,discoveryBusy=false;
+const API='https://darna-live-api.mmzhoussem.workers.dev';let room=null,role=null,store=null,sdk=null,discoveryTimer=null,discoveryBusy=false,pinUnsubscribe=null,liveProducts=[];
 const $=s=>document.querySelector(s),ar=()=>document.documentElement.lang==='ar',tr=(a,f)=>ar()?a:f;
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const auth=()=>window.DarnaAuth;
@@ -90,7 +90,7 @@ async function connect(s,r){
 }
 async function start(){try{await user();const s=await auth().getMyStore();if(!s||s.published!==true)throw Error(tr('أنشئ متجرك وانشره أولاً','Créez et publiez votre boutique avant de démarrer'));await connect(s,'seller')}catch(e){notify(e)}}
 async function watch(id,s){try{await user();await connect(s||{id,store:'DARNA LIVE'},'viewer')}catch(e){notify(e);await openPage()}}
-async function end(){const b=$('#liveEnd');b.disabled=true;try{await request('/api/live/end','POST',{storeId:store.id});await leave(false);await openPage()}catch(e){notify(e);b.disabled=false}}
-async function leave(back){const r=room;room=null;role=null;store=null;if(r){try{await r.disconnect()}catch(e){}}if(back)await openPage()}
+function showPinnedProduct(p){const host=$('#livePinnedProduct');if(!host)return;if(!p?.active){host.hidden=true;host.innerHTML='';return}host.hidden=false;host.innerHTML=(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="">':'<span class="live-pin-placeholder">✦</span>')+'<div><small>'+tr('المنتج المثبّت','PRODUIT À LA UNE')+'</small><strong>'+safe(p.productName)+'</strong><b>'+Number(p.discountPrice||p.price).toFixed(3)+' TND</b></div><button type="button" id="liveOpenPinned">'+tr('عرض المنتج','Voir le produit')+'</button>';$('#liveOpenPinned')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('darna:open-live-product',{detail:{storeId:store?.id,productId:p.productId}})));}\nasync function end(){const b=$('#liveEnd');b.disabled=true;try{await request('/api/live/end','POST',{storeId:store.id});await leave(false);await openPage()}catch(e){notify(e);b.disabled=false}}
+async function leave(back){if(pinUnsubscribe){pinUnsubscribe();pinUnsubscribe=null;}const r=room;room=null;role=null;store=null;if(r){try{await r.disconnect()}catch(e){}}if(back)await openPage()}
 window.DarnaLive={openPage};
 })();
