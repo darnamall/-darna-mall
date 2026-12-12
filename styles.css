@@ -1301,3 +1301,25 @@ html,body{overscroll-behavior-y:none}
 .live-product-modal .seller-form{max-height:none}
 @keyframes liveProductModalIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:640px){.live-product-modal-backdrop{align-items:center}.live-product-modal{border-radius:22px;padding:28px 24px 22px}}
+
+
+/* DARNA LIVE — realtime comments */
+.live-comments-dock{z-index:24;bottom:0;min-height:0;height:auto;max-height:27dvh;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;pointer-events:auto;background:linear-gradient(0deg,#000f 0%,#000c 72%,#0005 100%);overscroll-behavior:contain}
+.live-comments-heading-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.live-comments-heading{margin:0}
+.live-comments-toggle{border:1px solid #ffffff55;border-radius:18px;padding:6px 10px;background:#ffffff20;color:#fff;font-size:10px;font-weight:800}
+.live-comments-list{display:flex;flex-direction:column;gap:7px;min-height:22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.live-comment-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:100%;padding:5px 9px;border-radius:11px;background:#102c24c9;color:#fff;overflow-wrap:anywhere}
+.live-comment-item strong{font-size:10px;color:#f0d58c}
+.live-comment-item span{font-size:12px;line-height:1.35;color:#fff}
+.live-comment-form{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.live-comment-form input{width:0;min-width:0;flex:1;border:1px solid #ffffff55;border-radius:22px;padding:10px 13px;background:#ffffff20;color:#fff;font:inherit;font-size:12px;outline:none}
+.live-comment-form input::placeholder{color:#ffffffb8}
+.live-comment-form input:focus{border-color:#e5c77e}
+.live-comment-form button{border:0;border-radius:20px;padding:10px 14px;background:#e5c77e;color:#18382e;font-size:11px;font-weight:900}
+.live-comment-form button:disabled,.live-comment-toggle:disabled{opacity:.5}
+.live-comments-dock.comments-disabled .live-comment-form{opacity:.65}
+.live-pinned-product{bottom:calc(27dvh + 18px)}
+.live-pin-tools{bottom:calc(27dvh + 22px)}
+@media(max-height:620px){.live-comments-dock{max-height:32dvh}.live-pinned-product{bottom:calc(32dvh + 12px)}.live-pin-tools{bottom:calc(32dvh + 16px)}}
+@media(max-width:390px){.live-comments-dock{padding-left:10px;padding-right:10px}.live-comment-form input{padding:9px 11px}.live-comment-form button{padding:9px 12px}}
