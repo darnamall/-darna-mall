@@ -178,6 +178,40 @@ service cloud.firestore {
           && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
         ));
       allow delete: if signedIn() && request.auth.uid == storeId;
+
+      match /taps/{userId} {
+        allow read: if true;
+        allow create: if signedIn() && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['uid','displayName','tapCount','updatedAt'])
+          && request.resource.data.uid == userId
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 60
+          && request.resource.data.tapCount is int
+          && request.resource.data.tapCount >= 1 && request.resource.data.tapCount <= 20
+          && request.resource.data.updatedAt == request.time;
+        allow update: if signedIn() && request.auth.uid == userId
+          && resource.data.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','tapCount','updatedAt'])
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 60
+          && request.resource.data.tapCount is int
+          && request.resource.data.tapCount > resource.data.tapCount
+          && request.resource.data.tapCount <= resource.data.tapCount + 20
+          && request.resource.data.updatedAt == request.time
+          && request.time > resource.data.updatedAt + duration.value(400, 'ms');
+        allow delete: if false;
+      }
+
+      match /participants/{userId} {
+        allow read: if true;
+        allow create, update: if signedIn() && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['uid','displayName','joinedAt'])
+          && request.resource.data.uid == userId
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 60
+          && request.resource.data.joinedAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == userId;
+      }
     }
     match /featured/{requestId} {
       allow create: if signedIn()
