@@ -1277,3 +1277,12 @@ body.dark-mode .header-awards{background:#3b3325;border-color:#77613b;color:#f0d
 .live-tap-heart{position:absolute;z-index:20;pointer-events:none;color:#ff6684;font-size:32px;line-height:1;text-shadow:0 3px 10px #0007;transform:translate(-50%,-50%);animation:liveTapFloat .85s ease-out forwards}
 @keyframes liveTapFloat{0%{opacity:0;transform:translate(-50%,-25%) scale(.45)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-150%) scale(1.45)}}
 @keyframes liveNoticeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* DARNA LIVE end-of-session statistics */
+.live-ended-summary{padding:24px 18px 34px}
+.live-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
+.live-stats-grid>div{display:flex;flex-direction:column;gap:6px;padding:18px 14px;border:1px solid var(--border,#dfe7e2);border-radius:16px;background:var(--surface,#fff);text-align:center}
+.live-stats-grid strong{font-size:clamp(1.5rem,7vw,2.1rem);font-weight:800;color:var(--text,#173b30);font-variant-numeric:tabular-nums}
+.live-stats-grid span{font-size:.82rem;color:var(--muted,#68776f)}
+@media(min-width:560px){.live-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
