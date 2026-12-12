@@ -227,7 +227,7 @@ service cloud.firestore {
         && publicLiveStore()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
-          'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats'
+          'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats','commentsEnabled'
         ])
         && validLiveRoot(request.resource.data);
 
