@@ -145,7 +145,7 @@ function bindLiveTapSurface(){
  const screen=$('.live-room-screen');if(!screen)return;
  screen.addEventListener('click',event=>{
   if(!room||!store||role!=='viewer')return;
-  if(event.target.closest('.live-top-controls,.live-exit-top,.live-pinned-product,.live-pin-tools,.live-comments-dock,button,a,input,textarea,select,[contenteditable="true"]'))return;
+  if(event.target.closest('.live-top-controls,.live-exit-top,.live-pinned-product,.live-pin-tools,.live-comments-dock,.live-product-modal-backdrop,button,a,input,textarea,select,[contenteditable="true"]'))return;
   showTapHeart(event);liveTapQueue=Math.min(200,liveTapQueue+1);
   if(!liveTapTimer)liveTapTimer=setTimeout(()=>{liveTapTimer=null;flushLiveTaps()},650);
  });
