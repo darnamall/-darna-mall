@@ -42,14 +42,41 @@ async function getMyStore(){if(!currentUser)return null;const ref=doc(db,"stores
 async function publishLiveProduct(storeId,product){if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");if(!product||!product.id)throw new Error("invalid-product");await setDoc(doc(db,"liveSessions",storeId),{storeId,active:true,productId:String(product.id),productName:String(product.name||"").slice(0,70),price:Number(product.price||0),discountPrice:product.discountPrice==null?null:Number(product.discountPrice),imageUrl:String(product.imageUrl||""),updatedAt:serverTimestamp()},{merge:true});}
 async function clearLiveProduct(storeId){if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");await setDoc(doc(db,"liveSessions",storeId),{storeId,active:false,updatedAt:serverTimestamp()},{merge:true});}
 function listenLiveProduct(storeId,callback,onError){return onSnapshot(doc(db,"liveSessions",storeId),snap=>callback(snap.exists()?{id:snap.id,...snap.data()}:null),onError);}
-async function recordLiveTaps(storeId,count){
+async function startLiveSession(storeId){
+ if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");
+ const sessionId=doc(collection(db,"liveSessions",storeId,"sessions")).id;
+ await setDoc(doc(db,"liveSessions",storeId),{
+  storeId,active:false,updatedAt:serverTimestamp(),
+  liveActive:true,sessionId,liveStartedAt:serverTimestamp(),liveEndedAt:null,liveStats:null
+ },{merge:true});
+ return {sessionId};
+}
+async function getLiveSession(storeId){
+ const snap=await getDoc(doc(db,"liveSessions",storeId));
+ return snap.exists()?{id:snap.id,...snap.data()}:null;
+}
+async function finishLiveSession(storeId,sessionId,stats){
+ if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");
+ if(!sessionId)throw new Error("live-session-id-required");
+ await updateDoc(doc(db,"liveSessions",storeId),{
+  liveActive:false,liveEndedAt:serverTimestamp(),liveStats:{
+   totalTaps:Math.max(0,Math.floor(Number(stats?.totalTaps)||0)),
+   uniqueViewers:Math.max(0,Math.floor(Number(stats?.uniqueViewers)||0)),
+   peakViewers:Math.max(0,Math.floor(Number(stats?.peakViewers)||0)),
+   durationSeconds:Math.max(0,Math.floor(Number(stats?.durationSeconds)||0))
+  },updatedAt:serverTimestamp()
+ });
+}
+async function recordLiveTaps(storeId,sessionId,count){
  if(!currentUser)throw new Error("auth-required");
+ if(!sessionId||currentUser.uid===storeId)throw new Error("live-taps-viewers-only");
  const amount=Math.floor(Number(count)||0);if(amount<1||amount>20)throw new Error("invalid-live-tap-batch");
  const displayName=String(currentUser.displayName||currentUser.email||"Client").slice(0,60);
- await setDoc(doc(db,"liveSessions",storeId,"taps",currentUser.uid),{uid:currentUser.uid,displayName,tapCount:increment(amount),updatedAt:serverTimestamp()},{merge:true});
+ await setDoc(doc(db,"liveSessions",storeId,"sessions",sessionId,"taps",currentUser.uid),{uid:currentUser.uid,displayName,tapCount:increment(amount),updatedAt:serverTimestamp()},{merge:true});
 }
-function listenLiveTaps(storeId,callback,onError){
- return onSnapshot(collection(db,"liveSessions",storeId,"taps"),snap=>callback(snap.docs.reduce((sum,item)=>sum+Number(item.data().tapCount||0),0)),onError);
+function listenLiveTaps(storeId,sessionId,callback,onError){
+ if(!sessionId){callback(0);return ()=>{};}
+ return onSnapshot(collection(db,"liveSessions",storeId,"sessions",sessionId,"taps"),snap=>callback(snap.docs.reduce((sum,item)=>sum+Number(item.data().tapCount||0),0)),onError);
 }
 async function enterLive(storeId){
  if(!currentUser)throw new Error("auth-required");
@@ -142,4 +169,4 @@ async function getMySupportTickets(){
 }
 async function getUserProfile(){if(!currentUser)throw new Error("auth-required");const snap=await getDoc(doc(db,"users",currentUser.uid));return snap.exists()?snap.data():null}
 async function saveUserProfile(profile){if(!currentUser)throw new Error("auth-required");const data={...profile,uid:currentUser.uid,updatedAt:serverTimestamp()};await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});return data}
-window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
+window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
