@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const API='https://darna-live-api.mmzhoussem.workers.dev';let room=null,role=null,store=null,sdk=null,discoveryTimer=null,discoveryBusy=false,pinUnsubscribe=null,liveProducts=[],liveTapUnsubscribe=null,presenceUnsubscribe=null,liveTapQueue=0,liveTapTimer=null,liveTapTotal=0,livePresenceInitial=true,liveViewerIds=new Set(),livePeakViewers=0;
+const API='https://darna-live-api.mmzhoussem.workers.dev';let room=null,role=null,store=null,sdk=null,discoveryTimer=null,discoveryBusy=false,pinUnsubscribe=null,liveProducts=[],liveTapUnsubscribe=null,presenceUnsubscribe=null,liveTapQueue=0,liveTapTimer=null,liveTapTotal=0,livePresenceInitial=true,liveViewerIds=new Set(),livePeakViewers=0,liveSessionId=null,liveStartedAtMs=0,autoExitHandled=false;
 const $=s=>document.querySelector(s),ar=()=>document.documentElement.lang==='ar',tr=(a,f)=>ar()?a:f;
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const auth=()=>window.DarnaAuth;
@@ -62,24 +62,13 @@ async function connect(s,r){
   phase=tr('التحقق من صلاحية البث…','Vérification des autorisations…');showPhase(phase);
   const issued=await waitFor(request('/api/live/token','POST',{storeId:s.id,role:r}),20000,tr('انتهت مهلة الاتصال بخادم دارنا','Délai du serveur DARNA dépassé'));
   if(!issued?.serverUrl||!issued?.token)throw Error('live-token-response-invalid');
-  liveRoom=new S.Room({adaptiveStream:true,dynacast:true});room=liveRoom;
+  liveRoom=new S.Room({adaptiveStream:true,dynacast:true});room=liveRoom;autoExitHandled=false;liveRoom.on(S.RoomEvent.Disconnected,()=>{if(r==='viewer'&&!autoExitHandled){autoExitHandled=true;leave(true).catch(error=>console.warn('Live auto-exit:',error))}});
   const count=()=>{const n=$('#liveCountRoom');if(n)n.textContent=String(1+liveRoom.remoteParticipants.size)};
    const ownUid=auth().getUser()?.uid||'';
-   liveViewerIds=new Set(ownUid?[ownUid]:[]);livePeakViewers=1;liveTapTotal=0;livePresenceInitial=true;
+   liveViewerIds=new Set();livePeakViewers=0;liveTapTotal=0;liveTapQueue=0;liveSessionId=null;liveStartedAtMs=Date.now();livePresenceInitial=true;
    const tapLabel=$('#liveTapCount');if(tapLabel)tapLabel.textContent='♥ 0';
    if(liveTapUnsubscribe){liveTapUnsubscribe();liveTapUnsubscribe=null;}
    if(presenceUnsubscribe){presenceUnsubscribe();presenceUnsubscribe=null;}
-   try{liveTapUnsubscribe=auth().listenLiveTaps(s.id,total=>{liveTapTotal=total;const label=$('#liveTapCount');if(label)label.textContent='♥ '+total},error=>console.warn('Live tap counter:',error));}catch(error){console.warn('Live tap counter unavailable:',error)}
-   try{
-    presenceUnsubscribe=auth().listenLiveParticipants(s.id,({participants,changes})=>{
-     participants.forEach(person=>{if(person.uid)liveViewerIds.add(person.uid)});
-     const current=participants.length||1;livePeakViewers=Math.max(livePeakViewers,current);
-     if(!livePresenceInitial)changes.filter(change=>change.type==='added'&&change.uid!==ownUid).forEach(change=>showJoinNotice(change.displayName||tr('مستخدم جديد','Un utilisateur')));
-     livePresenceInitial=false;
-    },error=>console.warn('Live presence:',error));
-    await auth().enterLive(s.id);
-   }catch(error){console.warn('Live presence unavailable:',error)}
-   bindLiveTapSurface();
 
   liveRoom.on(S.RoomEvent.TrackSubscribed,track=>{const stage=$('#liveStage');if(!stage)return;stage.querySelector('.live-stage-placeholder')?.remove();const media=track.attach();if(media instanceof HTMLVideoElement){media.autoplay=true;media.playsInline=true;media.className='live-video'}stage.appendChild(media)});
   liveRoom.on(S.RoomEvent.ParticipantConnected,count).on(S.RoomEvent.ParticipantDisconnected,count);
@@ -87,8 +76,32 @@ async function connect(s,r){
   try{await waitFor(liveRoom.prepareConnection(issued.serverUrl,issued.token),8000,tr('تعذر تجهيز الاتصال','Préparation réseau indisponible'))}catch(prewarmError){console.warn('LiveKit prewarm:',prewarmError)}
   await waitFor(liveRoom.connect(issued.serverUrl,issued.token,{maxRetries:1,websocketTimeout:20000,peerConnectionTimeout:20000}),45000,tr('انتهت مهلة الاتصال بـ LiveKit','Délai de connexion à LiveKit dépassé'));
   count();
+  if(r==='seller'){
+   const fresh=await auth().startLiveSession(s.id);liveSessionId=fresh.sessionId;liveStartedAtMs=Date.now();
+  }else{
+   const currentLive=await auth().getLiveSession(s.id);
+   if(!currentLive?.liveActive||!currentLive.sessionId)throw Error(tr('انتهى هذا البث. ارجع إلى قائمة البثوث.','Ce live est terminé. Revenez à la liste.'));
+   liveSessionId=currentLive.sessionId;
+   liveStartedAtMs=currentLive.liveStartedAt?.toMillis?.()||Date.now();
+  }
+  if(liveTapUnsubscribe){liveTapUnsubscribe();liveTapUnsubscribe=null;}
+  liveTapUnsubscribe=auth().listenLiveTaps(s.id,liveSessionId,total=>{liveTapTotal=total;const label=$('#liveTapCount');if(label)label.textContent='♥ '+total},error=>console.warn('Live tap counter:',error));
+  try{
+   presenceUnsubscribe=auth().listenLiveParticipants(s.id,({participants,changes})=>{
+    const viewers=participants.filter(person=>person.uid&&person.uid!==s.id);
+    viewers.forEach(person=>liveViewerIds.add(person.uid));
+    livePeakViewers=Math.max(livePeakViewers,viewers.length);
+    if(!livePresenceInitial)changes.filter(change=>change.type==='added'&&change.uid!==ownUid&&change.uid!==s.id).forEach(change=>showJoinNotice(change.displayName||tr('مستخدم جديد','Un utilisateur')));
+    livePresenceInitial=false;
+   },error=>console.warn('Live presence:',error));
+   await auth().enterLive(s.id);
+  }catch(error){console.warn('Live presence unavailable:',error)}
+  bindLiveTapSurface();
   if(pinUnsubscribe){pinUnsubscribe();pinUnsubscribe=null;}
-  pinUnsubscribe=auth().listenLiveProduct(s.id,showPinnedProduct,e=>console.warn('Live product sync:',e));
+  pinUnsubscribe=auth().listenLiveProduct(s.id,p=>{
+   showPinnedProduct(p);
+   if(r==='viewer'&&p&&p.liveActive===false&&!autoExitHandled){autoExitHandled=true;leave(true).catch(error=>console.warn('Live ended exit:',error))}
+  },e=>console.warn('Live product sync:',e));
   if(r==='seller'){
    liveProducts=await auth().listProducts(s.id);
    const picker=$('#livePinPicker');
@@ -131,7 +144,7 @@ function showTapHeart(event){
 function bindLiveTapSurface(){
  const screen=$('.live-room-screen');if(!screen)return;
  screen.addEventListener('click',event=>{
-  if(!room||!store)return;
+  if(!room||!store||role!=='viewer')return;
   if(event.target.closest('.live-top-controls,.live-exit-top,.live-pinned-product,.live-pin-tools,.live-comments-dock,button,a,input,textarea,select,[contenteditable="true"]'))return;
   showTapHeart(event);liveTapQueue=Math.min(200,liveTapQueue+1);
   if(!liveTapTimer)liveTapTimer=setTimeout(()=>{liveTapTimer=null;flushLiveTaps()},650);
@@ -140,21 +153,33 @@ function bindLiveTapSurface(){
 async function flushLiveTaps(){
  if(!liveTapQueue||!store)return;
  const batch=Math.min(20,liveTapQueue);liveTapQueue-=batch;
- try{await auth().recordLiveTaps(store.id,batch)}
+ try{await auth().recordLiveTaps(store.id,liveSessionId,batch);liveTapTotal+=batch;const label=$('#liveTapCount');if(label)label.textContent='♥ '+liveTapTotal}
  catch(error){liveTapQueue+=batch;console.warn('Live taps write:',error)}
  if(liveTapQueue&&!liveTapTimer)liveTapTimer=setTimeout(()=>{liveTapTimer=null;flushLiveTaps()},700);
 }
 function showPinnedProduct(p){const host=$('#livePinnedProduct');if(!host)return;if(!p?.active){host.hidden=true;host.innerHTML='';return}host.hidden=false;host.innerHTML=(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="">':'<span class="live-pin-placeholder">✦</span>')+'<div><small>'+tr('المنتج المثبّت','PRODUIT À LA UNE')+'</small><strong>'+safe(p.productName)+'</strong><b>'+Number(p.discountPrice||p.price).toFixed(3)+' TND</b></div><button type="button" id="liveOpenPinned">'+tr('عرض المنتج','Voir le produit')+'</button>';$('#liveOpenPinned')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('darna:open-live-product',{detail:{storeId:store?.id,productId:p.productId}})));}
-async function end(){const b=$('#liveEnd');b.disabled=true;try{await flushLiveTaps();await request('/api/live/end','POST',{storeId:store.id});await leave(false);await openPage()}catch(e){notify(e);b.disabled=false}}
+async function end(){
+ const b=$('#liveEnd');if(b)b.disabled=true;
+ try{
+  await flushLiveTaps();
+  const stats={totalTaps:liveTapTotal,uniqueViewers:liveViewerIds.size,peakViewers:livePeakViewers,durationSeconds:Math.max(0,Math.floor((Date.now()-liveStartedAtMs)/1000))};
+  await auth().finishLiveSession(store.id,liveSessionId,stats);
+  await request('/api/live/end','POST',{storeId:store.id});
+  await leave(false);
+  shell('<div class="live-page live-ended-summary"><p class="eyebrow">DARNA MALL · LIVE</p><h2 id="viewTitle">'+tr('انتهى البث بنجاح','Votre live est terminé')+'</h2><p class="view-subtitle">'+tr('هذه إحصائيات جلستك المباشرة.','Voici les statistiques de votre diffusion.')+'</p><div class="live-stats-grid"><div><strong>'+stats.uniqueViewers+'</strong><span>'+tr('مشاهد فريد','Spectateurs uniques')+'</span></div><div><strong>'+stats.peakViewers+'</strong><span>'+tr('أعلى عدد مشاهدين','Pic de spectateurs')+'</span></div><div><strong>'+stats.totalTaps+'</strong><span>'+tr('إجمالي التكبيسات','Total des taps')+'</span></div><div><strong>'+Math.floor(stats.durationSeconds/60)+' '+tr('د','min')+'</strong><span>'+tr('مدة البث','Durée du live')+'</span></div></div><button class="primary-action" id="liveEndSummaryBack" type="button">'+tr('العودة إلى البثوث','Retour aux lives')+'</button></div>');
+  $('#liveEndSummaryBack')?.addEventListener('click',openPage);
+ }catch(e){notify(e);if(b)b.disabled=false}
+}
 async function leave(back){
+ autoExitHandled=true;
  if(liveTapTimer){clearTimeout(liveTapTimer);liveTapTimer=null;}
- if(liveTapQueue&&store){try{await flushLiveTaps()}catch(error){console.warn('Live taps pending on exit:',error)}}
+ if(liveTapQueue&&store&&role==='viewer'){try{await flushLiveTaps()}catch(error){console.warn('Live taps pending on exit:',error)}}
  if(presenceUnsubscribe){presenceUnsubscribe();presenceUnsubscribe=null;}
  if(liveTapUnsubscribe){liveTapUnsubscribe();liveTapUnsubscribe=null;}
  if(pinUnsubscribe){pinUnsubscribe();pinUnsubscribe=null;}
  const currentStore=store?.id;
  if(currentStore){try{await auth().leaveLive(currentStore)}catch(error){console.warn('Live presence cleanup:',error)}}
- const r=room;room=null;role=null;store=null;
+ const r=room;room=null;role=null;store=null;liveSessionId=null;
  if(r){try{await r.disconnect()}catch(e){}}
  if(back)await openPage()
 }
