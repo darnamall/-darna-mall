@@ -1286,3 +1286,18 @@ body.dark-mode .header-awards{background:#3b3325;border-color:#77613b;color:#f0d
 .live-stats-grid strong{font-size:clamp(1.5rem,7vw,2.1rem);font-weight:800;color:var(--text,#173b30);font-variant-numeric:tabular-nums}
 .live-stats-grid span{font-size:.82rem;color:var(--muted,#68776f)}
 @media(min-width:560px){.live-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* DARNA LIVE: keep the broadcast mounted while product/order dialogs are open. */
+html,body{overscroll-behavior-y:none}
+#viewLayer.live-fullscreen,.live-fullscreen-screen{overscroll-behavior: none;touch-action:pan-x pan-y}
+.live-product-modal-backdrop{position:absolute;z-index:40;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#0009;backdrop-filter:blur(5px);overscroll-behavior:contain}
+.live-product-modal{position:relative;width:min(100%,560px);max-height:min(78dvh,720px);overflow-y:auto;overscroll-behavior:contain;border:1px solid #ffffff30;border-radius:22px 22px 16px 16px;padding:26px 18px 20px;background:#fbfcf8;color:#173d32;box-shadow:0 18px 55px #0009;animation:liveProductModalIn .2s ease-out}
+.live-product-modal-close{position:sticky;z-index:2;float:right;top:0;margin:-12px -6px 4px 8px;width:34px;height:34px;border:0;border-radius:50%;background:#e9eee7;color:#173d32;font-size:24px;line-height:1;cursor:pointer}
+.live-product-modal-content{clear:both}
+.live-product-modal .product-detail{margin:10px 0 16px;gap:12px}
+.live-product-modal .product-detail-image{max-height:230px;aspect-ratio:16/10}
+.live-product-modal .product-detail-actions{position:sticky;bottom:-20px;padding:12px 0 max(2px,env(safe-area-inset-bottom));background:#fbfcf8}
+.live-product-modal .seller-form{max-height:none}
+@keyframes liveProductModalIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:640px){.live-product-modal-backdrop{align-items:center}.live-product-modal{border-radius:22px;padding:28px 24px 22px}}
