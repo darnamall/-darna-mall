@@ -5,7 +5,7 @@ const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const auth=()=>window.DarnaAuth;
 function notify(e){const n=$('#notice');if(n){n.textContent=tr('تعذر تنفيذ العملية: ','Action impossible : ')+(e?.message||'');n.classList.add('show');setTimeout(()=>n.classList.remove('show'),4000)}}
 async function user(){const a=auth();if(!a)throw Error('auth-unavailable');await a.ready;if(!a.getUser())await a.signIn();if(!a.getUser())throw Error('auth-required');return a.getUser()}
-async function request(path,method='GET',body){const headers={'Content-Type':'application/json'};if(method!=='GET'){const current=await user();headers.Authorization='Bearer '+await current.getIdToken();}const r=await fetch(API+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'api-'+r.status);return d}
+async function request(path,method='GET',body){const headers={'Content-Type':'application/json'};if(method!=='GET'){const current=await user();headers.Authorization='Bearer '+await current.getIdToken();}const target=API+path+(method==='GET'?(path.includes('?')?'&':'?')+'_liveRefresh='+Date.now():'');const r=await fetch(target,{method,cache:'no-store',headers,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'api-'+r.status);return d}
 async function sdkLoad(){if(!sdk)sdk=await import('https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/+esm');return sdk}
 function shell(html){const layer=$('#viewLayer');layer.classList.remove('live-fullscreen');$('#viewContent').innerHTML=html;layer.hidden=false;document.body.classList.add('view-open')}
 async function openPage(){
