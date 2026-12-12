@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, onSnapshot, serverTimestamp, deleteField, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, onSnapshot, serverTimestamp, deleteField, writeBatch, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getMessaging, getToken, isSupported, onMessage } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 const firebaseConfig={apiKey:"AIzaSyDIHgC-_8-nVOqekm_fiJ2oAgFlZVWhXM0",authDomain:"darna-mall-216.firebaseapp.com",projectId:"darna-mall-216",storageBucket:"darna-mall-216.firebasestorage.app",messagingSenderId:"1097719045754",appId:"1:1097719045754:web:8ea04cb5154f149743e5c3"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
@@ -42,6 +42,28 @@ async function getMyStore(){if(!currentUser)return null;const ref=doc(db,"stores
 async function publishLiveProduct(storeId,product){if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");if(!product||!product.id)throw new Error("invalid-product");await setDoc(doc(db,"liveSessions",storeId),{storeId,active:true,productId:String(product.id),productName:String(product.name||"").slice(0,70),price:Number(product.price||0),discountPrice:product.discountPrice==null?null:Number(product.discountPrice),imageUrl:String(product.imageUrl||""),updatedAt:serverTimestamp()},{merge:true});}
 async function clearLiveProduct(storeId){if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");await setDoc(doc(db,"liveSessions",storeId),{storeId,active:false,updatedAt:serverTimestamp()},{merge:true});}
 function listenLiveProduct(storeId,callback,onError){return onSnapshot(doc(db,"liveSessions",storeId),snap=>callback(snap.exists()?{id:snap.id,...snap.data()}:null),onError);}
+async function recordLiveTaps(storeId,count){
+ if(!currentUser)throw new Error("auth-required");
+ const amount=Math.floor(Number(count)||0);if(amount<1||amount>20)throw new Error("invalid-live-tap-batch");
+ const displayName=String(currentUser.displayName||currentUser.email||"Client").slice(0,60);
+ await setDoc(doc(db,"liveSessions",storeId,"taps",currentUser.uid),{uid:currentUser.uid,displayName,tapCount:increment(amount),updatedAt:serverTimestamp()},{merge:true});
+}
+function listenLiveTaps(storeId,callback,onError){
+ return onSnapshot(collection(db,"liveSessions",storeId,"taps"),snap=>callback(snap.docs.reduce((sum,item)=>sum+Number(item.data().tapCount||0),0)),onError);
+}
+async function enterLive(storeId){
+ if(!currentUser)throw new Error("auth-required");
+ const displayName=String(currentUser.displayName||currentUser.email||"Client").slice(0,60);
+ await setDoc(doc(db,"liveSessions",storeId,"participants",currentUser.uid),{uid:currentUser.uid,displayName,joinedAt:serverTimestamp()});
+ return currentUser.uid;
+}
+async function leaveLive(storeId){
+ if(!currentUser)return;
+ await deleteDoc(doc(db,"liveSessions",storeId,"participants",currentUser.uid));
+}
+function listenLiveParticipants(storeId,callback,onError){
+ return onSnapshot(collection(db,"liveSessions",storeId,"participants"),snap=>callback({participants:snap.docs.map(item=>({id:item.id,...item.data()})),changes:snap.docChanges().map(change=>({type:change.type,id:change.doc.id,...change.doc.data()}))}),onError);
+}
 async function listPublicStores(){const snap=await getDocs(query(collection(db,"stores"),where("published","==",true)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.published===true)}
 async function listProducts(storeId){const snap=await getDocs(collection(db,"stores",storeId,"products"));return snap.docs.map(d=>({id:d.id,...d.data()}))}
 async function saveProduct(storeId,product,id){if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");const ref=id?doc(db,"stores",storeId,"products",id):doc(collection(db,"stores",storeId,"products"));const data={...product,updatedAt:serverTimestamp()};if(!id)data.createdAt=serverTimestamp();await setDoc(ref,data,{merge:true});return ref.id}
@@ -120,4 +142,4 @@ async function getMySupportTickets(){
 }
 async function getUserProfile(){if(!currentUser)throw new Error("auth-required");const snap=await getDoc(doc(db,"users",currentUser.uid));return snap.exists()?snap.data():null}
 async function saveUserProfile(profile){if(!currentUser)throw new Error("auth-required");const data={...profile,uid:currentUser.uid,updatedAt:serverTimestamp()};await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});return data}
-window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
+window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,reportStore,saveStore, getMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
