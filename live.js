@@ -55,7 +55,8 @@ async function connect(s,r){
   liveRoom.on(S.RoomEvent.TrackSubscribed,track=>{const stage=$('#liveStage');if(!stage)return;stage.querySelector('.live-stage-placeholder')?.remove();const media=track.attach();if(media instanceof HTMLVideoElement){media.autoplay=true;media.playsInline=true;media.className='live-video'}stage.appendChild(media)});
   liveRoom.on(S.RoomEvent.ParticipantConnected,count).on(S.RoomEvent.ParticipantDisconnected,count);
   phase=tr('الاتصال بغرفة البث…','Connexion à la salle de live…');showPhase(phase);
-  try{await waitFor(liveRoom.prepareConnection(issued.serverUrl,issued.token),8000,tr('تعذر تجهيز الاتصال','Préparation réseau indisponible'))}catch(prewarmError){console.warn('LiveKit prewarm:',prewarmError)}\n  await waitFor(liveRoom.connect(issued.serverUrl,issued.token,{maxRetries:1,websocketTimeout:20000,peerConnectionTimeout:20000}),45000,tr('انتهت مهلة الاتصال بـ LiveKit','Délai de connexion à LiveKit dépassé'));
+  try{await waitFor(liveRoom.prepareConnection(issued.serverUrl,issued.token),8000,tr('تعذر تجهيز الاتصال','Préparation réseau indisponible'))}catch(prewarmError){console.warn('LiveKit prewarm:',prewarmError)}
+  await waitFor(liveRoom.connect(issued.serverUrl,issued.token,{maxRetries:1,websocketTimeout:20000,peerConnectionTimeout:20000}),45000,tr('انتهت مهلة الاتصال بـ LiveKit','Délai de connexion à LiveKit dépassé'));
   count();
   if(r==='seller'){
    phase=tr('نطلب إذن الكاميرا والميكروفون…','Autorisation de la caméra et du micro…');showPhase(phase);
