@@ -87,14 +87,14 @@ async function connect(s,r){
   if(liveTapUnsubscribe){liveTapUnsubscribe();liveTapUnsubscribe=null;}
   liveTapUnsubscribe=auth().listenLiveTaps(s.id,liveSessionId,total=>{liveTapTotal=total;const label=$('#liveTapCount');if(label)label.textContent='♥ '+total},error=>console.warn('Live tap counter:',error));
   try{
-   presenceUnsubscribe=auth().listenLiveParticipants(s.id,({participants,changes})=>{
+   presenceUnsubscribe=auth().listenLiveParticipants(s.id,liveSessionId,({participants,changes})=>{
     const viewers=participants.filter(person=>person.uid&&person.uid!==s.id);
     viewers.forEach(person=>liveViewerIds.add(person.uid));
     livePeakViewers=Math.max(livePeakViewers,viewers.length);
     if(!livePresenceInitial)changes.filter(change=>change.type==='added'&&change.uid!==ownUid&&change.uid!==s.id).forEach(change=>showJoinNotice(change.displayName||tr('مستخدم جديد','Un utilisateur')));
     livePresenceInitial=false;
    },error=>console.warn('Live presence:',error));
-   await auth().enterLive(s.id);
+   await auth().enterLive(s.id,liveSessionId);
   }catch(error){console.warn('Live presence unavailable:',error)}
   bindLiveTapSurface();
   if(pinUnsubscribe){pinUnsubscribe();pinUnsubscribe=null;}
@@ -177,8 +177,8 @@ async function leave(back){
  if(presenceUnsubscribe){presenceUnsubscribe();presenceUnsubscribe=null;}
  if(liveTapUnsubscribe){liveTapUnsubscribe();liveTapUnsubscribe=null;}
  if(pinUnsubscribe){pinUnsubscribe();pinUnsubscribe=null;}
- const currentStore=store?.id;
- if(currentStore){try{await auth().leaveLive(currentStore)}catch(error){console.warn('Live presence cleanup:',error)}}
+ const currentStore=store?.id,currentSession=liveSessionId;
+ if(currentStore&&currentSession){try{await auth().leaveLive(currentStore,currentSession)}catch(error){console.warn('Live presence cleanup:',error)}}
  const r=room;room=null;role=null;store=null;liveSessionId=null;
  if(r){try{await r.disconnect()}catch(e){}}
  if(back)await openPage()
