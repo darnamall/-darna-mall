@@ -5,7 +5,7 @@ const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const auth=()=>window.DarnaAuth;
 function notify(e){const n=$('#notice');if(n){n.textContent=tr('تعذر تنفيذ العملية: ','Action impossible : ')+(e?.message||'');n.classList.add('show');setTimeout(()=>n.classList.remove('show'),4000)}}
 async function user(){const a=auth();if(!a)throw Error('auth-unavailable');await a.ready;if(!a.getUser())await a.signIn();if(!a.getUser())throw Error('auth-required');return a.getUser()}
-async function request(path,method='GET',body){const headers={'Content-Type':'application/json'};if(method!=='GET')headers.Authorization='Bearer '+(await user()).getIdToken();const r=await fetch(API+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'api-'+r.status);return d}
+async function request(path,method='GET',body){const headers={'Content-Type':'application/json'};if(method!=='GET'){const current=await user();headers.Authorization='Bearer '+await current.getIdToken();}const r=await fetch(API+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'api-'+r.status);return d}
 async function sdkLoad(){if(!sdk)sdk=await import('https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/+esm');return sdk}
 function shell(html){$('#viewContent').innerHTML=html;$('#viewLayer').hidden=false;document.body.classList.add('view-open')}
 async function openPage(){
@@ -45,9 +45,9 @@ async function connect(s,r){
    $('#liveEnd').onclick=end;
   }else $('#liveAudio').onclick=async()=>{try{await liveRoom.startAudio();$('#liveAudio').remove()}catch(e){notify(e)}};
   $('#liveBack').onclick=()=>leave(true);$('#liveLeave')?.addEventListener('click',()=>leave(true));
- }catch(e){notify(e);await leave(true)}
+ }catch(e){notify(e);try{await liveRoom?.disconnect()}catch(_){}room=null;const stage=$('#liveStage');if(stage){stage.innerHTML='<div class="live-stage-placeholder"><strong>'+tr('تعذر بدء البث','Impossible de démarrer le live')+'</strong><p>'+safe(e?.message||'')+'</p><button class="secondary-action" id="liveBackError" type="button">'+tr('العودة إلى البثوث','Retour aux lives')+'</button></div>';$('#liveBackError').onclick=()=>openPage()}}
 }
-async function start(){try{await user();const s=await auth().getMyStore();if(!s||s.published!==true)throw Error(tr('أنشئ متجرك وانشره أولاً','Créez et publiez votre boutique avant de démarrer'));await connect(s,'seller')}catch(e){notify(e);await openPage()}}
+async function start(){try{await user();const s=await auth().getMyStore();if(!s||s.published!==true)throw Error(tr('أنشئ متجرك وانشره أولاً','Créez et publiez votre boutique avant de démarrer'));await connect(s,'seller')}catch(e){notify(e)}}
 async function watch(id,s){try{await user();await connect(s||{id,store:'DARNA LIVE'},'viewer')}catch(e){notify(e);await openPage()}}
 async function end(){const b=$('#liveEnd');b.disabled=true;try{await request('/api/live/end','POST',{storeId:store.id});await leave(false);await openPage()}catch(e){notify(e);b.disabled=false}}
 async function leave(back){const r=room;room=null;role=null;store=null;if(r){try{await r.disconnect()}catch(e){}}if(back)await openPage()}
