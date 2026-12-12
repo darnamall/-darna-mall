@@ -78,18 +78,20 @@ function listenLiveTaps(storeId,sessionId,callback,onError){
  if(!sessionId){callback(0);return ()=>{};}
  return onSnapshot(collection(db,"liveSessions",storeId,"sessions",sessionId,"taps"),snap=>callback(snap.docs.reduce((sum,item)=>sum+Number(item.data().tapCount||0),0)),onError);
 }
-async function enterLive(storeId){
+async function enterLive(storeId,sessionId){
  if(!currentUser)throw new Error("auth-required");
+ if(!sessionId)throw new Error("live-session-id-required");
  const displayName=String(currentUser.displayName||currentUser.email||"Client").slice(0,60);
- await setDoc(doc(db,"liveSessions",storeId,"participants",currentUser.uid),{uid:currentUser.uid,displayName,joinedAt:serverTimestamp()});
+ await setDoc(doc(db,"liveSessions",storeId,"sessions",sessionId,"participants",currentUser.uid),{uid:currentUser.uid,displayName,joinedAt:serverTimestamp()});
  return currentUser.uid;
 }
-async function leaveLive(storeId){
- if(!currentUser)return;
- await deleteDoc(doc(db,"liveSessions",storeId,"participants",currentUser.uid));
+async function leaveLive(storeId,sessionId){
+ if(!currentUser||!sessionId)return;
+ await deleteDoc(doc(db,"liveSessions",storeId,"sessions",sessionId,"participants",currentUser.uid));
 }
-function listenLiveParticipants(storeId,callback,onError){
- return onSnapshot(collection(db,"liveSessions",storeId,"participants"),snap=>callback({participants:snap.docs.map(item=>({id:item.id,...item.data()})),changes:snap.docChanges().map(change=>({type:change.type,id:change.doc.id,...change.doc.data()}))}),onError);
+function listenLiveParticipants(storeId,sessionId,callback,onError){
+ if(!sessionId){callback({participants:[],changes:[]});return ()=>{};}
+ return onSnapshot(collection(db,"liveSessions",storeId,"sessions",sessionId,"participants"),snap=>callback({participants:snap.docs.map(item=>({id:item.id,...item.data()})),changes:snap.docChanges().map(change=>({type:change.type,id:change.doc.id,...change.doc.data()}))}),onError);
 }
 async function listPublicStores(){const snap=await getDocs(query(collection(db,"stores"),where("published","==",true)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.published===true)}
 async function listProducts(storeId){const snap=await getDocs(collection(db,"stores",storeId,"products"));return snap.docs.map(d=>({id:d.id,...d.data()}))}
