@@ -251,7 +251,8 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.sessionId == sessionId;
         }
 
-        allow read: if signedIn() && publicLiveStore();
+        // Viewers and the live store owner can both read the session tap totals.
+        allow read: if signedIn() && (request.auth.uid == storeId || publicLiveStore());
         allow create: if signedIn()
           && request.auth.uid == userId
           && request.auth.uid != storeId
