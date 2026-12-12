@@ -95,8 +95,8 @@ function listenLiveParticipants(storeId,sessionId,callback,onError){
 }
 function listenLiveComments(storeId,sessionId,callback,onError){
  if(!sessionId){callback([]);return ()=>{};}
- const commentsQuery=query(collection(db,"liveSessions",storeId,"sessions",sessionId,"comments"),orderBy("createdAt","asc"),limit(60));
- return onSnapshot(commentsQuery,snap=>callback(snap.docs.map(item=>({id:item.id,...item.data()}))),onError);
+ const commentsQuery=query(collection(db,"liveSessions",storeId,"sessions",sessionId,"comments"),orderBy("createdAt","desc"),limit(60));
+ return onSnapshot(commentsQuery,snap=>callback(snap.docs.map(item=>({id:item.id,...item.data()})).reverse()),onError);
 }
 async function sendLiveComment(storeId,sessionId,text){
  if(!currentUser)throw new Error("auth-required");
