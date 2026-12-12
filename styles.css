@@ -1268,3 +1268,12 @@ body.dark-mode .header-awards{background:#3b3325;border-color:#77613b;color:#f0d
 .live-pinned-product strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .live-pinned-product b{font-size:13px;color:#f0d58c}
 .live-pinned-product button{border:0;border-radius:12px;background:#e5c77e;color:#18382e;padding:10px;font-weight:800;font-size:12px}
+
+/* DARNA LIVE — tap reactions and temporary join notices */
+.live-live-pill{display:flex;align-items:center;gap:7px}
+.live-live-pill span{font-size:11px;font-weight:900;color:#ffe3a0;margin-inline-start:4px}
+.live-join-notices{position:absolute;z-index:14;top:72px;left:14px;right:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.live-join-notice{max-width:85%;padding:8px 12px;border:1px solid #ffffff30;border-radius:20px;background:#102c24d9;color:#fff;font-size:12px;font-weight:700;box-shadow:0 5px 18px #0003;animation:liveNoticeIn .2s ease-out}
+.live-tap-heart{position:absolute;z-index:20;pointer-events:none;color:#ff6684;font-size:32px;line-height:1;text-shadow:0 3px 10px #0007;transform:translate(-50%,-50%);animation:liveTapFloat .85s ease-out forwards}
+@keyframes liveTapFloat{0%{opacity:0;transform:translate(-50%,-25%) scale(.45)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-150%) scale(1.45)}}
+@keyframes liveNoticeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
