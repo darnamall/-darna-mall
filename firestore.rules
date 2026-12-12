@@ -161,6 +161,24 @@ service cloud.firestore {
         allow delete: if signedIn() && storeId == request.auth.uid;
       }
     }
+    // Public live product pin state; only the store owner can publish or clear it.
+    match /liveSessions/{storeId} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == storeId
+        && request.resource.data.keys().hasOnly(['storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt'])
+        && request.resource.data.storeId == storeId
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt is timestamp
+        && (!request.resource.data.active || (
+          request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+          && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
+          && request.resource.data.price is number && request.resource.data.price > 0
+          && (request.resource.data.discountPrice == null || request.resource.data.discountPrice is number)
+          && request.resource.data.imageUrl is string
+          && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        ));
+      allow delete: if signedIn() && request.auth.uid == storeId;
+    }
     match /featured/{requestId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['sellerUid','storeId','storeName','storeCity','productId','productName','price','discountPrice','imageUrl','category','status','createdAt','updatedAt'])
