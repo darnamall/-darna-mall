@@ -29,23 +29,40 @@ async function refresh(){
  }catch(e){host.innerHTML='<div class="live-empty-state"><strong>'+tr('تعذر تحميل البثوث','Impossible de charger les lives')+'</strong><p>'+safe(e.message)+'</p><button class="secondary-action" id="liveRetry">'+tr('إعادة المحاولة','Réessayer')+'</button></div>';$('#liveRetry')?.addEventListener('click',refresh)}
 }
 function roomScreen(s,r){shell('<div class="live-room-screen"><div class="live-room-screen-head"><div><p class="eyebrow">DARNA MALL · LIVE</p><h2 id="viewTitle">'+safe(s.store||tr('بث مباشر','Live'))+'</h2><span class="live-status">● LIVE · <span id="liveCountRoom">1</span> '+tr('مشاهد','spectateurs')+'</span></div><button class="secondary-action" id="liveBack" type="button">'+tr('رجوع','Retour')+'</button></div><div class="live-stage" id="liveStage"><div class="live-stage-placeholder">'+tr('جاري الاتصال بالبث…','Connexion au direct…')+'</div></div><div class="live-room-actions">'+(r==='seller'?'<button class="secondary-action" id="liveMic">🎙 '+tr('كتم الصوت','Couper le micro')+'</button><button class="secondary-action" id="liveCam">📷 '+tr('إيقاف الكاميرا','Désactiver caméra')+'</button><button class="danger-action" id="liveEnd">'+tr('إنهاء البث','Terminer le live')+'</button>':'<button class="secondary-action" id="liveAudio">🔊 '+tr('تشغيل الصوت','Activer le son')+'</button><button class="danger-action" id="liveLeave">'+tr('مغادرة البث','Quitter le live')+'</button>')+'</div></div>')}
+async function waitFor(promise,ms,message){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})])}finally{clearTimeout(timer)}}
 async function connect(s,r){
  store=s;role=r;roomScreen(s,r);
+ let liveRoom=null,phase=tr('تحميل خدمة البث…','Chargement du service live…');
+ const showPhase=message=>{const stage=$('#liveStage');if(stage)stage.innerHTML='<div class="live-stage-placeholder">'+safe(message)+'</div>'};
  try{
-  const S=await sdkLoad(),issued=await request('/api/live/token','POST',{storeId:s.id,role:r}),liveRoom=new S.Room({adaptiveStream:true,dynacast:true});room=liveRoom;
+  const S=await waitFor(sdkLoad(),20000,tr('انتهت مهلة تحميل خدمة البث','Délai de chargement du service live dépassé'));
+  phase=tr('التحقق من صلاحية البث…','Vérification des autorisations…');showPhase(phase);
+  const issued=await waitFor(request('/api/live/token','POST',{storeId:s.id,role:r}),20000,tr('انتهت مهلة الاتصال بخادم دارنا','Délai du serveur DARNA dépassé'));
+  if(!issued?.serverUrl||!issued?.token)throw Error('live-token-response-invalid');
+  liveRoom=new S.Room({adaptiveStream:true,dynacast:true});room=liveRoom;
   const count=()=>{const n=$('#liveCountRoom');if(n)n.textContent=String(1+liveRoom.remoteParticipants.size)};
   liveRoom.on(S.RoomEvent.TrackSubscribed,track=>{const stage=$('#liveStage');if(!stage)return;stage.querySelector('.live-stage-placeholder')?.remove();const media=track.attach();if(media instanceof HTMLVideoElement){media.autoplay=true;media.playsInline=true;media.className='live-video'}stage.appendChild(media)});
   liveRoom.on(S.RoomEvent.ParticipantConnected,count).on(S.RoomEvent.ParticipantDisconnected,count);
-  await liveRoom.connect(issued.serverUrl,issued.token);count();
+  phase=tr('الاتصال بغرفة البث…','Connexion à la salle de live…');showPhase(phase);
+  await waitFor(liveRoom.connect(issued.serverUrl,issued.token),25000,tr('انتهت مهلة الاتصال بـ LiveKit','Délai de connexion à LiveKit dépassé'));
+  count();
   if(r==='seller'){
-   await liveRoom.localParticipant.enableCameraAndMicrophone();
+   phase=tr('نطلب إذن الكاميرا والميكروفون…','Autorisation de la caméra et du micro…');showPhase(phase);
+   await waitFor(liveRoom.localParticipant.enableCameraAndMicrophone(),30000,tr('انتهت مهلة تشغيل الكاميرا. تحقق من أذونات المتصفح.','Délai caméra dépassé. Vérifiez les autorisations du navigateur.'));
    const pub=liveRoom.localParticipant.getTrackPublication(S.Track.Source.Camera);if(pub?.track){const v=pub.track.attach();v.autoplay=true;v.muted=true;v.playsInline=true;v.className='live-video';$('#liveStage').replaceChildren(v)}
    $('#liveMic').onclick=async()=>{const on=liveRoom.localParticipant.isMicrophoneEnabled;await liveRoom.localParticipant.setMicrophoneEnabled(!on);$('#liveMic').textContent=on?'🎙 '+tr('تشغيل الصوت','Activer le micro'):'🎙 '+tr('كتم الصوت','Couper le micro')};
    $('#liveCam').onclick=async()=>{const on=liveRoom.localParticipant.isCameraEnabled;await liveRoom.localParticipant.setCameraEnabled(!on);$('#liveCam').textContent=on?'📷 '+tr('تشغيل الكاميرا','Activer caméra'):'📷 '+tr('إيقاف الكاميرا','Désactiver caméra')};
    $('#liveEnd').onclick=end;
   }else $('#liveAudio').onclick=async()=>{try{await liveRoom.startAudio();$('#liveAudio').remove()}catch(e){notify(e)}};
   $('#liveBack').onclick=()=>leave(true);$('#liveLeave')?.addEventListener('click',()=>leave(true));
- }catch(e){notify(e);try{await liveRoom?.disconnect()}catch(_){}room=null;const stage=$('#liveStage');if(stage){stage.innerHTML='<div class="live-stage-placeholder"><strong>'+tr('تعذر بدء البث','Impossible de démarrer le live')+'</strong><p>'+safe(e?.message||'')+'</p><button class="secondary-action" id="liveBackError" type="button">'+tr('العودة إلى البثوث','Retour aux lives')+'</button></div>';$('#liveBackError').onclick=()=>openPage()}}
+ }catch(e){
+  console.error('DARNA LIVE connection failed at:',phase,e);
+  notify(Error(phase+' — '+(e?.message||'unknown-error')));
+  if(liveRoom){try{await liveRoom.disconnect()}catch(_){}}
+  room=null;
+  const stage=$('#liveStage');
+  if(stage){stage.innerHTML='<div class="live-stage-placeholder"><strong>'+tr('تعذر بدء البث','Impossible de démarrer le live')+'</strong><p>'+safe(phase)+'<br>'+safe(e?.message||'')+'</p><button class="secondary-action" id="liveBackError" type="button">'+tr('العودة إلى البثوث','Retour aux lives')+'</button></div>';$('#liveBackError').onclick=()=>openPage()}
+ }
 }
 async function start(){try{await user();const s=await auth().getMyStore();if(!s||s.published!==true)throw Error(tr('أنشئ متجرك وانشره أولاً','Créez et publiez votre boutique avant de démarrer'));await connect(s,'seller')}catch(e){notify(e)}}
 async function watch(id,s){try{await user();await connect(s||{id,store:'DARNA LIVE'},'viewer')}catch(e){notify(e);await openPage()}}
