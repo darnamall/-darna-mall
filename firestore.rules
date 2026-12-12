@@ -188,6 +188,7 @@ service cloud.firestore {
           && (!data.keys().hasAny(['liveStartedAt']) || data.liveStartedAt is timestamp)
           && (!data.keys().hasAny(['liveEndedAt']) || data.liveEndedAt == null || data.liveEndedAt is timestamp)
           && (!data.keys().hasAny(['liveStats']) || validLiveStats(data.liveStats))
+          && (!data.keys().hasAny(['commentsEnabled']) || data.commentsEnabled is bool)
           && (!data.active || (
             data.productId is string
             && data.productId.size() > 0
@@ -215,7 +216,7 @@ service cloud.firestore {
         && publicLiveStore()
         && request.resource.data.keys().hasOnly([
           'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
-          'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats'
+          'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats','commentsEnabled'
         ])
         && validLiveRoot(request.resource.data);
 
@@ -296,6 +297,37 @@ service cloud.firestore {
           && request.resource.data.displayName.size() <= 60
           && request.resource.data.joinedAt is timestamp;
         allow delete: if signedIn() && request.auth.uid == userId;
+      }
+
+      // Session-scoped live comments. Only joined viewers and the seller may post.
+      match /sessions/{sessionId}/comments/{commentId} {
+        function currentLiveSession() {
+          return exists(/databases/$(database)/documents/liveSessions/$(storeId))
+            && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.liveActive == true
+            && get(/databases/$(database)/documents/liveSessions/$(storeId)).data.sessionId == sessionId;
+        }
+        function commentsAreEnabled() {
+          return !get(/databases/$(database)/documents/liveSessions/$(storeId)).data.keys().hasAny(['commentsEnabled'])
+            || get(/databases/$(database)/documents/liveSessions/$(storeId)).data.commentsEnabled == true;
+        }
+        allow read: if signedIn() && publicLiveStore() && currentLiveSession();
+        allow create: if signedIn()
+          && publicLiveStore()
+          && currentLiveSession()
+          && commentsAreEnabled()
+          && (request.auth.uid == storeId
+            || exists(/databases/$(database)/documents/liveSessions/$(storeId)/sessions/$(sessionId)/participants/$(request.auth.uid)))
+          && request.resource.data.keys().hasOnly(['uid','displayName','text','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0
+          && request.resource.data.displayName.size() <= 60
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 300
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if signedIn() && request.auth.uid == storeId;
       }
     }
 
