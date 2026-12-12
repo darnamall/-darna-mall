@@ -341,7 +341,8 @@ async function openSupportCenter(){
    if(state.aiMode==="human")return;
    const context=supportHistory.slice(-10).map(m=>({role:m.senderRole==="assistant"||m.senderRole==="admin"?"assistant":"user",content:m.text}));
    if(!context.length||context[context.length-1].role!=="user"||context[context.length-1].content!==text)context.push({role:"user",content:text});
-   const result=await window.DarnaAuth.askSupportAI(context,role);
+   const appContext={page:document.querySelector("#viewTitle")?.textContent||"",live:window.DarnaLive?.getSupportContext?.()||null};
+   const result=await window.DarnaAuth.askSupportAI(context,role,appContext);
    state=await window.DarnaAuth.getSupportChatState();
    if(state.aiMode==="human")return;
    await window.DarnaAuth.sendSupportMessage(result.reply,"assistant",{escalationRequested:result.escalate===true,category:result.category,summary:result.summary,priority:result.priority});
