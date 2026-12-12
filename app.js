@@ -79,21 +79,23 @@ function openProduct(storeId,productId,directPurchase=false){
  showView('<p class="eyebrow">'+(lang==='ar'?'منتج':'PRODUIT')+'</p><h2 id="viewTitle">'+safeText(p.name)+'</h2><div class="product-detail">'+(p.imageUrl?'<img class="product-detail-image" src="'+safeText(p.imageUrl)+'" alt="'+safeText(p.name)+'">':'<div class="product-detail-image product-detail-placeholder">✳</div>')+'<div class="product-detail-info"><strong class="product-detail-price">'+money(Number(p.discountPrice||p.price))+' TND</strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+' TND</del>':'')+'<p>'+safeText(p.unitLabel|| (p.unit==='kilo'?(lang==='ar'?'بالكيلوغرام':'Au kilo'):(lang==='ar'?'بالحبة':'À la pièce')))+'</p><p>'+(p.available===false?(lang==='ar'?'غير متوفر حالياً':'Indisponible'):(lang==='ar'?'متوفر':'Disponible'))+'</p><p>'+(p.deliveryAvailable?(lang==='ar'?'التوصيل متاح · معلوم التوصيل ':'Livraison disponible · Frais ')+money(Number(p.deliveryFee||0))+' TND':(lang==='ar'?'الاستلام من المتجر':'Retrait en boutique'))+'</p><p class="product-detail-store">'+(lang==='ar'?'المتجر: ':'Boutique : ')+'<button type="button" class="text-link" id="productStoreLink">'+safeText(store.store||storeId)+'</button></p></div></div><div class="product-detail-actions"><button class="primary-action" id="detailAddCart" type="button" '+(p.available===false?'disabled':'')+'>'+(directPurchase?(lang==='ar'?'اشترِ الآن':'Acheter maintenant'):(lang==='ar'?'أضف إلى السلة':'Ajouter au panier'))+'</button><button class="secondary-action" id="detailViewStore" type="button">'+(lang==='ar'?'زيارة المتجر':'Voir la boutique')+'</button></div>');
  $('#productStoreLink').addEventListener('click',()=>openStore(storeId));$('#detailViewStore').addEventListener('click',()=>openStore(storeId));
  $('#detailAddCart').addEventListener('click',()=>{if(directPurchase){requireLogin(()=>openCheckout(storeId,[{...p,quantity:1,unitPrice:Number(p.discountPrice||p.price)}]));return}const c=getCarts();c[storeId]=c[storeId]||{};c[storeId][productId]=(c[storeId][productId]||0)+1;saveCarts(c);notice(lang==='ar'?'تمت إضافة المنتج إلى السلة.':'Produit ajouté au panier.');openStore(storeId)});
- window.addEventListener('darna:open-live-product',async event=>{
-  const data=event.detail||{},storeId=String(data.storeId||''),productId=String(data.productId||'');
-  if(!storeId||!productId)return;
-  try{
-   if(!storeProducts[storeId]?.some(product=>product.id===productId))storeProducts[storeId]=await window.DarnaAuth.listProducts(storeId);
-   if(!publicStores[storeId]){
-    const stores=await window.DarnaAuth.listPublicStores();
-    const found=stores.find(item=>item.id===storeId);
-    if(found)publicStores[storeId]=found;
-   }
-   openProduct(storeId,productId,true);
-  }catch(error){console.error('DARNA LIVE product open:',error);notice(lang==='ar'?'تعذر فتح المنتج حالياً.':'Impossible d’ouvrir ce produit pour le moment.')}
- });
+
 
 }
+window.addEventListener('darna:open-live-product',async event=>{
+ const data=event.detail||{},storeId=String(data.storeId||''),productId=String(data.productId||'');
+ if(!storeId||!productId)return;
+ try{
+  if(!storeProducts[storeId]?.some(product=>product.id===productId))storeProducts[storeId]=await window.DarnaAuth.listProducts(storeId);
+  if(!publicStores[storeId]){
+   const stores=await window.DarnaAuth.listPublicStores();
+   const found=stores.find(item=>item.id===storeId);
+   if(found)publicStores[storeId]=found;
+  }
+  openProduct(storeId,productId,true);
+ }catch(error){console.error('DARNA LIVE product open:',error);notice(lang==='ar'?'تعذر فتح المنتج حالياً.':'Impossible d’ouvrir ce produit pour le moment.')}
+});
+
 async function openStore(name){
  activeStore=name;const store=publicStores[name]||{},products=storeProducts[name]||[],cart=getCarts()[name]||{};
  const rows=products.map(p=>p.available===false?'':'<article class="store-product"><button class="store-product-open" data-open-product="'+safeText(p.id)+'" type="button">'+(p.imageUrl?'<img class="store-product-art" src="'+safeText(p.imageUrl)+'" alt="">':'<div class="store-product-art">✳</div>')+'<div class="store-product-copy"><strong>'+safeText(p.name)+'</strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+' TND</del> ':'')+'<b>'+money(Number(p.discountPrice||p.price))+' <small>TND</small></b><small>'+(p.deliveryAvailable?(lang==='ar'?' · التوصيل متاح':' · Livraison disponible'):(lang==='ar'?' · الاستلام فقط':' · Retrait uniquement'))+'</small></div></button><button class="add-to-cart" data-add-product="'+safeText(p.id)+'" type="button">＋</button></article>').join('');
