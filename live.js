@@ -35,6 +35,14 @@ async function connect(s,r){
  let liveRoom=null,phase=tr('تحميل خدمة البث…','Chargement du service live…');
  const showPhase=message=>{const stage=$('#liveStage');if(stage)stage.innerHTML='<div class="live-stage-placeholder">'+safe(message)+'</div>'};
  try{
+  if(r==='seller'){
+   phase=tr('نطلب إذن الكاميرا والميكروفون…','Autorisation de la caméra et du micro…');showPhase(phase);
+   if(!navigator.mediaDevices?.getUserMedia)throw Error(tr('المتصفح لا يدعم تشغيل الكاميرا. افتح التطبيق عبر HTTPS في Chrome.','Caméra indisponible. Ouvrez DARNA MALL en HTTPS dans Chrome.'));
+   let permissionStream;
+   try{permissionStream=await waitFor(navigator.mediaDevices.getUserMedia({video:true,audio:true}),30000,tr('لم يصل رد على طلب إذن الكاميرا والميكروفون.','Aucune réponse à la demande d’accès caméra/micro.'))}
+   catch(permissionError){if(permissionError?.name==='NotAllowedError'||permissionError?.name==='PermissionDeniedError')throw Error(tr('تم رفض إذن الكاميرا أو الميكروفون. اسمح بهما من إعدادات الموقع في Chrome ثم أعد المحاولة.','Accès caméra/micro refusé. Autorisez-les dans les paramètres du site Chrome puis réessayez.'));throw permissionError}
+   permissionStream.getTracks().forEach(track=>track.stop());
+  }
   const S=await waitFor(sdkLoad(),20000,tr('انتهت مهلة تحميل خدمة البث','Délai de chargement du service live dépassé'));
   phase=tr('التحقق من صلاحية البث…','Vérification des autorisations…');showPhase(phase);
   const issued=await waitFor(request('/api/live/token','POST',{storeId:s.id,role:r}),20000,tr('انتهت مهلة الاتصال بخادم دارنا','Délai du serveur DARNA dépassé'));
