@@ -144,10 +144,10 @@ async function sendChatMessage(conversationId,text){if(!currentUser)throw new Er
 function listenChatMessages(conversationId,callback,onError){if(!currentUser)throw new Error("auth-required");return onSnapshot(query(collection(db,"conversations",conversationId,"messages"),orderBy("createdAt","asc")),snap=>callback(snap.docs.map(d=>({id:d.id,...d.data()}))),onError)}
 
 async function reportStore(storeId,storeName,reason,details=''){if(!currentUser)throw new Error('auth-required');const cleanReason=String(reason||'').trim(),cleanDetails=String(details||'').trim();if(!cleanReason||cleanReason.length>80||cleanDetails.length>500)throw new Error('invalid-report');const ref=await addDoc(collection(db,'reports'),{storeId:String(storeId).slice(0,128),storeName:String(storeName||'').slice(0,70),reporterUid:currentUser.uid,reason:cleanReason,details:cleanDetails,createdAt:serverTimestamp()});return ref.id}
-async function askSupportAI(messages,userRole){
+async function askSupportAI(messages,userRole,appContext={}){
  if(!currentUser)throw new Error("auth-required");
  const idToken=await currentUser.getIdToken();
- const response=await fetch("https://darna-mall-ai-support.mmzhoussem.workers.dev/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({messages,userRole})});
+ const response=await fetch("https://darna-mall-ai-support.mmzhoussem.workers.dev/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({messages,userRole,appContext})});
  const result=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(result.error||"support-ai-"+response.status);
  return result;
