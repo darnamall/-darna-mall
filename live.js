@@ -153,7 +153,7 @@ function bindLiveTapSurface(){
 async function flushLiveTaps(){
  if(!liveTapQueue||!store)return;
  const batch=Math.min(20,liveTapQueue);liveTapQueue-=batch;
- try{await auth().recordLiveTaps(store.id,liveSessionId,batch);liveTapTotal+=batch;const label=$('#liveTapCount');if(label)label.textContent='♥ '+liveTapTotal}
+ try{await auth().recordLiveTaps(store.id,liveSessionId,batch)}
  catch(error){liveTapQueue+=batch;console.warn('Live taps write:',error)}
  if(liveTapQueue&&!liveTapTimer)liveTapTimer=setTimeout(()=>{liveTapTimer=null;flushLiveTaps()},700);
 }
