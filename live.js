@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const API='https://darna-live-api.mmzhoussem.workers.dev';let room=null,role=null,store=null,sdk=null,discoveryTimer=null,discoveryBusy=false,pinUnsubscribe=null,liveProducts=[];
+const API='https://darna-live-api.mmzhoussem.workers.dev';let room=null,role=null,store=null,sdk=null,discoveryTimer=null,discoveryBusy=false,pinUnsubscribe=null,liveProducts=[],liveTapUnsubscribe=null,presenceUnsubscribe=null,liveTapQueue=0,liveTapTimer=null,liveTapTotal=0,livePresenceInitial=true,liveViewerIds=new Set(),livePeakViewers=0;
 const $=s=>document.querySelector(s),ar=()=>document.documentElement.lang==='ar',tr=(a,f)=>ar()?a:f;
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const auth=()=>window.DarnaAuth;
@@ -41,7 +41,7 @@ function roomScreen(s,r){
  const controls=r==='seller'
  ?'<div class="live-top-controls"><button class="live-icon-btn" id="liveMic" type="button" aria-label="'+tr('كتم الميكروفون','Couper le micro')+'" title="'+tr('كتم الميكروفون','Couper le micro')+'">'+micIcon+'</button><button class="live-icon-btn" id="liveCam" type="button" aria-label="'+tr('إيقاف الكاميرا','Désactiver la caméra')+'" title="'+tr('إيقاف الكاميرا','Désactiver la caméra')+'">'+camIcon+'</button><button class="live-icon-btn live-icon-end" id="liveEnd" type="button" aria-label="'+tr('إنهاء البث','Terminer le live')+'" title="'+tr('إنهاء البث','Terminer le live')+'">'+endIcon+'</button></div>'
  :'<div class="live-top-controls"><button class="live-icon-btn" id="liveAudio" type="button" aria-label="'+tr('تشغيل الصوت','Activer le son')+'" title="'+tr('تشغيل الصوت','Activer le son')+'">'+soundIcon+'</button><button class="live-icon-btn live-icon-end" id="liveLeave" type="button" aria-label="'+tr('مغادرة البث','Quitter le live')+'" title="'+tr('مغادرة البث','Quitter le live')+'">'+closeIcon+'</button></div>';
- shell('<div class="live-room-screen live-fullscreen-screen"><div class="live-fullscreen-top"><div class="live-live-pill"><i></i> LIVE</div><div class="live-fullscreen-title"><strong>'+safe(s.store||tr('بث مباشر','Live'))+'</strong><small><span id="liveCountRoom">1</span> '+tr('مشاهد','spectateurs')+'</small></div>'+controls+'<button class="live-exit-top" id="liveBack" type="button" aria-label="'+tr('إغلاق','Fermer')+'">'+closeIcon+'</button></div><div class="live-stage" id="liveStage"><div class="live-stage-placeholder">'+tr('جاري الاتصال بالبث…','Connexion au direct…')+'</div></div>'+(r==='seller'?'<div class="live-pin-tools" id="livePinTools"><button type="button" id="livePinOpen">'+tr('تثبيت منتج','Épingler un produit')+'</button><div class="live-pin-picker" id="livePinPicker" hidden></div></div>':'<div id="livePinnedProduct" class="live-pinned-product" hidden></div>')+'<div class="live-comments-dock" id="liveComments"><div class="live-comments-heading">'+tr('تعليقات المتابعين','Commentaires des spectateurs')+'</div><div class="live-comments-empty">'+tr('ستظهر التعليقات هنا أثناء البث','Les commentaires apparaîtront ici pendant le direct')+'</div></div></div>');
+ shell('<div class="live-room-screen live-fullscreen-screen"><div class="live-fullscreen-top"><div class="live-live-pill"><i></i> LIVE <span id="liveTapCount">♥ 0</span></div><div class="live-fullscreen-title"><strong>'+safe(s.store||tr('بث مباشر','Live'))+'</strong><small><span id="liveCountRoom">1</span> '+tr('مشاهد','spectateurs')+'</small></div>'+controls+'<button class="live-exit-top" id="liveBack" type="button" aria-label="'+tr('إغلاق','Fermer')+'">'+closeIcon+'</button></div><div class="live-join-notices" id="liveJoinNotices" aria-live="polite"></div><div class="live-stage" id="liveStage"><div class="live-stage-placeholder">'+tr('جاري الاتصال بالبث…','Connexion au direct…')+'</div></div>'+(r==='seller'?'<div class="live-pin-tools" id="livePinTools"><button type="button" id="livePinOpen">'+tr('تثبيت منتج','Épingler un produit')+'</button><div class="live-pin-picker" id="livePinPicker" hidden></div></div>':'<div id="livePinnedProduct" class="live-pinned-product" hidden></div>')+'<div class="live-comments-dock" id="liveComments"><div class="live-comments-heading">'+tr('تعليقات المتابعين','Commentaires des spectateurs')+'</div><div class="live-comments-empty">'+tr('ستظهر التعليقات هنا أثناء البث','Les commentaires apparaîtront ici pendant le direct')+'</div></div></div>');
  $('#viewLayer').classList.add('live-fullscreen');
 }
 async function waitFor(promise,ms,message){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})])}finally{clearTimeout(timer)}}
@@ -64,6 +64,23 @@ async function connect(s,r){
   if(!issued?.serverUrl||!issued?.token)throw Error('live-token-response-invalid');
   liveRoom=new S.Room({adaptiveStream:true,dynacast:true});room=liveRoom;
   const count=()=>{const n=$('#liveCountRoom');if(n)n.textContent=String(1+liveRoom.remoteParticipants.size)};
+   const ownUid=auth().getUser()?.uid||'';
+   liveViewerIds=new Set(ownUid?[ownUid]:[]);livePeakViewers=1;liveTapTotal=0;livePresenceInitial=true;
+   const tapLabel=$('#liveTapCount');if(tapLabel)tapLabel.textContent='♥ 0';
+   if(liveTapUnsubscribe){liveTapUnsubscribe();liveTapUnsubscribe=null;}
+   if(presenceUnsubscribe){presenceUnsubscribe();presenceUnsubscribe=null;}
+   try{liveTapUnsubscribe=auth().listenLiveTaps(s.id,total=>{liveTapTotal=total;const label=$('#liveTapCount');if(label)label.textContent='♥ '+total},error=>console.warn('Live tap counter:',error));}catch(error){console.warn('Live tap counter unavailable:',error)}
+   try{
+    presenceUnsubscribe=auth().listenLiveParticipants(s.id,({participants,changes})=>{
+     participants.forEach(person=>{if(person.uid)liveViewerIds.add(person.uid)});
+     const current=participants.length||1;livePeakViewers=Math.max(livePeakViewers,current);
+     if(!livePresenceInitial)changes.filter(change=>change.type==='added'&&change.uid!==ownUid).forEach(change=>showJoinNotice(change.displayName||tr('مستخدم جديد','Un utilisateur')));
+     livePresenceInitial=false;
+    },error=>console.warn('Live presence:',error));
+    await auth().enterLive(s.id);
+   }catch(error){console.warn('Live presence unavailable:',error)}
+   bindLiveTapSurface();
+
   liveRoom.on(S.RoomEvent.TrackSubscribed,track=>{const stage=$('#liveStage');if(!stage)return;stage.querySelector('.live-stage-placeholder')?.remove();const media=track.attach();if(media instanceof HTMLVideoElement){media.autoplay=true;media.playsInline=true;media.className='live-video'}stage.appendChild(media)});
   liveRoom.on(S.RoomEvent.ParticipantConnected,count).on(S.RoomEvent.ParticipantDisconnected,count);
   phase=tr('الاتصال بغرفة البث…','Connexion à la salle de live…');showPhase(phase);
@@ -100,8 +117,46 @@ async function connect(s,r){
 }
 async function start(){try{await user();const s=await auth().getMyStore();if(!s||s.published!==true)throw Error(tr('أنشئ متجرك وانشره أولاً','Créez et publiez votre boutique avant de démarrer'));await connect(s,'seller')}catch(e){notify(e)}}
 async function watch(id,s){try{await user();await connect(s||{id,store:'DARNA LIVE'},'viewer')}catch(e){notify(e);await openPage()}}
+function showJoinNotice(name){
+ const host=$('#liveJoinNotices');if(!host)return;
+ const item=document.createElement('div');item.className='live-join-notice';item.textContent=tr('انضمّ ','')+name+tr(' إلى البث',' a rejoint le live');
+ host.appendChild(item);setTimeout(()=>item.remove(),3200);
+}
+function showTapHeart(event){
+ const screen=$('.live-room-screen');if(!screen)return;
+ const rect=screen.getBoundingClientRect(),heart=document.createElement('span');
+ heart.className='live-tap-heart';heart.textContent='♥';heart.style.left=(event.clientX-rect.left)+'px';heart.style.top=(event.clientY-rect.top)+'px';
+ screen.appendChild(heart);setTimeout(()=>heart.remove(),900);
+}
+function bindLiveTapSurface(){
+ const screen=$('.live-room-screen');if(!screen)return;
+ screen.addEventListener('click',event=>{
+  if(!room||!store)return;
+  if(event.target.closest('.live-top-controls,.live-exit-top,.live-pinned-product,.live-pin-tools,.live-comments-dock,button,a,input,textarea,select,[contenteditable="true"]'))return;
+  showTapHeart(event);liveTapQueue=Math.min(200,liveTapQueue+1);
+  if(!liveTapTimer)liveTapTimer=setTimeout(()=>{liveTapTimer=null;flushLiveTaps()},650);
+ });
+}
+async function flushLiveTaps(){
+ if(!liveTapQueue||!store)return;
+ const batch=Math.min(20,liveTapQueue);liveTapQueue-=batch;
+ try{await auth().recordLiveTaps(store.id,batch)}
+ catch(error){liveTapQueue+=batch;console.warn('Live taps write:',error)}
+ if(liveTapQueue&&!liveTapTimer)liveTapTimer=setTimeout(()=>{liveTapTimer=null;flushLiveTaps()},700);
+}
 function showPinnedProduct(p){const host=$('#livePinnedProduct');if(!host)return;if(!p?.active){host.hidden=true;host.innerHTML='';return}host.hidden=false;host.innerHTML=(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="">':'<span class="live-pin-placeholder">✦</span>')+'<div><small>'+tr('المنتج المثبّت','PRODUIT À LA UNE')+'</small><strong>'+safe(p.productName)+'</strong><b>'+Number(p.discountPrice||p.price).toFixed(3)+' TND</b></div><button type="button" id="liveOpenPinned">'+tr('عرض المنتج','Voir le produit')+'</button>';$('#liveOpenPinned')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('darna:open-live-product',{detail:{storeId:store?.id,productId:p.productId}})));}
-async function end(){const b=$('#liveEnd');b.disabled=true;try{await request('/api/live/end','POST',{storeId:store.id});await leave(false);await openPage()}catch(e){notify(e);b.disabled=false}}
-async function leave(back){if(pinUnsubscribe){pinUnsubscribe();pinUnsubscribe=null;}const r=room;room=null;role=null;store=null;if(r){try{await r.disconnect()}catch(e){}}if(back)await openPage()}
+async function end(){const b=$('#liveEnd');b.disabled=true;try{await flushLiveTaps();await request('/api/live/end','POST',{storeId:store.id});await leave(false);await openPage()}catch(e){notify(e);b.disabled=false}}
+async function leave(back){
+ if(liveTapTimer){clearTimeout(liveTapTimer);liveTapTimer=null;}
+ if(liveTapQueue&&store){try{await flushLiveTaps()}catch(error){console.warn('Live taps pending on exit:',error)}}
+ if(presenceUnsubscribe){presenceUnsubscribe();presenceUnsubscribe=null;}
+ if(liveTapUnsubscribe){liveTapUnsubscribe();liveTapUnsubscribe=null;}
+ if(pinUnsubscribe){pinUnsubscribe();pinUnsubscribe=null;}
+ const currentStore=store?.id;
+ if(currentStore){try{await auth().leaveLive(currentStore)}catch(error){console.warn('Live presence cleanup:',error)}}
+ const r=room;room=null;role=null;store=null;
+ if(r){try{await r.disconnect()}catch(e){}}
+ if(back)await openPage()
+}
 window.DarnaLive={openPage};
 })();
