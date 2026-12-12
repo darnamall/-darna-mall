@@ -1,5 +1,5 @@
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
-const CACHE='darna-mall-v50-live-integration';
+const CACHE='darna-mall-v51-live-view-fix';
 const firebaseConfig={apiKey:'AIzaSyDIHgC-_8-nVOqekm_fiJ2oAgFlZVWhXM0',authDomain:'darna-mall-216.firebaseapp.com',projectId:'darna-mall-216',storageBucket:'darna-mall-216.firebasestorage.app',messagingSenderId:'1097719045754',appId:'1:1097719045754:web:8ea04cb5154f149743e5c3'};
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const firebaseMessaging=firebase.messaging();
