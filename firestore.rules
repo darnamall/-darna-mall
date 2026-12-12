@@ -164,13 +164,48 @@ service cloud.firestore {
     // Public live product pin state; only the store owner can publish or clear it.
     match /liveSessions/{storeId} {
       allow read: if true;
-      allow create, update: if signedIn()
+
+      // A new live session can create a clean root document.
+      allow create: if signedIn()
         && request.auth.uid == storeId
         && request.resource.data.keys().hasOnly([
           'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
           'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats'
         ])
         && request.resource.data.storeId == storeId
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt is timestamp
+        && (!request.resource.data.keys().hasAny(['liveActive']) || request.resource.data.liveActive is bool)
+        && (!request.resource.data.keys().hasAny(['sessionId']) || (request.resource.data.sessionId is string && request.resource.data.sessionId.size() <= 128))
+        && (!request.resource.data.keys().hasAny(['liveStartedAt']) || request.resource.data.liveStartedAt is timestamp)
+        && (!request.resource.data.keys().hasAny(['liveEndedAt']) || request.resource.data.liveEndedAt == null || request.resource.data.liveEndedAt is timestamp)
+        && (!request.resource.data.keys().hasAny(['liveStats']) || request.resource.data.liveStats == null || (
+          request.resource.data.liveStats is map
+          && request.resource.data.liveStats.keys().hasOnly(['totalTaps','uniqueViewers','peakViewers','durationSeconds'])
+          && request.resource.data.liveStats.totalTaps is int && request.resource.data.liveStats.totalTaps >= 0
+          && request.resource.data.liveStats.uniqueViewers is int && request.resource.data.liveStats.uniqueViewers >= 0
+          && request.resource.data.liveStats.peakViewers is int && request.resource.data.liveStats.peakViewers >= 0
+          && request.resource.data.liveStats.durationSeconds is int && request.resource.data.liveStats.durationSeconds >= 0
+        ))
+        && (!request.resource.data.active || (
+          request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+          && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
+          && request.resource.data.price is number && request.resource.data.price > 0
+          && (request.resource.data.discountPrice == null || request.resource.data.discountPrice is number)
+          && request.resource.data.imageUrl is string
+          && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        ));
+
+      // Existing documents may contain legacy fields. Preserve them, but only
+      // allow this owner to change the live/product fields managed by DARNA LIVE.
+      allow update: if signedIn()
+        && request.auth.uid == storeId
+        && resource.data.storeId == storeId
+        && request.resource.data.storeId == storeId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
+          'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats'
+        ])
         && request.resource.data.active is bool
         && request.resource.data.updatedAt is timestamp
         && (!request.resource.data.keys().hasAny(['liveActive']) || request.resource.data.liveActive is bool)
