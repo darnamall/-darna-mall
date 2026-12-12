@@ -47,7 +47,7 @@ async function startLiveSession(storeId){
  const sessionId=doc(collection(db,"liveSessions",storeId,"sessions")).id;
  await setDoc(doc(db,"liveSessions",storeId),{
   storeId,active:false,updatedAt:serverTimestamp(),
-  liveActive:true,sessionId,liveStartedAt:serverTimestamp(),liveEndedAt:null,liveStats:null
+  liveActive:true,sessionId,liveStartedAt:serverTimestamp(),liveEndedAt:null,liveStats:null,commentsEnabled:true
  },{merge:true});
  return {sessionId};
 }
