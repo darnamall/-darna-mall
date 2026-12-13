@@ -1496,3 +1496,7 @@ body.seller-fullscreen{overflow-x:hidden!important}
  .seller-workspace-nav button .seller-nav-icon{font-size:16px!important}
  .seller-workspace-nav button .seller-nav-label{font-size:10px!important}
 }
+
+.product-detail-description,.product-detail-sizes{margin:14px 0;padding:13px 14px;border:1px solid #e2e9e2;border-radius:13px;background:#f7faf7}
+.product-detail-description h3,.product-detail-sizes h3{margin:0 0 7px;color:#173d32;font-size:14px;font-weight:850}
+.product-detail-description p,.product-detail-sizes p{margin:0;color:#596b60;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
