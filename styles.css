@@ -1479,3 +1479,11 @@ body.seller-fullscreen{overflow-x:hidden!important}
  .seller-workspace-nav button.active{background:#ffffff20!important}
  .seller-workspace-main{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
+
+/* Refined bottom navigation with compact icons and pending-order badge */
+@media(max-width:760px){
+ .seller-workspace-nav button{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:5px 2px!important;min-height:58px!important}
+ .seller-workspace-nav button .seller-nav-icon{display:block!important;font-size:15px!important;line-height:1!important;font-weight:700!important;opacity:.92}
+ .seller-workspace-nav button .seller-nav-label{display:block!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;letter-spacing:-.02em}
+ .seller-workspace-nav button .seller-order-badge{position:absolute!important;display:flex!important;align-items:center!important;justify-content:center!important;top:2px!important;right:calc(50% - 25px)!important;min-width:18px!important;height:18px!important;padding:0 5px!important;border:2px solid #123d32!important;border-radius:999px!important;background:#e34b52!important;color:#fff!important;font-size:10px!important;font-weight:900!important;line-height:1!important;box-shadow:0 2px 7px #0003!important;transform:none!important;margin:0!important}
+}
