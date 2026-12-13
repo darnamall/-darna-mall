@@ -1487,3 +1487,12 @@ body.seller-fullscreen{overflow-x:hidden!important}
  .seller-workspace-nav button .seller-nav-label{display:block!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;letter-spacing:-.02em}
  .seller-workspace-nav button .seller-order-badge{position:absolute!important;display:flex!important;align-items:center!important;justify-content:center!important;top:2px!important;right:calc(50% - 25px)!important;min-width:18px!important;height:18px!important;padding:0 5px!important;border:2px solid #123d32!important;border-radius:999px!important;background:#e34b52!important;color:#fff!important;font-size:10px!important;font-weight:900!important;line-height:1!important;box-shadow:0 2px 7px #0003!important;transform:none!important;margin:0!important}
 }
+
+/* Seller mobile bar: only settings, orders and conversations */
+@media(max-width:760px){
+ .seller-workspace-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ .seller-workspace-nav #sellerNavHome,.seller-workspace-nav #sellerNavProducts{display:none!important}
+ .seller-workspace-nav button{min-height:56px!important}
+ .seller-workspace-nav button .seller-nav-icon{font-size:16px!important}
+ .seller-workspace-nav button .seller-nav-label{font-size:10px!important}
+}
