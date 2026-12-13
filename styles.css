@@ -1683,3 +1683,38 @@ body:not(.seller-fullscreen) #app.app-shell>main{
 body:not(.seller-fullscreen) #app.app-shell>.site-footer{
   display:flex;
 }
+
+
+/* DARNA MALL — per-store social links */
+.seller-social-settings{
+  display:grid;
+  gap:12px;
+  margin:18px 0;
+  padding:16px;
+  border:1px solid rgba(198,158,69,.24);
+  border-radius:16px;
+  background:rgba(7,47,31,.035);
+}
+.seller-social-settings h3{margin:0;font-size:1rem}
+.seller-social-settings>p{margin:0}
+.store-social-links{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:12px 0 18px;
+}
+.store-social-links a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  border:1px solid rgba(198,158,69,.45);
+  border-radius:50%;
+  color:var(--brand-green,#06452f);
+  background:rgba(198,158,69,.09);
+  font-size:1.25rem;
+  font-weight:800;
+  text-decoration:none;
+}
+.store-social-links a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
