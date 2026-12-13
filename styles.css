@@ -1620,3 +1620,32 @@ body.seller-fullscreen .seller-workspace-main{
   overflow:visible!important;
   touch-action:auto!important;
 }
+
+/* Main customer app: restore ordinary one-finger vertical page scrolling */
+html{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  touch-action:pan-y!important;
+}
+body:not(.seller-fullscreen){
+  position:relative!important;
+  height:auto!important;
+  min-height:100dvh!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  touch-action:pan-y!important;
+}
+body:not(.seller-fullscreen) #app,
+body:not(.seller-fullscreen) #app>main{
+  height:auto!important;
+  min-height:100dvh!important;
+  overflow-x:hidden!important;
+  overflow-y:visible!important;
+  touch-action:pan-y!important;
+}
+body:not(.seller-fullscreen) .app-shell{
+  overflow:visible!important;
+  touch-action:pan-y!important;
+}
