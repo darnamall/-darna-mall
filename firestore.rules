@@ -16,7 +16,7 @@ service cloud.firestore {
         && permission in get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.permissions;
     }
     function validStore(data, uid) {
-      return data.keys().hasOnly(['store','owner','category','city','description','imageUrl','published','approved','ownerUid','createdAt','updatedAt','storeType','specialties','serviceModes','leadTime','capacity'])
+      return data.keys().hasOnly(['store','owner','category','city','description','imageUrl','published','approved','ownerUid','createdAt','updatedAt','storeType','specialties','serviceModes','leadTime','capacity','facebookUrl','instagramUrl','tiktokUrl'])
         && data.ownerUid == uid
         && data.store is string && data.store.size() > 0 && data.store.size() <= 50
         && data.owner is string && data.owner.size() <= 60
@@ -26,6 +26,9 @@ service cloud.firestore {
         && (!data.keys().hasAny(['serviceModes']) || (data.serviceModes is string && data.serviceModes.size() <= 180))
         && (!data.keys().hasAny(['leadTime']) || (data.leadTime is string && data.leadTime.size() <= 80))
         && (!data.keys().hasAny(['capacity']) || data.capacity == null || (data.capacity is int && data.capacity >= 1 && data.capacity <= 5000))
+        && (!data.keys().hasAny(['facebookUrl']) || (data.facebookUrl is string && data.facebookUrl.size() <= 300 && (data.facebookUrl == '' || data.facebookUrl.matches('https://(www[.])?(facebook[.]com|m[.]facebook[.]com|fb[.]com|fb[.]me)/.*'))))
+        && (!data.keys().hasAny(['instagramUrl']) || (data.instagramUrl is string && data.instagramUrl.size() <= 300 && (data.instagramUrl == '' || data.instagramUrl.matches('https://(www[.])?instagram[.]com/.*'))))
+        && (!data.keys().hasAny(['tiktokUrl']) || (data.tiktokUrl is string && data.tiktokUrl.size() <= 300 && (data.tiktokUrl == '' || data.tiktokUrl.matches('https://(www[.])?(tiktok[.]com|vm[.]tiktok[.]com)/.*')))
         && data.city is string && data.city.size() <= 50
         && data.description is string && data.description.size() <= 240
         && (!data.keys().hasAny(['imageUrl']) || (data.imageUrl is string && (data.imageUrl == '' || data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))))
