@@ -1500,3 +1500,41 @@ body.seller-fullscreen{overflow-x:hidden!important}
 .product-detail-description,.product-detail-sizes{margin:14px 0;padding:13px 14px;border:1px solid #e2e9e2;border-radius:13px;background:#f7faf7}
 .product-detail-description h3,.product-detail-sizes h3{margin:0 0 7px;color:#173d32;font-size:14px;font-weight:850}
 .product-detail-description p,.product-detail-sizes p{margin:0;color:#596b60;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Correct mobile page gestures: vertical scrolling and pinch zoom stay enabled */
+html,body{
+ max-width:100%;
+ overflow-x:hidden!important;
+}
+body.seller-fullscreen{
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ touch-action:pan-y pinch-zoom;
+}
+body.seller-fullscreen .view-layer{
+ position:fixed;
+ inset:0;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-y pinch-zoom;
+}
+body.seller-fullscreen .view-panel{
+ height:auto!important;
+ min-height:100dvh!important;
+ max-height:none!important;
+ overflow:visible!important;
+ touch-action:pan-y pinch-zoom;
+}
+body.seller-fullscreen .seller-workspace,
+body.seller-fullscreen .seller-workspace-main{
+ overflow-x:clip!important;
+ overflow-y:visible!important;
+ touch-action:pan-y pinch-zoom;
+}
+@media(max-width:760px){
+ body.seller-fullscreen .view-panel{
+  padding-bottom:calc(90px + env(safe-area-inset-bottom))!important;
+ }
+}
