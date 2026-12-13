@@ -1547,3 +1547,33 @@ body.seller-fullscreen .seller-workspace,
 body.seller-fullscreen .seller-workspace-main{
  touch-action:pan-y!important;
 }
+
+/* Seller studio: native one-finger vertical scrolling */
+body.seller-fullscreen{
+  overflow:hidden!important;
+  overflow-x:hidden!important;
+}
+body.seller-fullscreen .view-layer{
+  position:fixed!important;
+  inset:0!important;
+  display:block!important;
+  overflow:hidden!important;
+  padding:0!important;
+  touch-action:auto!important;
+}
+body.seller-fullscreen .view-panel{
+  width:100%!important;
+  height:100dvh!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y!important;
+}
+body.seller-fullscreen .seller-workspace,
+body.seller-fullscreen .seller-workspace-main{
+  overflow:visible!important;
+  touch-action:auto!important;
+}
