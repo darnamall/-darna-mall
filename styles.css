@@ -1328,3 +1328,80 @@ html,body{overscroll-behavior-y:none}
 /* DARNA LIVE — keep the tap counter visible for both seller and viewers */
 .live-live-pill{flex:0 0 auto;min-width:max-content;white-space:nowrap;overflow:visible}
 .live-live-pill .live-tap-counter{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;min-width:34px;padding:2px 5px;border-radius:12px;background:#ffffff26;color:#fff!important;font-size:11px;font-weight:900;line-height:1.3;white-space:nowrap;visibility:visible!important;opacity:1!important}
+
+
+/* DARNA MALL — redesigned responsive seller studio */
+body.seller-fullscreen .view-panel{padding:0!important;background:#f5f7f3}
+body.dark-mode.seller-fullscreen .view-panel{background:#111c17}
+body.seller-fullscreen #viewContent{width:100%;max-width:none;margin:0;padding:0}
+body.seller-fullscreen .view-close{top:14px;right:16px;background:#ffffffdf;color:#163c30;border:1px solid #dce6dd}
+body.rtl.seller-fullscreen .view-close{right:auto;left:16px}
+.seller-workspace{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100dvh;color:#173d32}
+.seller-sidebar{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;padding:25px 15px 18px;background:#123d32;color:#fff}
+.seller-brand{display:flex;align-items:center;gap:10px;padding:0 9px 25px;border-bottom:1px solid #ffffff20}
+.seller-brand>b{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#e5c77e;color:#123d32;font-size:22px}
+.seller-brand>span{display:grid;font-size:14px;font-weight:900;letter-spacing:.13em}
+.seller-brand small{font-size:8px;color:#c6d5cb;letter-spacing:.13em}
+.seller-side-store{display:grid;gap:5px;margin:20px 0;padding:13px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0d}
+.seller-side-store strong{font-size:12px;overflow-wrap:anywhere}
+.seller-side-store small{font-size:10px;color:#c6d5cb}
+.seller-workspace-nav{display:grid;gap:6px}
+.seller-workspace-nav button,.seller-sidebar-settings{display:flex;align-items:center;gap:10px;width:100%;min-height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#eaf1eb;text-align:left;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.seller-workspace-nav button.active,.seller-workspace-nav button:hover,.seller-sidebar-settings:hover{background:#ffffff1c}
+.seller-workspace-nav button b{margin-left:auto;padding:3px 7px;border-radius:12px;background:#e5c77e;color:#173d32;font-size:10px}
+.seller-sidebar-settings{margin-top:18px}
+.seller-workspace-main{min-width:0;padding:32px clamp(16px,4vw,48px) 52px}
+.seller-workspace-top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1100px;margin:0 auto 23px}
+.seller-workspace-top .eyebrow{margin:0;color:#84968a;font-size:9px;font-weight:900;letter-spacing:.14em}
+.seller-workspace-top h2{margin:7px 0 4px;color:#173d32;font-size:clamp(24px,3vw,34px)}
+.seller-workspace-top .view-subtitle{margin:0;color:#78877d;font-size:11px}
+.seller-add-top{flex:0 0 auto;padding:12px 15px;border:0;border-radius:11px;background:#123d32;color:#fff;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
+.seller-welcome-card{max-width:1100px;margin:0 auto 18px;padding:24px 26px;border-radius:18px;background:linear-gradient(112deg,#123d32,#245b48 70%,#557b5b);color:#fff;box-shadow:0 12px 28px #123d3218}
+.seller-welcome-card small{color:#f0d58c;font-size:8px;font-weight:900;letter-spacing:.16em}
+.seller-welcome-card h3{margin:12px 0 6px;font-size:clamp(19px,2.4vw,25px)}
+.seller-welcome-card p{margin:0;color:#d5e2d8;font-size:11px;line-height:1.7}
+.seller-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1100px;margin:0 auto 18px}
+.seller-metrics article{display:grid;gap:7px;padding:17px;border:1px solid #e2e9e1;border-radius:14px;background:#fff}
+.seller-metrics article>span{color:#75847a;font-size:10px;font-weight:700}
+.seller-metrics article>strong{color:#173d32;font-size:27px;font-weight:900}
+.seller-metrics article>strong.seller-status-value{font-size:17px}
+.seller-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;max-width:1100px;margin:0 auto 25px}
+.seller-quick-actions button{display:grid;justify-items:start;gap:7px;padding:15px;border:1px solid #e2e9e1;border-radius:14px;background:#fff;color:#173d32;text-align:left;cursor:pointer}
+.seller-quick-actions strong{font-size:11px}
+.seller-quick-actions small{color:#89968d;font-size:9px;line-height:1.5}
+.seller-products-section{max-width:1100px;margin:0 auto;scroll-margin-top:18px}
+.seller-products-section .seller-products-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 13px}
+.seller-products-head h3{margin:0;color:#173d32;font-size:18px}
+.seller-products-section .seller-product-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:0}
+.seller-products-section .seller-product-row{background:#fff;border-color:#e2e9e1}
+body.dark-mode.seller-fullscreen .seller-workspace-main{background:#111c17}
+body.dark-mode.seller-fullscreen .seller-workspace-top h2,body.dark-mode.seller-fullscreen .seller-products-head h3{color:#e6eee7}
+body.dark-mode.seller-fullscreen .seller-metrics article,body.dark-mode.seller-fullscreen .seller-quick-actions button,body.dark-mode.seller-fullscreen .seller-products-section .seller-product-row{background:#1b2922;border-color:#304138;color:#e6eee7}
+body.dark-mode.seller-fullscreen .seller-metrics article>strong{color:#e6eee7}
+body.rtl .seller-workspace{direction:rtl}
+body.rtl .seller-workspace-nav button,body.rtl .seller-sidebar-settings,body.rtl .seller-quick-actions button{text-align:right}
+body.rtl .seller-workspace-nav button b{margin-left:0;margin-right:auto}
+@media(max-width:760px){
+ .seller-workspace{grid-template-columns:1fr}
+ .seller-sidebar{position:fixed;z-index:4;top:auto;bottom:0;left:0;right:0;height:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #ffffff25}
+ .seller-brand,.seller-side-store,.seller-sidebar-settings{display:none}
+ .seller-workspace-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ .seller-workspace-nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:4px 1px;text-align:center;font-size:9px;white-space:nowrap}
+ .seller-workspace-nav button b{position:absolute;transform:translate(13px,-11px);padding:2px 5px;font-size:8px}
+ .seller-workspace-main{padding:23px 13px calc(76px + env(safe-area-inset-bottom))}
+ .seller-workspace-top{align-items:flex-start;margin-bottom:16px}
+ .seller-workspace-top h2{font-size:24px}
+ .seller-add-top{padding:10px 11px;font-size:10px}
+ .seller-welcome-card{padding:19px;border-radius:16px}
+ .seller-metrics{gap:7px}
+ .seller-metrics article{gap:5px;padding:11px 9px}
+ .seller-metrics article>span{font-size:9px}
+ .seller-metrics article>strong{font-size:22px}
+ .seller-metrics article>strong.seller-status-value{font-size:12px}
+ .seller-quick-actions{gap:7px;margin-bottom:21px}
+ .seller-quick-actions button{padding:11px 8px;gap:6px}
+ .seller-quick-actions strong{font-size:9px}
+ .seller-quick-actions small{font-size:8px}
+ .seller-products-section .seller-product-list{grid-template-columns:1fr}
+}
+@media(max-width:360px){.seller-metrics article{padding:9px 6px}.seller-metrics article>strong{font-size:19px}.seller-quick-actions small{display:none}}
