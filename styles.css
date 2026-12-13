@@ -1350,6 +1350,8 @@ body.rtl.seller-fullscreen .view-close{right:auto;left:16px}
 .seller-workspace-nav button.active,.seller-workspace-nav button:hover,.seller-sidebar-settings:hover{background:#ffffff1c}
 .seller-workspace-nav button b{margin-left:auto;padding:3px 7px;border-radius:12px;background:#e5c77e;color:#173d32;font-size:10px}
 .seller-sidebar-settings{margin-top:18px}
+.seller-sidebar-footer{display:grid;gap:4px;margin-top:auto;padding:15px 10px 2px;border-top:1px solid #ffffff20;color:#e8efe9;font-size:11px;font-weight:800}
+.seller-sidebar-footer small{color:#bdcec2;font-size:9px;font-weight:500}
 .seller-workspace-main{min-width:0;padding:32px clamp(16px,4vw,48px) 52px}
 .seller-workspace-top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1100px;margin:0 auto 23px}
 .seller-workspace-top .eyebrow{margin:0;color:#84968a;font-size:9px;font-weight:900;letter-spacing:.14em}
@@ -1384,9 +1386,9 @@ body.rtl .seller-workspace-nav button b{margin-left:0;margin-right:auto}
 @media(max-width:760px){
  .seller-workspace{grid-template-columns:1fr}
  .seller-sidebar{position:fixed;z-index:4;top:auto;bottom:0;left:0;right:0;height:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #ffffff25}
- .seller-brand,.seller-side-store,.seller-sidebar-settings{display:none}
- .seller-workspace-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
- .seller-workspace-nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:4px 1px;text-align:center;font-size:9px;white-space:nowrap}
+ .seller-brand,.seller-side-store,.seller-sidebar-settings,.seller-sidebar-footer{display:none}
+ .seller-workspace-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+ .seller-workspace-nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:4px 1px;text-align:center;font-size:8px;white-space:nowrap}
  .seller-workspace-nav button b{position:absolute;transform:translate(13px,-11px);padding:2px 5px;font-size:8px}
  .seller-workspace-main{padding:23px 13px calc(76px + env(safe-area-inset-bottom))}
  .seller-workspace-top{align-items:flex-start;margin-bottom:16px}
