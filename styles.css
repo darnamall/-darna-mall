@@ -1649,3 +1649,37 @@ body:not(.seller-fullscreen) .app-shell{
   overflow:visible!important;
   touch-action:pan-y!important;
 }
+
+/* Customer application scroll viewport — reliable single-finger scrolling */
+html,body{
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  overflow:hidden!important;
+}
+body:not(.seller-fullscreen) #app.app-shell{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100dvh!important;
+  min-height:0!important;
+  max-height:100dvh!important;
+  margin:0 auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  padding-bottom:calc(132px + env(safe-area-inset-bottom))!important;
+}
+body:not(.seller-fullscreen) #app.app-shell>main{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  touch-action:pan-y!important;
+}
+body:not(.seller-fullscreen) #app.app-shell>.site-footer{
+  display:flex;
+}
