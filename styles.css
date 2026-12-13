@@ -1538,3 +1538,12 @@ body.seller-fullscreen .seller-workspace-main{
   padding-bottom:calc(90px + env(safe-area-inset-bottom))!important;
  }
 }
+
+/* Natural one-finger vertical scrolling only; disable pinch zoom */
+body.seller-fullscreen,
+body.seller-fullscreen .view-layer,
+body.seller-fullscreen .view-panel,
+body.seller-fullscreen .seller-workspace,
+body.seller-fullscreen .seller-workspace-main{
+ touch-action:pan-y!important;
+}
