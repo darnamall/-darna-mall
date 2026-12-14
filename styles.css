@@ -1848,3 +1848,9 @@ body.dark-mode .my-profile-section-head h3,body.dark-mode .my-profile-edit-form 
 .live-page.live-choosing-store .live-store-choice-copy strong,.live-page.live-choosing-store .live-store-choice-copy small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .live-page.live-choosing-store .live-store-picker-cancel{width:100%;max-width:100%}
 @media(max-width:560px){.live-page.live-choosing-store{padding:14px 12px 24px}}
+
+/* DARNA LIVE broadcaster follow control */
+.live-follow-owner{align-self:center;flex:0 0 auto;border:1px solid rgba(214,180,104,.65);border-radius:999px;background:rgba(18,61,50,.92);color:#fff;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.18)}
+.live-follow-owner[hidden]{display:none}
+.live-follow-owner:disabled{opacity:.55;cursor:wait}
+.live-fullscreen-title{min-width:0}
