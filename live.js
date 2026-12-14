@@ -21,7 +21,7 @@ async function refresh(){
  try{
   const [stores,data]=await Promise.all([auth().listPublicStores(),request('/api/live/rooms')]);
   const rooms=new Map((data.rooms||[]).map(x=>[String(x.name).replace(/^darna-/,''),x]));
-  const seenOwners=new Set();const live=stores.filter(s=>{const owner=String(s.ownerUid||s.id);if(!rooms.has(owner)||seenOwners.has(owner))return false;seenOwners.add(owner);return true;});
+  const seenOwners=new Set();const live=[...stores].sort((a,b)=>String(a.id).localeCompare(String(b.id))).filter(s=>{const owner=String(s.ownerUid||s.id);if(!rooms.has(owner)||seenOwners.has(owner))return false;seenOwners.add(owner);return true;});
   $('#liveCount').textContent=live.length+' LIVE';
   const owned=await auth().listOwnerStores(auth().getUser()?.uid);const own=(owned||[]).some(s=>s&&s.published===true);
   $('#liveControls').innerHTML=own?'<button type="button" class="primary-action live-start-btn" id="liveStart">● '+tr('ابدأ البث المباشر','Démarrer mon live')+'</button>':'';
@@ -147,7 +147,7 @@ async function start(){
  try{
   const current=await user();
   const owned=await auth().listOwnerStores(current.uid);
-  const available=(owned||[]).filter(s=>s&&s.published===true);
+  const available=(owned||[]).filter(s=>s&&s.published===true).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   if(!available.length)throw Error(tr('لا يوجد لديك متجر منشور. أنشئ متجراً وانشره أولاً.','Vous n’avez aucune boutique publiée. Créez et publiez une boutique avant de démarrer.'));
   const anchor=available[0];
   const controls=$('#liveControls');if(!controls)throw Error('live-controls-unavailable');
