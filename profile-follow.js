@@ -8,7 +8,7 @@ async function showProfile(uid){
  const A=window.DarnaAuth;if(!A)return;
  openLayer('<p class="eyebrow">DARNA MALL · PROFILE</p><h2 id="viewTitle">'+(ar()?"الملف الشخصي":"Profil public")+'</h2><p class="view-subtitle">'+(ar()?"جاري تحميل الملف والمتاجر…":"Chargement du profil et des boutiques…")+'</p>');
  try{
-  const [p,stats,following,stores]=await Promise.all([A.getPublicProfile(uid),A.getFollowStats(uid),A.isFollowingOwner(uid),A.listOwnerStores(uid)]);
+  const [p,stats,following,stores]=await Promise.all([A.getPublicProfile(uid),A.getFollowStats(uid),A.getUser()?A.isFollowingOwner(uid):false,A.listOwnerStores(uid)]);
   const name=p?.name||p?.displayName||(ar()?"صاحب المشروع":"Créateur DARNA");
   const own=A.getUser()?.uid===uid;
   const cards=stores.map(s=>'<button class="owner-store-card" type="button" data-profile-store="'+safe(s.id)+'">'+(s.imageUrl?'<img src="'+safe(s.imageUrl)+'" alt="">':'<span class="owner-store-placeholder">✦</span>')+'<span><strong>'+safe(s.store)+'</strong><small>'+safe(s.category||"")+' · '+safe(s.city||"")+'</small></span><b>↗</b></button>').join("");
