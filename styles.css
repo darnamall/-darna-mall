@@ -1718,3 +1718,6 @@ body:not(.seller-fullscreen) #app.app-shell>.site-footer{
   text-decoration:none;
 }
 .store-social-links a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* DARNA MALL — price negotiation */
+.price-offer-form{display:grid;gap:11px;margin-top:18px}.price-offer-form label{font-size:13px;font-weight:800;color:var(--green)}.price-offer-form input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#fff;color:var(--ink)}.price-offer-card{border-inline-start:3px solid #b99a60}.price-offer-kicker{font-size:10px;font-weight:900;letter-spacing:.08em;color:#9b7a43}.orders-subheading{margin:22px 0 10px;color:var(--green);font-size:15px}.offer-agreed{display:block;padding:10px;border-radius:10px;background:#e8f3eb;color:#17603e;font-weight:800;font-size:13px}
