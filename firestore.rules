@@ -236,17 +236,20 @@ service cloud.firestore {
           && (!data.keys().hasAny(['liveStats']) || validLiveStats(data.liveStats))
           && (!data.keys().hasAny(['commentsEnabled']) || data.commentsEnabled is bool)
           && (!data.active || (
-            data.productId is string
+            data.productStoreId is string
+            && isStoreOwner(data.productStoreId)
+            && get(/databases/$(database)/documents/stores/$(data.productStoreId)).data.ownerUid == get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid
+            && data.productId is string
             && data.productId.size() > 0
             && data.productId.size() <= 128
             && exists(/databases/$(database)/documents/stores/$(data.productStoreId)/products/$(data.productId))
             && data.productName is string
             && data.productName.size() > 0
             && data.productName.size() <= 70
-            && data.productName == get(/databases/$(database)/documents/stores/$(storeId)/products/$(data.productId)).data.name
+            && data.productName == get(/databases/$(database)/documents/stores/$(data.productStoreId)/products/$(data.productId)).data.name
             && data.price is number
             && data.price > 0
-            && data.price == get(/databases/$(database)/documents/stores/$(storeId)/products/$(data.productId)).data.price
+            && data.price == get(/databases/$(database)/documents/stores/$(data.productStoreId)/products/$(data.productId)).data.price
             && (!data.keys().hasAny(['discountPrice']) || data.discountPrice == null || (data.discountPrice is number && data.discountPrice >= 0))
             && data.imageUrl is string
             && (data.imageUrl == '' || data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
@@ -272,7 +275,7 @@ service cloud.firestore {
         && isStoreOwner(storeId)
         && publicLiveStore()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
+          'storeId','active','productStoreId','productId','productName','price','discountPrice','imageUrl','updatedAt',
           'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats','commentsEnabled'
         ])
         && validLiveRoot(request.resource.data);
