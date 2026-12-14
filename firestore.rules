@@ -2,6 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function isStoreOwner(storeId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/stores/$(storeId))
+        && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid;
+    }
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
@@ -60,7 +65,7 @@ service cloud.firestore {
     function validOrder(data) {
       return data.keys().hasOnly(['storeId','sellerUid','storeName','customerName','customerPhone','address','deliveryMethod','deliveryFee','items','subtotal','total','note','paymentMethod','customerUid','status','createdAt','updatedAt'])
         && data.storeId is string && data.storeId.size() > 0
-        && data.sellerUid == data.storeId
+        && data.sellerUid is string && data.sellerUid.size() > 0
         && data.storeName is string && data.storeName.size() <= 70
         && data.customerUid == request.auth.uid
         && data.customerName is string && data.customerName.size() > 0 && data.customerName.size() <= 80
@@ -171,15 +176,16 @@ service cloud.firestore {
     }
     match /stores/{storeId} {
       // Owners must be able to GET their own store document even before it exists, so first-time store creation can proceed.
-      allow get: if (signedIn() && storeId == request.auth.uid) || isAdmin() || resource.data.published == true;
-      // Public store discovery is limited to published stores.
-      allow list: if isAdmin() || resource.data.published == true;
-      allow create: if signedIn() && storeId == request.auth.uid && validStore(request.resource.data, request.auth.uid)
+      allow get: if (signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)) || isAdmin() || resource.data.published == true;
+      // Owners can list all their own stores; public queries see published stores only.
+      allow list: if isAdmin() || resource.data.published == true || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && validStore(request.resource.data, request.auth.uid)
         && request.resource.data.createdAt is timestamp;
-      allow update: if signedIn() && storeId == request.auth.uid && validStore(request.resource.data, request.auth.uid);
-      allow delete: if signedIn() && storeId == request.auth.uid;
+      allow update: if signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)
+        && validStore(request.resource.data, request.auth.uid);
+      allow delete: if signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid);
       match /private/{contactId} {
-        allow read, create, update, delete: if signedIn() && request.auth.uid == storeId && contactId == 'contact';
+        allow read, create, update, delete: if signedIn() && isStoreOwner(storeId) && contactId == 'contact';
       }
       match /ratings/{userId} {
         allow read: if true;
@@ -191,12 +197,12 @@ service cloud.firestore {
         allow delete: if signedIn() && request.auth.uid == userId && request.auth.uid != storeId;
       }
       match /products/{productId} {
-        allow read: if (signedIn() && storeId == request.auth.uid)
+        allow read: if (signedIn() && isStoreOwner(storeId))
           || get(/databases/$(database)/documents/stores/$(storeId)).data.published == true || isAdmin();
-        allow create: if signedIn() && storeId == request.auth.uid && validProduct(request.resource.data)
+        allow create: if signedIn() && isStoreOwner(storeId) && validProduct(request.resource.data)
           && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
-        allow update: if signedIn() && storeId == request.auth.uid && validProduct(request.resource.data);
-        allow delete: if signedIn() && storeId == request.auth.uid;
+        allow update: if signedIn() && isStoreOwner(storeId) && validProduct(request.resource.data);
+        allow delete: if signedIn() && isStoreOwner(storeId);
       }
     }
     // DARNA LIVE — one root document per store, isolated data per session.
