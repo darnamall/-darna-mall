@@ -21,7 +21,7 @@ async function refresh(){
  try{
   const [stores,data]=await Promise.all([auth().listPublicStores(),request('/api/live/rooms')]);
   const rooms=new Map((data.rooms||[]).map(x=>[String(x.name).replace(/^darna-/,''),x]));
-  const live=stores.filter(s=>rooms.has(s.id));
+  const seenOwners=new Set();const live=stores.filter(s=>{const owner=String(s.ownerUid||s.id);if(!rooms.has(owner)||seenOwners.has(owner))return false;seenOwners.add(owner);return true;});
   $('#liveCount').textContent=live.length+' LIVE';
   const owned=await auth().listOwnerStores(auth().getUser()?.uid);const own=(owned||[]).some(s=>s&&s.published===true);
   $('#liveControls').innerHTML=own?'<button type="button" class="primary-action live-start-btn" id="liveStart">● '+tr('ابدأ البث المباشر','Démarrer mon live')+'</button>':'';
@@ -47,6 +47,7 @@ function roomScreen(s,r){
 async function waitFor(promise,ms,message){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})])}finally{clearTimeout(timer)}}
 async function connect(s,r){
  store=s;role=r;roomScreen(s,r);
+ if(r==='seller'){try{const profile=await auth().getPublicProfile(auth().getUser()?.uid);const title=$('#liveBroadcasterName');if(title)title.textContent=profile?.name||profile?.displayName||auth().getUser()?.displayName||tr('صاحب الحساب','Votre compte')}catch(error){console.warn('Live host profile:',error)}}
  if(r==='viewer'){
   const ownerUid=String(s.ownerUid||s.id||'');const followButton=$('#liveFollowOwner');
   if(ownerUid&&ownerUid!==auth().getUser()?.uid&&followButton){try{
@@ -146,15 +147,10 @@ async function start(){
   const owned=await auth().listOwnerStores(current.uid);
   const available=(owned||[]).filter(s=>s&&s.published===true);
   if(!available.length)throw Error(tr('لا يوجد لديك متجر منشور. أنشئ متجراً وانشره أولاً.','Vous n’avez aucune boutique publiée. Créez et publiez une boutique avant de démarrer.'));
+  const anchor=available[0];
   const controls=$('#liveControls');if(!controls)throw Error('live-controls-unavailable');
-  document.querySelector('.live-page')?.classList.add('live-choosing-store');
-  controls.innerHTML='<section class="live-store-picker"><div class="live-store-picker-heading"><strong>'+tr('اختر المتجر الذي سيبث','Choisissez la boutique qui va diffuser')+'</strong><small>'+tr('سيظهر البث باسم المتجر الذي تختاره.','Le live sera associé à la boutique sélectionnée.')+'</small></div><div class="live-store-picker-list">'+available.map(s=>'<button type="button" class="live-store-choice" data-live-store="'+safe(s.id)+'"><span class="live-store-choice-image">'+(s.imageUrl?'<img src="'+safe(s.imageUrl)+'" alt="">':'✦')+'</span><span class="live-store-choice-copy"><strong>'+safe(s.store||s.owner||tr('متجري','Ma boutique'))+'</strong><small>'+safe(s.category||'')+(s.city?' · '+safe(s.city):'')+'</small></span><span class="live-store-choice-arrow">›</span></button>').join('')+'</div><button type="button" class="secondary-action live-store-picker-cancel" id="liveStorePickerCancel">'+tr('إلغاء','Annuler')+'</button></section>';
-  controls.querySelectorAll('[data-live-store]').forEach(button=>button.addEventListener('click',()=>{
-   const selected=available.find(s=>s.id===button.dataset.liveStore);if(!selected)return;
-   controls.innerHTML='<div class="live-starting-store">'+tr('جاري تجهيز البث من متجر: ','Préparation du live pour : ')+'<strong>'+safe(selected.store||selected.owner||'DARNA MALL')+'</strong></div>';
-   connect(selected,'seller');
-  }));
-  $('#liveStorePickerCancel')?.addEventListener('click',()=>{document.querySelector('.live-page')?.classList.remove('live-choosing-store');refresh()});
+  controls.innerHTML='<div class="live-starting-store">'+tr('جاري تجهيز بث حسابك…','Préparation de votre live…')+'</div>';
+  connect({...anchor,broadcasterUid:current.uid},'seller');
  }catch(e){notify(e)}
 }
 async function watch(id,s){try{await user();await connect(s||{id,store:'DARNA LIVE'},'viewer')}catch(e){notify(e);await openPage()}}
