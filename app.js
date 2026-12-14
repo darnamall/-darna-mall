@@ -349,8 +349,35 @@ function openChatConversation(id,title){
  $('#chatSendForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,input=form.elements.message,text=input.value.trim();if(!text)return;const button=form.querySelector('button');button.disabled=true;try{await window.DarnaAuth.sendChatMessage(id,text);input.value=''}catch(error){notice((lang==='ar'?'تعذر إرسال الرسالة: ':'Échec de l’envoi : ')+(error.message||''))}finally{button.disabled=false;input.focus()}});
 }
 
-$('#storeNav').addEventListener('click',openSellerSpace);
-$('#sellerBtn').addEventListener('click',openSellerSpace);
+async function openMyProfile(){
+ const auth=window.DarnaAuth,user=auth?.getUser();
+ if(!user){requireLogin(openMyProfile);return}
+ sellerSubView=false;
+ showSellerView('<div class="my-profile-loading"><span class="eyebrow">DARNA MALL · MY PROFILE</span><h2 id="viewTitle">'+(lang==='ar'?'ملفي الشخصي':'My Profile')+'</h2><p>'+(lang==='ar'?'جاري تحميل ملفك ومتاجرك…':'Chargement de votre profil et de vos boutiques…')+'</p></div>');
+ try{
+  const [publicProfile,userProfile,stats,stores,currentStore]=await Promise.all([
+   auth.getPublicProfile(user.uid),auth.getUserProfile(),auth.getFollowStats(user.uid),auth.listOwnerStores(user.uid),auth.getMyStore()
+  ]);
+  const profile=publicProfile||{},displayName=profile.name||userProfile?.name||user.displayName||'';
+  const allStores=[...stores];
+  if(currentStore&&!allStores.some(s=>s.id===currentStore.id))allStores.unshift(currentStore);
+  const storeCards=allStores.map(s=>'<button class="my-profile-store-card" type="button" data-my-profile-store="'+safeText(s.id)+'"><span class="my-profile-store-image">'+(s.imageUrl?'<img src="'+safeText(s.imageUrl)+'" alt="">':'<span>✦</span>')+'</span><span class="my-profile-store-info"><strong>'+safeText(s.store||'DARNA MALL')+'</strong><small>'+safeText(s.category||'')+' · '+safeText(s.city||'')+'</small></span><b>↗</b></button>').join('');
+  const editForm='<form id="myProfileEditForm" class="my-profile-edit-form"><h3>'+(lang==='ar'?'تعديل الملف الشخصي':'Modifier le profil')+'</h3><label>'+(lang==='ar'?'الاسم الظاهر':'Nom affiché')+'<input name="name" required maxlength="80" value="'+safeText(displayName)+'"></label><label>'+(lang==='ar'?'اسم المستخدم':'Nom d’utilisateur')+'<input name="username" maxlength="24" placeholder="username" value="'+safeText(profile.username||'')+'"></label><label>'+(lang==='ar'?'نبذة عنك':'Bio')+'<textarea name="bio" maxlength="240" rows="3">'+safeText(profile.bio||'')+'</textarea></label><button class="primary-action" type="submit">'+(lang==='ar'?'حفظ التعديلات':'Enregistrer')+'</button></form>';
+  showSellerView('<section class="my-profile-page"><div class="my-profile-cover"><span>DARNA MALL · COMMUNITY</span></div><div class="my-profile-identity"><div class="my-profile-avatar">'+(profile.photoURL||user.photoURL?'<img src="'+safeText(profile.photoURL||user.photoURL)+'" alt="">':'<span>✦</span>')+'</div><div class="my-profile-identity-copy"><h2 id="viewTitle">'+safeText(displayName|| (lang==='ar'?'مستخدم دارنا مول':'DARNA MALL member'))+'</h2><p>@'+safeText(profile.username||'darna-member')+'</p></div><button id="myProfileEditToggle" class="my-profile-edit-toggle" type="button">'+(lang==='ar'?'تعديل الملف':'Modifier')+'</button></div><p class="my-profile-bio">'+safeText(profile.bio|| (lang==='ar'?'أهلاً بك في مجتمع دارنا مول.':'Bienvenue dans la communauté DARNA MALL.'))+'</p><div class="my-profile-stats"><div><strong>'+stats.followers+'</strong><span>'+(lang==='ar'?'المتابعون':'Abonnés')+'</span></div><div><strong>'+stats.following+'</strong><span>'+(lang==='ar'?'أتابع':'Abonnements')+'</span></div><div><strong>'+allStores.length+'</strong><span>'+(lang==='ar'?'متاجري':'Boutiques')+'</span></div></div><div id="myProfileEditMount" hidden>'+editForm+'</div><div class="my-profile-section-head"><div><span class="eyebrow">MY BUSINESS</span><h3>'+(lang==='ar'?'متاجري':'Mes boutiques')+'</h3></div><span class="my-profile-store-count">'+allStores.length+'</span></div><div class="my-profile-store-list">'+(storeCards||'<div class="my-profile-empty"><span>✦</span><strong>'+(lang==='ar'?'لم تنشئ متجرك بعد':'Vous n’avez pas encore de boutique')+'</strong><p>'+(lang==='ar'?'ابدأ مشروعك وافتح محلك داخل دارنا مول.':'Lancez votre projet et ouvrez votre boutique sur DARNA MALL.')+'</p></div>')+'</div><div class="my-profile-actions">'+(currentStore?'<button class="primary-action" id="myProfileManageStore" type="button"><span>⌂</span> '+(lang==='ar'?'إدارة متجري':'Gérer ma boutique')+'</button>':'<button class="primary-action" id="myProfileCreateStore" type="button"><span>＋</span> '+(lang==='ar'?'إنشاء متجري الأول':'Créer ma première boutique')+'</button>')+'<button class="secondary-action" id="myProfileOrders" type="button">'+(lang==='ar'?'طلباتي':'Mes commandes')+'</button><button class="secondary-action" id="myProfileAccount" type="button">'+(lang==='ar'?'بيانات الحساب والعنوان':'Coordonnées et adresse')+'</button></div></section>');
+  $('#myProfileEditToggle')?.addEventListener('click',()=>{const mount=$('#myProfileEditMount');mount.hidden=!mount.hidden;$('#myProfileEditToggle').textContent=mount.hidden?(lang==='ar'?'تعديل الملف':'Modifier'):(lang==='ar'?'إغلاق التعديل':'Fermer')});
+  $('#myProfileEditForm')?.addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(e.currentTarget),b=e.currentTarget.querySelector('button[type=submit]');b.disabled=true;try{await auth.saveUserProfile({name:String(d.get('name')||'').trim(),username:String(d.get('username')||'').trim().replace(/^@/,''),bio:String(d.get('bio')||'').trim()});notice(lang==='ar'?'تم تحديث ملفك الشخصي.':'Profil mis à jour.');openMyProfile()}catch(err){notice((lang==='ar'?'تعذر حفظ الملف: ':'Enregistrement impossible : ')+(err.message||''));b.disabled=false}});
+  $('[data-my-profile-store]').forEach(b=>b.addEventListener('click',()=>window.DarnaOpenStore?.(b.dataset.myProfileStore)));
+  $('#myProfileManageStore')?.addEventListener('click',openSellerSpaceAuthenticated);
+  $('#myProfileCreateStore')?.addEventListener('click',openSellerSpaceAuthenticated);
+  $('#myProfileOrders')?.addEventListener('click',()=>openOrdersPage('customer'));
+  $('#myProfileAccount')?.addEventListener('click',openAccountPage);
+ }catch(error){
+  showSellerView('<p class="eyebrow">DARNA MALL · MY PROFILE</p><h2 id="viewTitle">'+(lang==='ar'?'تعذر فتح ملفك الشخصي':'Profil indisponible')+'</h2><p class="view-subtitle">'+safeText(error.message||'Firestore')+'</p><button class="primary-action" id="myProfileRetry" type="button">'+(lang==='ar'?'إعادة المحاولة':'Réessayer')+'</button>');
+  $('#myProfileRetry')?.addEventListener('click',openMyProfile);
+ }
+}
+$('#profileNav').addEventListener('click',openMyProfile);
+$('#sellerBtn').addEventListener('click',openMyProfile);
 
 $('#chatNav').addEventListener('click',()=>requireLogin(openChatPage));
 
@@ -457,7 +484,7 @@ $$('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
  const p=btn.dataset.page,t=translations[lang];
  if(p==='account'){closeDrawer();requireLogin(openAccountPage);return}
  if(p==='orders'){closeDrawer();requireLogin(()=>openOrdersPage('customer'));return}
- if(p==='shop'){closeDrawer();openSellerSpace();return}
+ if(p==='shop'){closeDrawer();openMyProfile();return}
  if(p==='chat'){closeDrawer();requireLogin(openChatPage);return}
  if(p==='support'){closeDrawer();requireLogin(openSupportCenter)}
  if(p==='about')page(t.about,'<div class="about-brand"><img src="./Logodanrnamall.png" alt="DARNA MALL"><h3>'+t.aboutTagline+'</h3><p>'+t.aboutText+'</p><span>'+t.version+' 1.0 · Tunisia</span></div>');
