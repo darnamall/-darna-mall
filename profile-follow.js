@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ar=()=>localStorage.getItem("darna-lang")==="ar";
 function openLayer(content){const host=$("#viewContent"),layer=$("#viewLayer");if(!host||!layer)return;host.innerHTML=content;layer.hidden=false;document.body.classList.add("view-open")}
