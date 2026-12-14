@@ -131,7 +131,22 @@ async function connect(s,r){
   if(stage){stage.innerHTML='<div class="live-stage-placeholder"><strong>'+tr('تعذر بدء البث','Impossible de démarrer le live')+'</strong><p>'+safe(phase)+'<br>'+safe(e?.message||'')+'</p><button class="secondary-action" id="liveBackError" type="button">'+tr('العودة إلى البثوث','Retour aux lives')+'</button></div>';$('#liveBackError').onclick=()=>openPage()}
  }
 }
-async function start(){try{await user();const s=await auth().getMyStore();if(!s||s.published!==true)throw Error(tr('أنشئ متجرك وانشره أولاً','Créez et publiez votre boutique avant de démarrer'));await connect(s,'seller')}catch(e){notify(e)}}
+async function start(){
+ try{
+  const current=await user();
+  const owned=await auth().listOwnerStores(current.uid);
+  const available=(owned||[]).filter(s=>s&&s.published===true);
+  if(!available.length)throw Error(tr('لا يوجد لديك متجر منشور. أنشئ متجراً وانشره أولاً.','Vous n’avez aucune boutique publiée. Créez et publiez une boutique avant de démarrer.'));
+  const controls=$('#liveControls');if(!controls)throw Error('live-controls-unavailable');
+  controls.innerHTML='<section class="live-store-picker"><div class="live-store-picker-heading"><strong>'+tr('اختر المتجر الذي سيبث','Choisissez la boutique qui va diffuser')+'</strong><small>'+tr('سيظهر البث باسم المتجر الذي تختاره.','Le live sera associé à la boutique sélectionnée.')+'</small></div><div class="live-store-picker-list">'+available.map(s=>'<button type="button" class="live-store-choice" data-live-store="'+safe(s.id)+'"><span class="live-store-choice-image">'+(s.imageUrl?'<img src="'+safe(s.imageUrl)+'" alt="">':'✦')+'</span><span class="live-store-choice-copy"><strong>'+safe(s.store||s.owner||tr('متجري','Ma boutique'))+'</strong><small>'+safe(s.category||'')+(s.city?' · '+safe(s.city):'')+'</small></span><span class="live-store-choice-arrow">›</span></button>').join('')+'</div><button type="button" class="secondary-action live-store-picker-cancel" id="liveStorePickerCancel">'+tr('إلغاء','Annuler')+'</button></section>';
+  controls.querySelectorAll('[data-live-store]').forEach(button=>button.addEventListener('click',()=>{
+   const selected=available.find(s=>s.id===button.dataset.liveStore);if(!selected)return;
+   controls.innerHTML='<div class="live-starting-store">'+tr('جاري تجهيز البث من متجر: ','Préparation du live pour : ')+'<strong>'+safe(selected.store||selected.owner||'DARNA MALL')+'</strong></div>';
+   connect(selected,'seller');
+  }));
+  $('#liveStorePickerCancel')?.addEventListener('click',()=>refresh());
+ }catch(e){notify(e)}
+}
 async function watch(id,s){try{await user();await connect(s||{id,store:'DARNA LIVE'},'viewer')}catch(e){notify(e);await openPage()}}
 function setLiveCommentsState(enabled){
  liveCommentsEnabled=enabled!==false;
