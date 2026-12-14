@@ -116,11 +116,13 @@ async function connect(s,r){
    if(r==='viewer'&&p&&p.liveActive===false&&!autoExitHandled){autoExitHandled=true;leave(true).catch(error=>console.warn('Live ended exit:',error))}
   },e=>console.warn('Live product sync:',e));
   if(r==='seller'){
-   liveProducts=await auth().listProducts(s.id);
+   const ownerStores=(await auth().listOwnerStores(auth().getUser()?.uid)).filter(item=>item&&item.published===true);
+   const productGroups=await Promise.all(ownerStores.map(async item=>({store:item,products:await auth().listProducts(item.id)})));
+   liveProducts=productGroups.flatMap(group=>group.products.filter(p=>p.available!==false).map(p=>({...p,storeId:group.store.id,storeName:group.store.store||group.store.owner||'DARNA'})));
    const picker=$('#livePinPicker');
-   if(picker)picker.innerHTML='<div class="live-pin-picker-head">'+tr('اختر منتجاً من متجرك','Choisissez un produit')+'</div>'+liveProducts.filter(p=>p.available!==false).map(p=>'<button type="button" class="live-pin-option" data-pin-product="'+safe(p.id)+'">'+(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="">':'<span>✦</span>')+'<span><b>'+safe(p.name)+'</b><small>'+Number(p.discountPrice||p.price).toFixed(3)+' TND</small></span></button>').join('')+'<button type="button" class="live-unpin-option" id="liveUnpin">'+tr('إزالة المنتج المثبّت','Retirer le produit épinglé')+'</button>';
+   if(picker)picker.innerHTML='<div class="live-pin-picker-head">'+tr('اختر منتجاً من أي متجر تملكه','Choisissez un produit dans vos boutiques')+'</div>'+liveProducts.map(p=>'<button type="button" class="live-pin-option" data-pin-store="'+safe(p.storeId)+'" data-pin-product="'+safe(p.id)+'">'+(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="">':'<span>✦</span>')+'<span><b>'+safe(p.name)+'</b><small>'+safe(p.storeName)+' · '+Number(p.discountPrice||p.price).toFixed(3)+' TND</small></span></button>').join('')+'<button type="button" class="live-unpin-option" id="liveUnpin">'+tr('إزالة المنتج المثبّت','Retirer le produit épinglé')+'</button>';
    $('#livePinOpen')?.addEventListener('click',()=>{picker.hidden=!picker.hidden});
-   picker?.querySelectorAll('[data-pin-product]').forEach(b=>b.addEventListener('click',async()=>{const p=liveProducts.find(x=>x.id===b.dataset.pinProduct);if(!p)return;try{await auth().publishLiveProduct(s.id,p);picker.hidden=true}catch(e){notify(e)}}));
+   picker?.querySelectorAll('[data-pin-product]').forEach(b=>b.addEventListener('click',async()=>{const p=liveProducts.find(x=>x.id===b.dataset.pinProduct&&x.storeId===b.dataset.pinStore);if(!p)return;try{await auth().publishLiveProduct(s.id,p,p.storeId);picker.hidden=true}catch(e){notify(e)}}));
    $('#liveUnpin')?.addEventListener('click',async()=>{try{await auth().clearLiveProduct(s.id);picker.hidden=true}catch(e){notify(e)}});
   }
   if(r==='seller'){
@@ -214,7 +216,7 @@ async function flushLiveTaps(){
  catch(error){liveTapQueue+=batch;console.warn('Live taps write:',error)}
  if(liveTapQueue&&!liveTapTimer)liveTapTimer=setTimeout(()=>{liveTapTimer=null;flushLiveTaps()},700);
 }
-function showPinnedProduct(p){const host=$('#livePinnedProduct');if(!host)return;if(!p?.active){host.hidden=true;host.innerHTML='';return}host.hidden=false;host.innerHTML=(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="">':'<span class="live-pin-placeholder">✦</span>')+'<div><small>'+tr('المنتج المثبّت','PRODUIT À LA UNE')+'</small><strong>'+safe(p.productName)+'</strong><b>'+Number(p.discountPrice||p.price).toFixed(3)+' TND</b></div><button type="button" id="liveOpenPinned">'+tr('عرض المنتج','Voir le produit')+'</button>';$('#liveOpenPinned')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('darna:open-live-product',{detail:{storeId:store?.id,productId:p.productId}})));}
+function showPinnedProduct(p){const host=$('#livePinnedProduct');if(!host)return;if(!p?.active){host.hidden=true;host.innerHTML='';return}host.hidden=false;host.innerHTML=(p.imageUrl?'<img src="'+safe(p.imageUrl)+'" alt="">':'<span class="live-pin-placeholder">✦</span>')+'<div><small>'+tr('المنتج المثبّت','PRODUIT À LA UNE')+'</small><strong>'+safe(p.productName)+'</strong><b>'+Number(p.discountPrice||p.price).toFixed(3)+' TND</b></div><button type="button" id="liveOpenPinned">'+tr('عرض المنتج','Voir le produit')+'</button>';$('#liveOpenPinned')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('darna:open-live-product',{detail:{storeId:p.productStoreId||store?.id,productId:p.productId}})));}
 async function end(){
  const b=$('#liveEnd');if(b)b.disabled=true;
  try{
