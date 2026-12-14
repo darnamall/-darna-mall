@@ -46,11 +46,11 @@ async function ownsStore(storeId){if(!currentUser||!storeId)return false;const s
 async function saveStore(profile,storeId=null){if(!currentUser)throw new Error("auth-required");const targetId=storeId?String(storeId):doc(collection(db,"stores")).id;if(storeId&&!(await ownsStore(targetId)))throw new Error("permission-denied");const ref=doc(db,"stores",targetId);const {phone,...publicProfile}=profile;const data={...publicProfile,category:stableCategory(profile.category),storeType:['classic','traiteur','couture','clothing'].includes(profile.storeType)?profile.storeType:'classic',ownerUid:currentUser.uid,approved:profile.approved===true,published:profile.published!==false,updatedAt:serverTimestamp()};delete data.id;data.phone=deleteField();data.views=deleteField();if(!(await getDoc(ref)).exists())data.createdAt=serverTimestamp();await setDoc(ref,data,{merge:true});if(String(phone||'').trim())await setDoc(doc(db,"stores",targetId,"private","contact"),{phone:String(phone).trim().slice(0,25),updatedAt:serverTimestamp()},{merge:true});return targetId}
 async function deleteMyStore(storeId=null){if(!currentUser)throw new Error("auth-required");const targetId=String(storeId||currentUser.uid);if(!(await ownsStore(targetId)))throw new Error("permission-denied");const products=await getDocs(collection(db,"stores",targetId,"products"));for(const item of products.docs){await removeProduct(targetId,item.id)}await deleteDoc(doc(db,"stores",targetId,"private","contact")).catch(error=>{if(error.code!=="not-found")throw error});await deleteDoc(doc(db,"stores",targetId));return true}
 async function getMyStore(storeId=null){if(!currentUser)return null;const targetId=String(storeId||currentUser.uid);const ref=doc(db,"stores",targetId);const snap=await getDoc(ref);if(!snap.exists())return null;const data=snap.data();if(data.ownerUid!==currentUser.uid&&snap.id!==currentUser.uid)return null;let phone=data.phone||"";try{const contact=await getDoc(doc(db,"stores",targetId,"private","contact"));if(contact.exists())phone=contact.data().phone||phone}catch(error){console.warn("DARNA store contact unavailable:",error)}return{id:snap.id,...data,phone}}
-async function publishLiveProduct(storeId,product){if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");if(!product||!product.id)throw new Error("invalid-product");await setDoc(doc(db,"liveSessions",storeId),{storeId,active:true,productId:String(product.id),productName:String(product.name||"").slice(0,70),price:Number(product.price||0),discountPrice:product.discountPrice==null?null:Number(product.discountPrice),imageUrl:String(product.imageUrl||""),updatedAt:serverTimestamp()},{merge:true});}
-async function clearLiveProduct(storeId){if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");await setDoc(doc(db,"liveSessions",storeId),{storeId,active:false,updatedAt:serverTimestamp()},{merge:true});}
+async function publishLiveProduct(storeId,product){if(!(await ownsStore(storeId)))throw new Error("permission-denied");if(!product||!product.id)throw new Error("invalid-product");await setDoc(doc(db,"liveSessions",storeId),{storeId,active:true,productId:String(product.id),productName:String(product.name||"").slice(0,70),price:Number(product.price||0),discountPrice:product.discountPrice==null?null:Number(product.discountPrice),imageUrl:String(product.imageUrl||""),updatedAt:serverTimestamp()},{merge:true});}
+async function clearLiveProduct(storeId){if(!(await ownsStore(storeId)))throw new Error("permission-denied");await setDoc(doc(db,"liveSessions",storeId),{storeId,active:false,updatedAt:serverTimestamp()},{merge:true});}
 function listenLiveProduct(storeId,callback,onError){return onSnapshot(doc(db,"liveSessions",storeId),snap=>callback(snap.exists()?{id:snap.id,...snap.data()}:null),onError);}
 async function startLiveSession(storeId){
- if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");
+ if(!(await ownsStore(storeId)))throw new Error("permission-denied");
  const sessionId=doc(collection(db,"liveSessions",storeId,"sessions")).id;
  await setDoc(doc(db,"liveSessions",storeId),{
   storeId,active:false,updatedAt:serverTimestamp(),
@@ -63,7 +63,7 @@ async function getLiveSession(storeId){
  return snap.exists()?{id:snap.id,...snap.data()}:null;
 }
 async function finishLiveSession(storeId,sessionId,stats){
- if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");
+ if(!(await ownsStore(storeId)))throw new Error("permission-denied");
  if(!sessionId)throw new Error("live-session-id-required");
  await updateDoc(doc(db,"liveSessions",storeId),{
   liveActive:false,liveEndedAt:serverTimestamp(),liveStats:{
@@ -76,7 +76,7 @@ async function finishLiveSession(storeId,sessionId,stats){
 }
 async function recordLiveTaps(storeId,sessionId,count){
  if(!currentUser)throw new Error("auth-required");
- if(!sessionId||currentUser.uid===storeId)throw new Error("live-taps-viewers-only");
+ if(!sessionId||await ownsStore(storeId))throw new Error("live-taps-viewers-only");
  const amount=Math.floor(Number(count)||0);if(amount<1||amount>20)throw new Error("invalid-live-tap-batch");
  const displayName=String(currentUser.displayName||currentUser.email||"Client").slice(0,60);
  await setDoc(doc(db,"liveSessions",storeId,"sessions",sessionId,"taps",currentUser.uid),{uid:currentUser.uid,displayName,tapCount:increment(amount),updatedAt:serverTimestamp()},{merge:true});
@@ -123,7 +123,7 @@ async function sendLiveComment(storeId,sessionId,text){
  return ref.id;
 }
 async function setLiveCommentsEnabled(storeId,sessionId,enabled){
- if(!currentUser||currentUser.uid!==storeId)throw new Error("permission-denied");
+ if(!(await ownsStore(storeId)))throw new Error("permission-denied");
  if(!sessionId)throw new Error("live-session-id-required");
  const ref=doc(db,"liveSessions",storeId),snap=await getDoc(ref);
  if(!snap.exists()||snap.data().liveActive!==true||snap.data().sessionId!==sessionId)throw new Error("live-session-ended");
