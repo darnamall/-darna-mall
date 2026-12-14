@@ -36,14 +36,37 @@ function requireLogin(action){
 }
 window.addEventListener('darna-auth-changed',e=>{if(e.detail?.user&&pendingProtectedAction){const action=pendingProtectedAction;pendingProtectedAction=null;closeView();action()}});
 let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
-// Play the animated splash only on the first visit, including installed PWA launches.
-const splash=$('#splash'),app=$('#app');
-const seen=localStorage.getItem('darna-splash-seen')==='1';
-function reveal(){app.hidden=false;splash.classList.add('hide');setTimeout(()=>splash.remove(),700)}
-if(seen){splash.remove();app.hidden=false}else{
- const word='DARNA MALL',target=$('#typed-word');let i=0;
- const type=()=>{target.textContent=word.slice(0,i++);if(i<=word.length)setTimeout(type,165)};
- type();setTimeout(()=>{localStorage.setItem('darna-splash-seen','1');reveal()},4200);
+// DARNA MALL temporary pre-launch gate — official opening: 24 Dec 2026, 20:00 Tunisia.
+const splash=$('#splash'),app=$('#app'),launchGate=$('#launchGate');
+const launchTime=Date.UTC(2026,11,24,19,0,0); // 20:00 in Tunisia (UTC+1)
+const testAccessKey='darna-launch-test-access';
+function showAppAfterLaunch(){if(launchGate)launchGate.hidden=true;splash?.remove();app.hidden=false}
+function updateLaunchCountdown(){
+ const remaining=Math.max(0,launchTime-Date.now());
+ const days=Math.floor(remaining/86400000),hours=Math.floor(remaining%86400000/3600000),minutes=Math.floor(remaining%3600000/60000),seconds=Math.floor(remaining%60000/1000);
+ $('#launchDays').textContent=String(days).padStart(2,'0');
+ $('#launchHours').textContent=String(hours).padStart(2,'0');
+ $('#launchMinutes').textContent=String(minutes).padStart(2,'0');
+ $('#launchSeconds').textContent=String(seconds).padStart(2,'0');
+ if(remaining<=0){clearInterval(launchTicker);showAppAfterLaunch()}
+}
+let launchTicker=null;
+if(localStorage.getItem(testAccessKey)==='1'||Date.now()>=launchTime){showAppAfterLaunch()}
+else{
+ splash?.remove();app.hidden=true;launchGate.hidden=false;
+ updateLaunchCountdown();launchTicker=setInterval(updateLaunchCountdown,1000);
+ let logoTaps=0,logoTapReset=null;
+ $('#launchSecretLogo').addEventListener('click',()=>{
+  logoTaps++;clearTimeout(logoTapReset);logoTapReset=setTimeout(()=>logoTaps=0,1600);
+  if(logoTaps>=3){logoTaps=0;$('#launchSecretPanel').hidden=false;$('#launchSecretCode').value='';$('#launchSecretError').textContent='';setTimeout(()=>$('#launchSecretCode').focus(),80)}
+ });
+ $('#launchSecretClose').addEventListener('click',()=>$('#launchSecretPanel').hidden=true);
+ $('#launchSecretForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  if($('#launchSecretCode').value.trim()==='1998'){
+   localStorage.setItem(testAccessKey,'1');clearInterval(launchTicker);showAppAfterLaunch();
+  }else{$('#launchSecretError').textContent='الرمز غير صحيح، حاول مرة أخرى.';$('#launchSecretCode').select()}
+ });
 }
 
 function categoryKey(value){const v=String(value||'').trim().toLocaleLowerCase();if(['food','craft','fashion','local','services'].includes(v))return v;if(/food|cuisine|fait maison|مأكولات|منزلية|حلويات/.test(v))return 'food';if(/craft|artisan|حرف|صناع|خزف/.test(v))return 'craft';if(/fashion|mode|accessoire|أزياء|ملابس|نسيج/.test(v))return 'fashion';if(/local|terroir|محلي|بلدي/.test(v))return 'local';if(/service|خدمات|مناسبات/.test(v))return 'services';return 'other'}
