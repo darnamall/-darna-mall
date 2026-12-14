@@ -382,9 +382,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['sellerUid','storeId','storeName','storeCity','productId','productName','price','discountPrice','imageUrl','category','status','createdAt','updatedAt'])
         && request.resource.data.sellerUid == request.auth.uid
-        && request.resource.data.storeId == request.auth.uid
-        && exists(/databases/$(database)/documents/stores/$(request.auth.uid))
-        && get(/databases/$(database)/documents/stores/$(request.auth.uid)).data.published == true
+        && request.resource.data.storeId is string
+        && isStoreOwner(request.resource.data.storeId)
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
         && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
         && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
         && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
@@ -404,7 +404,7 @@ service cloud.firestore {
         && request.resource.data.decidedAt is timestamp
         && request.resource.data.decidedBy == request.auth.uid
         && request.resource.data.updatedAt is timestamp;
-      allow delete: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid && resource.data.storeId == request.auth.uid);
+      allow delete: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid && isStoreOwner(resource.data.storeId));
     }
     match /priceOffers/{offerId} {
       function validPriceOfferCreate() {
