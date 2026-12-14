@@ -127,11 +127,13 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if (signedIn() && request.auth.uid == userId) || isAdmin() || hasStaffPermission('clients');
       allow create, update: if signedIn() && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['uid','displayName','name','email','photoURL','phone','address','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','displayName','name','email','photoURL','phone','address','username','bio','createdAt','updatedAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
         && (!request.resource.data.keys().hasAny(['phone']) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 25))
-        && (!request.resource.data.keys().hasAny(['address']) || (request.resource.data.address is string && request.resource.data.address.size() <= 240));
+        && (!request.resource.data.keys().hasAny(['address']) || (request.resource.data.address is string && request.resource.data.address.size() <= 240))
+        && (!request.resource.data.keys().hasAny(['username']) || (request.resource.data.username is string && request.resource.data.username.size() <= 24))
+        && (!request.resource.data.keys().hasAny(['bio']) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 240));
       allow delete: if false;
       match /followers/{followerUid} {
         allow read: if true;
