@@ -465,7 +465,7 @@ function closeDrawer(){
   window.scrollTo(0,drawerScrollY);
 }
 $('#menuBtn').addEventListener('click',openDrawer);
-$('#accountQuickBtn').addEventListener('click',()=>requireLogin(openAccountPage));
+$('#accountQuickBtn').addEventListener('click',openMyProfile);
 $('#awardsQuickBtn').addEventListener('click',()=>notice(lang==='ar'?'DARNA AWARDS: المساحة قيد التجهيز.':'DARNA AWARDS : espace en préparation.'));
 function openDarnaLivePage(){if(window.DarnaLive?.openPage){window.DarnaLive.openPage().catch(error=>console.error('DARNA LIVE:',error));return}notice(lang==='ar'?'خدمة البث لم تكتمل بعد. أعد تحميل التطبيق.':'Le service Live est en cours de chargement. Réessayez.');}
 $('#liveNav').addEventListener('click',openDarnaLivePage);
@@ -482,7 +482,7 @@ async function saveNotificationPrefs(){const p={orders:$('#notifOrders').checked
 function page(title,body){closeDrawer();showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">'+title+'</h2>'+body)}
 $$('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
  const p=btn.dataset.page,t=translations[lang];
- if(p==='account'){closeDrawer();requireLogin(openAccountPage);return}
+ if(p==='account'){closeDrawer();openMyProfile();return}
  if(p==='orders'){closeDrawer();requireLogin(()=>openOrdersPage('customer'));return}
  if(p==='shop'){closeDrawer();openMyProfile();return}
  if(p==='chat'){closeDrawer();requireLogin(openChatPage);return}
