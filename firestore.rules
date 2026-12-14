@@ -239,7 +239,7 @@ service cloud.firestore {
             data.productId is string
             && data.productId.size() > 0
             && data.productId.size() <= 128
-            && exists(/databases/$(database)/documents/stores/$(storeId)/products/$(data.productId))
+            && exists(/databases/$(database)/documents/stores/$(data.productStoreId)/products/$(data.productId))
             && data.productName is string
             && data.productName.size() > 0
             && data.productName.size() <= 70
@@ -261,7 +261,7 @@ service cloud.firestore {
         && isStoreOwner(storeId)
         && publicLiveStore()
         && request.resource.data.keys().hasOnly([
-          'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
+          'storeId','active','productStoreId','productId','productName','price','discountPrice','imageUrl','updatedAt',
           'liveActive','sessionId','liveStartedAt','liveEndedAt','liveStats','commentsEnabled'
         ])
         && validLiveRoot(request.resource.data);
