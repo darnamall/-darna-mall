@@ -20,18 +20,24 @@ async function showProfile(uid){
 }
 async function attachStoreOwner(){
  const view=$("#viewContent"),chat=view?.querySelector("#chatWithStore"),rating=view?.querySelector("#storeRatingSummary");
- if(!view||!chat||!rating||view.querySelector(".store-owner-panel"))return;
+ if(!view||!chat||!rating)return;
  const storeId=chat.dataset.chatStore;if(!storeId)return;
+ const existing=[...view.querySelectorAll(".store-owner-panel")];
+ if(existing.length){existing.slice(1).forEach(panel=>panel.remove());return}
+ if(view.dataset.ownerPanelLoading==="1")return;
+ view.dataset.ownerPanelLoading="1";
  try{
-  const store=await window.DarnaAuth.getPublicStore(storeId);if(!store)return;
+  const store=await window.DarnaAuth.getPublicStore(storeId);if(!store||$("#viewContent")!==view)return;
   const uid=String(store.ownerUid||storeId),profile=await window.DarnaAuth.getPublicProfile(uid),stats=await window.DarnaAuth.getFollowStats(uid);
   const following=window.DarnaAuth.getUser()?await window.DarnaAuth.isFollowingOwner(uid):false;
-  const panel=document.createElement("section");panel.className="store-owner-panel";
+  if($("#viewContent")!==view||view.querySelector(".store-owner-panel"))return;
+  const panel=document.createElement("section");panel.className="store-owner-panel";panel.dataset.ownerUid=uid;
   panel.innerHTML='<div class="store-owner-avatar">'+(profile?.photoURL?'<img src="'+safe(profile.photoURL)+'" alt="">':"✦")+'</div><div class="store-owner-main"><small>'+(ar()?"صاحب المشروع":"CRÉATEUR")+'</small><button type="button" class="store-owner-name">'+safe(profile?.name||profile?.displayName||store.owner||"")+'</button><span class="store-owner-count">'+stats.followers+" "+(ar()?"متابع":"abonnés")+'</span></div><button class="store-follow-button '+(following?"is-following":"")+'" type="button">'+(following?(ar()?"إلغاء المتابعة":"Suivi"):(ar()?"متابعة":"Suivre"))+'</button>';
   rating.parentNode.insertBefore(panel,rating);
   panel.querySelector(".store-owner-name").addEventListener("click",()=>showProfile(uid));
   panel.querySelector(".store-follow-button").addEventListener("click",async e=>{const b=e.currentTarget,A=window.DarnaAuth;if(!A.getUser()){askLogin();return}b.disabled=true;try{const active=await A.isFollowingOwner(uid);if(active)await A.unfollowOwner(uid);else await A.followOwner(uid);const [next,updated]=await Promise.all([A.isFollowingOwner(uid),A.getFollowStats(uid)]);b.textContent=next?(ar()?"إلغاء المتابعة":"Suivi"):(ar()?"متابعة":"Suivre");b.classList.toggle("is-following",next);panel.querySelector(".store-owner-count").textContent=updated.followers+" "+(ar()?"متابع":"abonnés")}catch(err){alert((ar()?"تعذرت المتابعة: ":"Action impossible : ")+(err.message||""))}finally{b.disabled=false}});
  }catch(e){console.warn("DARNA owner panel:",e)}
+ finally{if($("#viewContent")===view)delete view.dataset.ownerPanelLoading}
 }
 function attachAccountProfile(){
  const view=$("#viewContent"),orders=view?.querySelector("#customerOrders");
