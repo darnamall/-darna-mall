@@ -23,7 +23,7 @@ async function refresh(){
   const rooms=new Map((data.rooms||[]).map(x=>[String(x.name).replace(/^darna-/,''),x]));
   const live=stores.filter(s=>rooms.has(s.id));
   $('#liveCount').textContent=live.length+' LIVE';
-  const own=stores.find(s=>s.id===auth().getUser()?.uid);
+  const owned=await auth().listOwnerStores(auth().getUser()?.uid);const own=(owned||[]).some(s=>s&&s.published===true);
   $('#liveControls').innerHTML=own?'<button type="button" class="primary-action live-start-btn" id="liveStart">● '+tr('ابدأ البث المباشر','Démarrer mon live')+'</button>':'';
   $('#liveStart')?.addEventListener('click',start);
   $('#liveRefresh')?.addEventListener('click',()=>refresh());
