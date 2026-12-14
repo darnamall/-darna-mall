@@ -381,7 +381,8 @@ service cloud.firestore {
           && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
           && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
           && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
-          && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId));
+          && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId))
+          && (!get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.keys().hasAny(['available']) || get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.available == true);
       }
       allow create: if signedIn() && validPriceOfferCreate();
       allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin());
