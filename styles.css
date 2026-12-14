@@ -1721,3 +1721,33 @@ body:not(.seller-fullscreen) #app.app-shell>.site-footer{
 
 /* DARNA MALL — price negotiation */
 .price-offer-form{display:grid;gap:11px;margin-top:18px}.price-offer-form label{font-size:13px;font-weight:800;color:var(--green)}.price-offer-form input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#fff;color:var(--ink)}.price-offer-card{border-inline-start:3px solid #b99a60}.price-offer-kicker{font-size:10px;font-weight:900;letter-spacing:.08em;color:#9b7a43}.orders-subheading{margin:22px 0 10px;color:var(--green);font-size:15px}.offer-agreed{display:block;padding:10px;border-radius:10px;background:#e8f3eb;color:#17603e;font-weight:800;font-size:13px}
+
+/* DARNA MALL — temporary public launch countdown */
+.launch-gate{position:fixed;z-index:9999;inset:0;display:grid;place-items:center;overflow:hidden;padding:24px 18px;background:radial-gradient(ellipse at 50% 18%,#1d5c47 0%,#123d32 48%,#071f19 100%);color:#fff;text-align:center}
+.launch-gate[hidden],.launch-secret-panel[hidden]{display:none!important}
+.launch-gate-glow{position:absolute;width:min(90vw,620px);height:min(90vw,620px);border-radius:50%;background:#d5b36a12;filter:blur(55px);pointer-events:none}
+.launch-gate-content{position:relative;z-index:1;width:min(100%,520px);animation:launchRise .8s ease both}
+.launch-secret-logo{display:block;width:clamp(150px,48vw,230px);height:clamp(130px,42vw,205px);margin:0 auto 12px;padding:0;border:0;background:transparent;cursor:pointer}
+.launch-secret-logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 24px #0005)}
+.launch-kicker{margin:0 0 8px;color:#e6cf9c;font-size:10px;font-weight:900;letter-spacing:.24em}
+.launch-gate-content h1{margin:0;color:#f5e8c8;font-size:clamp(28px,8vw,43px);font-weight:900;letter-spacing:.12em;text-shadow:0 4px 20px #0005}
+.launch-tagline{margin:12px 0 24px;color:#e9d6a9;font-family:Tajawal,sans-serif;font-size:clamp(16px,4vw,21px);font-weight:800}
+.launch-message{margin:0 auto 10px;max-width:360px;color:#f4f6f1;font-family:Tajawal,sans-serif;font-size:15px;line-height:1.8}
+.launch-date{margin:0;color:#d8c18b;font-size:12px;font-weight:800;letter-spacing:.04em}
+.launch-countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:430px;margin:24px auto 0;direction:rtl}
+.launch-countdown>div{display:grid;gap:6px;padding:14px 5px;border:1px solid #d6bd7c66;border-radius:15px;background:linear-gradient(145deg,#ffffff17,#ffffff08);box-shadow:inset 0 1px #ffffff16}
+.launch-countdown strong{color:#f4dfaa;font-size:clamp(25px,7vw,34px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.launch-countdown span{color:#dce7df;font-family:Tajawal,sans-serif;font-size:11px;font-weight:700}
+.launch-footnote{margin:24px 0 0;color:#b8cbbd;font-family:Tajawal,sans-serif;font-size:13px}
+.launch-secret-panel{position:fixed;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 34px),350px);padding:25px 22px 22px;border:1px solid #d6bd7c99;border-radius:20px;background:#f8f8f2;color:#173d32;text-align:center;box-shadow:0 25px 90px #0009}
+.launch-secret-close{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:#e9eee8;color:#173d32;font-size:24px}
+.launch-secret-caption{margin:0 0 8px;color:#9b7b43;font-size:9px;font-weight:900;letter-spacing:.14em}
+.launch-secret-panel h2{margin:0 0 7px;font-family:Tajawal,sans-serif;font-size:23px}
+.launch-secret-panel>p:not(.launch-secret-caption){margin:0 0 16px;color:#68766d;font-family:Tajawal,sans-serif;font-size:12px}
+.launch-secret-panel form{display:grid;gap:11px}
+.launch-secret-panel input{width:100%;height:52px;border:1px solid #d5ddcf;border-radius:12px;background:#fff;color:#173d32;text-align:center;font-size:24px;font-weight:900;letter-spacing:.5em}
+.launch-secret-panel form button{height:46px;border:0;border-radius:12px;background:#123d32;color:#f2dfb0;font-family:Tajawal,sans-serif;font-size:15px;font-weight:900}
+.launch-secret-panel small{min-height:16px;color:#b43b3b;font-family:Tajawal,sans-serif;font-size:11px}
+@keyframes launchRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-height:620px){.launch-secret-logo{height:95px;margin-bottom:4px}.launch-tagline{margin:6px 0 12px}.launch-countdown{margin-top:14px}.launch-footnote{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){.launch-gate-content{animation:none}}
