@@ -1831,3 +1831,20 @@ body:not(.seller-fullscreen) #app.app-shell>.site-footer{
 body.dark-mode .my-profile-stats,body.dark-mode .my-profile-store-card,body.dark-mode .my-profile-empty,body.dark-mode .my-profile-edit-form,body.dark-mode .my-profile-edit-toggle{background:#192820;border-color:#34483a;color:#e5eee7}
 body.dark-mode .my-profile-section-head h3,body.dark-mode .my-profile-edit-form h3{color:#dce9dd}
 @media(max-width:620px){.my-profile-cover{height:142px;border-radius:18px}.my-profile-identity{gap:10px;padding:0 10px;margin-top:-36px}.my-profile-avatar{width:74px;height:74px}.my-profile-identity-copy{padding-top:34px}.my-profile-identity-copy h2{font-size:19px!important}.my-profile-edit-toggle{padding:8px 10px;font-size:10px;margin-top:33px}.my-profile-bio{margin:12px 10px 16px}.my-profile-store-list{grid-template-columns:1fr}.my-profile-actions{grid-template-columns:1fr}.my-profile-actions .primary-action{grid-column:auto}.my-profile-stats{padding:12px 6px}.my-profile-stats strong{font-size:19px}}
+
+/* Mobile live store chooser: focused compact screen */
+.live-page.live-choosing-store .live-page-top,.live-page.live-choosing-store .live-discovery-banner,.live-page.live-choosing-store .live-list-section,.live-page.live-choosing-store .live-how-card{display:none!important}
+.live-page.live-choosing-store{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-x:hidden;padding:18px 14px 28px}
+.live-page.live-choosing-store .live-controls{display:block;width:100%;min-width:0;margin:8px 0}
+.live-page.live-choosing-store .live-store-picker{box-sizing:border-box;width:100%;max-width:480px;margin:0 auto;padding:14px;min-width:0}
+.live-page.live-choosing-store .live-store-picker-heading{min-width:0;gap:6px}
+.live-page.live-choosing-store .live-store-picker-heading strong{display:block;font-size:16px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.live-page.live-choosing-store .live-store-picker-heading small{display:block;font-size:12px;line-height:1.5;white-space:normal}
+.live-page.live-choosing-store .live-store-picker-list{width:100%;max-height:52vh;overflow-y:auto;overflow-x:hidden}
+.live-page.live-choosing-store .live-store-choice{box-sizing:border-box;width:100%;min-width:0;min-height:68px;max-width:100%;overflow:hidden}
+.live-page.live-choosing-store .live-store-choice-image{box-sizing:border-box!important;width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;min-height:52px!important;max-height:52px!important;flex:0 0 52px!important;overflow:hidden!important;border:0!important;padding:0!important}
+.live-page.live-choosing-store .live-store-choice-image img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important}
+.live-page.live-choosing-store .live-store-choice-copy{min-width:0;overflow:hidden}
+.live-page.live-choosing-store .live-store-choice-copy strong,.live-page.live-choosing-store .live-store-choice-copy small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-page.live-choosing-store .live-store-picker-cancel{width:100%;max-width:100%}
+@media(max-width:560px){.live-page.live-choosing-store{padding:14px 12px 24px}}
