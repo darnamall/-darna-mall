@@ -254,11 +254,11 @@ service cloud.firestore {
       }
 
       allow get: if signedIn()
-        && (request.auth.uid == storeId || isAdmin() || publicLiveStore());
+        && (isStoreOwner(storeId) || isAdmin() || publicLiveStore());
       allow list: if false;
 
       allow create: if signedIn()
-        && request.auth.uid == storeId
+        && isStoreOwner(storeId)
         && publicLiveStore()
         && request.resource.data.keys().hasOnly([
           'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
@@ -269,7 +269,7 @@ service cloud.firestore {
       // Preserve any legacy fields already on the root document. Only the
       // owner may change fields explicitly managed by DARNA LIVE.
       allow update: if signedIn()
-        && request.auth.uid == storeId
+        && isStoreOwner(storeId)
         && publicLiveStore()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'storeId','active','productId','productName','price','discountPrice','imageUrl','updatedAt',
@@ -298,10 +298,10 @@ service cloud.firestore {
         }
 
         // Viewers and the live store owner can both read the session tap totals.
-        allow read: if signedIn() && (request.auth.uid == storeId || publicLiveStore());
+        allow read: if signedIn() && (isStoreOwner(storeId) || publicLiveStore());
         allow create: if signedIn()
           && request.auth.uid == userId
-          && request.auth.uid != storeId
+          && !isStoreOwner(storeId)
           && currentLiveSession()
           && request.resource.data.keys().hasOnly(['uid','displayName','tapCount','updatedAt'])
           && request.resource.data.uid == userId
@@ -313,7 +313,7 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time;
         allow update: if signedIn()
           && request.auth.uid == userId
-          && request.auth.uid != storeId
+          && !isStoreOwner(storeId)
           && currentLiveSession()
           && resource.data.uid == userId
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','tapCount','updatedAt'])
@@ -362,7 +362,7 @@ service cloud.firestore {
           && publicLiveStore()
           && currentLiveSession()
           && commentsAreEnabled()
-          && (request.auth.uid == storeId
+          && (isStoreOwner(storeId)
             || exists(/databases/$(database)/documents/liveSessions/$(storeId)/sessions/$(sessionId)/participants/$(request.auth.uid)))
           && request.resource.data.keys().hasOnly(['uid','displayName','text','createdAt'])
           && request.resource.data.uid == request.auth.uid
@@ -374,7 +374,7 @@ service cloud.firestore {
           && request.resource.data.text.size() <= 300
           && request.resource.data.createdAt == request.time;
         allow update: if false;
-        allow delete: if signedIn() && request.auth.uid == storeId;
+        allow delete: if signedIn() && isStoreOwner(storeId);
       }
     }
 
