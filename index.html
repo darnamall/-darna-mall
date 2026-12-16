@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#123d32"><meta name="description" content="DARNA MALL — Le marché tunisien près de vous."><meta property="og:title" content="DARNA MALL — Le marché près de vous"><meta property="og:description" content="Découvrez les boutiques, créations et produits des entrepreneurs tunisiens."><meta property="og:image" content="https://darnamall.github.io/-darna-mall/Logodanrnamall.webp"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./Icondarnamall-192.png"><link rel="apple-touch-icon" href="./Icondarnamall-192.png"><link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=darna-express-home-20261216-3"><title>DARNA MALL — Le marché près de vous</title>
+<link rel="stylesheet" href="./styles.css?v=darna-zones-horizontal-20261216-1"><title>DARNA MALL — Le marché près de vous</title>
 </head>
 <body>
 <section id="launchGate" class="launch-gate" hidden aria-label="DARNA MALL — ouverture officielle">
@@ -60,9 +60,23 @@
     <div id="featuredCarousel" class="featured-carousel"><p class="featured-empty" data-i18n="featuredBannerText">Les produits sélectionnés apparaîtront ici après validation.</p></div>
   </section>
 
-  <section class="section-block marketplace-feature-section"><div class="section-heading"><div><p class="eyebrow">ZONE FÊTES &amp; SAISONS</p><h2>Zone fêtes et saisons</h2></div></div><div class="product-grid" id="fetesProducts"></div><p class="empty-state">Les produits des fêtes et saisons apparaîtront ici.</p></section>
+  <section class="section-block marketplace-feature-section season-zone" aria-label="Zone fêtes et saisons">
+    <div class="zone-frame season-frame">
+      <div class="zone-decoration season-decoration" aria-hidden="true"><span>✦</span><span>❄</span><span>✧</span><span>✦</span></div>
+      <div class="zone-heading"><div><p class="eyebrow">CÉLÉBRONS ENSEMBLE</p><h2>Zone fêtes et saisons</h2><p class="zone-subtitle">Les idées et créations pour la saison</p></div><span class="zone-emblem" aria-hidden="true">✦</span></div>
+      <div class="zone-product-rail" id="fetesProducts" aria-label="Produits fêtes et saisons"></div>
+      <p class="zone-empty" id="fetesEmpty">Les produits de la saison apparaîtront ici.</p>
+    </div>
+  </section>
 
-  <section class="section-block marketplace-feature-section"><div class="section-heading"><div><p class="eyebrow">LES BONNES AFFAIRES</p><h2>Les promo</h2></div></div><div class="product-grid" id="promoProducts"></div><p class="empty-state">Les offres promotionnelles apparaîtront ici.</p></section>
+  <section class="section-block marketplace-feature-section promo-zone" aria-label="Zone promo">
+    <div class="zone-frame promo-frame">
+      <div class="zone-decoration promo-decoration" aria-hidden="true"><span>%</span><span>✦</span><span>−</span></div>
+      <div class="zone-heading"><div><p class="eyebrow">OFFRES À NE PAS RATER</p><h2>Zone promo</h2><p class="zone-subtitle">Les bonnes affaires du moment</p></div><span class="zone-emblem" aria-hidden="true">%</span></div>
+      <div class="zone-product-rail" id="promoProducts" aria-label="Produits en promotion"></div>
+      <p class="zone-empty" id="promoEmpty">Les offres promotionnelles apparaîtront ici.</p>
+    </div>
+  </section>
 
   <section id="expressHome" class="section-block express-home-section" aria-label="DARNA EXPRESS"><div class="express-loading">DARNA EXPRESS · Recherche des projets…</div></section>
   <input id="searchInput" type="search" hidden aria-hidden="true" tabindex="-1">
