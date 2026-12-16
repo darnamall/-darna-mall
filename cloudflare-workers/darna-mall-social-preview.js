@@ -9,6 +9,23 @@ export default{async fetch(request){
  const u=new URL(request.url);
  if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD"}});
  if(u.pathname==="/health")return Response.json({service:"DARNA MALL SOCIAL PREVIEW",status:"online"});
+ const imageMatch=u.pathname.match(/^\\/image\\/([A-Za-z0-9_-]{1,128})\\/([A-Za-z0-9_-]{1,128})\\/?$/);
+ if(imageMatch){
+  const[,imageStoreId,imageProductId]=imageMatch;
+  const imageDoc=await getDoc("stores/"+encodeURIComponent(imageStoreId)+"/products/"+encodeURIComponent(imageProductId));
+  if(!imageDoc)return new Response("Image not found",{status:404});
+  const imageFields=Object.fromEntries(Object.entries(imageDoc.fields||{}).map(([k,v])=>[k,val(v)]));
+  const source=String(imageFields.imageUrl||"");
+  if(!source.startsWith("https://res.cloudinary.com/"))return new Response("Image unavailable",{status:404});
+  const upstream=await fetch(source,{redirect:"follow"});
+  if(!upstream.ok)return new Response("Image source unavailable",{status:502});
+  const headers=new Headers(upstream.headers);
+  headers.set("Access-Control-Allow-Origin","*");
+  headers.set("Access-Control-Allow-Methods","GET, HEAD, OPTIONS");
+  headers.set("Cache-Control","public, max-age=300, s-maxage=900");
+  headers.set("X-Content-Type-Options","nosniff");
+  return new Response(request.method==="HEAD"?null:upstream.body,{status:200,headers});
+ }
  const m=u.pathname.match(/^\/p\/([A-Za-z0-9_-]{1,128})\/([A-Za-z0-9_-]{1,128})\/?$/);
  if(!m)return new Response("Not found",{status:404});
  const[,sid,pid]=m,[sd,pd]=await Promise.all([getDoc("stores/"+encodeURIComponent(sid)),getDoc("stores/"+encodeURIComponent(sid)+"/products/"+encodeURIComponent(pid))]);
