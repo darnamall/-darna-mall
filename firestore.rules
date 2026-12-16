@@ -42,7 +42,7 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
     function validProduct(data) {
-      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt','productKind','details','serves','preparationTime','sizes'])
+      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt','productKind','details','serves','preparationTime','sizes','promoType','packQuantity','packPrice','eventCategory','eventName'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 70
         && data.price is number && data.price > 0
         && data.unit in ['piece','kilo']
@@ -60,7 +60,12 @@ service cloud.firestore {
         && (!data.keys().hasAny(['details']) || (data.details is string && data.details.size() <= 500))
         && (!data.keys().hasAny(['serves']) || data.serves == null || (data.serves is int && data.serves >= 1 && data.serves <= 5000))
         && (!data.keys().hasAny(['preparationTime']) || (data.preparationTime is string && data.preparationTime.size() <= 80))
-        && (!data.keys().hasAny(['sizes']) || (data.sizes is string && data.sizes.size() <= 180));
+        && (!data.keys().hasAny(['sizes']) || (data.sizes is string && data.sizes.size() <= 180))
+        && (!data.keys().hasAny(['promoType']) || data.promoType in ['none','percentage','fixed','bundle'])
+        && (!data.keys().hasAny(['packQuantity']) || data.packQuantity == null || data.packQuantity in [2,3])
+        && (!data.keys().hasAny(['packPrice']) || data.packPrice == null || (data.packPrice is number && data.packPrice > 0))
+        && (!data.keys().hasAny(['eventCategory']) || data.eventCategory in ['none','new-year','ramadan','eid-fitr','eid-adha','mothers-day','wedding','birthday','graduation','other'])
+        && (!data.keys().hasAny(['eventName']) || (data.eventName is string && data.eventName.size() <= 60));
     }
     function validOrder(data) {
       return data.keys().hasOnly(['storeId','sellerUid','storeName','customerName','customerPhone','address','deliveryMethod','deliveryFee','items','subtotal','total','note','paymentMethod','customerUid','status','createdAt','updatedAt'])
