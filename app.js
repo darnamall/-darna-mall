@@ -30,7 +30,7 @@ function requireLogin(action){
  auth.ready.then(user=>{
   if(user){return action()}
   pendingProtectedAction=action;
-  showView('<p class="eyebrow">DARNA MALL · COMPTE</p><h2 id="viewTitle">'+(lang==='ar'?'تسجيل الدخول':'Connexion')+'</h2><p class="view-subtitle">'+(lang==='ar'?'سجّل الدخول بحساب Google للمتابعة.':'Connectez-vous avec Google pour continuer.')+'</p><button class="primary-action" id="googleSignIn" type="button">'+(lang==='ar'?'المتابعة باستخدام Google':'Continuer avec Google')+'</button><p class="settings-hint">'+(lang==='ar'?'يمكنك التصفح دون تسجيل الدخول.':'Vous pouvez parcourir le site sans vous connecter.')+'</p>');
+  showView('<p class="eyebrow">DARNA MALL · COMPTE</p><h2 id="expressTitle">'+(lang==='ar'?'تسجيل الدخول':'Connexion')+'</h2><p class="view-subtitle">'+(lang==='ar'?'سجّل الدخول بحساب Google للمتابعة.':'Connectez-vous avec Google pour continuer.')+'</p><button class="primary-action" id="googleSignIn" type="button">'+(lang==='ar'?'المتابعة باستخدام Google':'Continuer avec Google')+'</button><p class="settings-hint">'+(lang==='ar'?'يمكنك التصفح دون تسجيل الدخول.':'Vous pouvez parcourir le site sans vous connecter.')+'</p>');
   $('#googleSignIn').addEventListener('click',async()=>{const b=$('#googleSignIn');b.disabled=true;try{await auth.signIn()}catch(e){notice(e.message||(lang==='ar'?'فشل تسجيل الدخول باستخدام Google':'Échec de la connexion Google'));b.disabled=false}});
  }).catch(error=>{console.error('DARNA auth readiness:',error);notice(lang==='ar'?'تعذر التحقق من تسجيل الدخول. أعد المحاولة.':'Impossible de vérifier la connexion. Réessayez.')});
 }
