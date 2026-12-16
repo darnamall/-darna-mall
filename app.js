@@ -362,26 +362,58 @@ function wrapPosterText(ctx,text,x,y,maxWidth,lineHeight,maxLines=2){
 async function buildPromotionPoster(store,product,storeId){
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas-unavailable');
- const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#174d3d');bg.addColorStop(.58,'#0c3028');bg.addColorStop(1,'#071f1a');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
- ctx.strokeStyle='#c9a86b';ctx.lineWidth=5;ctx.strokeRect(34,34,1012,1282);ctx.strokeStyle='#c9a86b88';ctx.lineWidth=2;ctx.strokeRect(52,52,976,1246);
- ctx.fillStyle='#d8bd87';ctx.font='700 34px Arial';ctx.textAlign='center';ctx.fillText('DARNA MALL',540,112);
- ctx.fillStyle='#ffffff';ctx.font='500 23px Arial';ctx.fillText(lang==='ar'?'المحل متاعك':'VOTRE BOUTIQUE, DANS VOTRE POCHE',540,154);
- ctx.fillStyle='#ffffff12';ctx.beginPath();ctx.arc(540,580,390,0,Math.PI*2);ctx.fill();
- // Premium seasonal decoration: gold corner flourishes, sparkles and campaign ribbon.
- ctx.save();ctx.strokeStyle='#d8bd87';ctx.globalAlpha=.82;ctx.lineWidth=4;[[86,190,1,1],[994,190,-1,1],[86,1160,1,-1],[994,1160,-1,-1]].forEach(([x,y,sx,sy])=>{ctx.beginPath();ctx.moveTo(x,y+42*sy);ctx.quadraticCurveTo(x,y,x+42*sx,y);ctx.stroke();ctx.beginPath();ctx.arc(x+13*sx,y+13*sy,5,0,Math.PI*2);ctx.fillStyle='#e2c58b';ctx.fill()});const star=(x,y,r)=>{ctx.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,rr=i%2?r*.28:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()};ctx.fillStyle='#e2c58b';star(145,145,20);star(935,145,20);star(145,1220,16);star(935,1220,16);ctx.globalAlpha=1;ctx.fillStyle='#c9a86b';ctx.beginPath();ctx.roundRect(330,178,420,54,20);ctx.fill();ctx.fillStyle='#102f26';ctx.font='700 24px Arial';ctx.textAlign='center';ctx.fillText(lang==='ar'?'عرض من دارنا مول':'OFFRE DARNA MALL',540,214);ctx.restore();
+ const round=(x,y,w,h,r,fill,stroke=null,lw=2)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke()}};
+ const gold='#dfc28a',ivory='#fffaf0',green='#10392f';
+ const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#1c5945');bg.addColorStop(.48,'#0d382d');bg.addColorStop(1,'#061e19');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+ // Soft light pools and a refined geometric pattern.
+ const glow=ctx.createRadialGradient(540,470,60,540,470,720);glow.addColorStop(0,'#ffffff14');glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1350);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle=gold;ctx.lineWidth=2;
+ for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(540,500,260+i*75,0,Math.PI*2);ctx.stroke()}
+ ctx.restore();
+ round(28,28,1024,1294,34,null,'#d7bb83',3);round(43,43,994,1264,28,null,'#d7bb8355',1);
+ // Brand header.
+ ctx.textAlign='center';ctx.fillStyle=gold;ctx.font='800 42px Arial';ctx.fillText('DARNA MALL',540,105);
+ ctx.fillStyle='#f7edda';ctx.font='500 21px Arial';ctx.fillText(lang==='ar'?'المحل متاعك':'VOTRE BOUTIQUE, PARTOUT AVEC VOUS',540,142);
+ round(355,164,370,52,26,gold);
+ ctx.fillStyle=green;ctx.font='800 21px Arial';ctx.fillText(lang==='ar'?'اختيار من متجرك':'SÉLECTION DE VOTRE BOUTIQUE',540,198);
+ // Main product photo in an elegant ivory gallery frame.
+ round(75,242,930,700,36,'#fffaf0','#e5d1a9',3);
+ round(91,258,898,668,26,'#f4f0e7');
  let imageDrawn=false;
  if(product.imageUrl){
-  try{const img=new Image();img.crossOrigin='anonymous';img.src=promotionImageUrl(storeId,product.id);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});const box={x:110,y:205,w:860,h:650};const scale=Math.min(box.w/img.naturalWidth,box.h/img.naturalHeight);const w=img.naturalWidth*scale,h=img.naturalHeight*scale;ctx.save();ctx.shadowColor='#0008';ctx.shadowBlur=35;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,34);ctx.fill();ctx.clip();ctx.drawImage(img,box.x+(box.w-w)/2,box.y+(box.h-h)/2,w,h);ctx.restore();imageDrawn=true}catch(error){console.warn('Promotion poster product image could not be loaded:',error)}
+  try{
+   const img=new Image();img.crossOrigin='anonymous';img.src=promotionImageUrl(storeId,product.id);
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});
+   const box={x:105,y:272,w:870,h:640},scale=Math.min(box.w/img.naturalWidth,box.h/img.naturalHeight);
+   const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+   ctx.save();ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,20);ctx.clip();ctx.fillStyle='#f4f0e7';ctx.fillRect(box.x,box.y,box.w,box.h);ctx.drawImage(img,box.x+(box.w-w)/2,box.y+(box.h-h)/2,w,h);ctx.restore();imageDrawn=true;
+  }catch(error){console.warn('Promotion poster product image could not be loaded:',error)}
  }
- if(!imageDrawn){ctx.fillStyle='#ffffff18';ctx.beginPath();ctx.roundRect(110,205,860,650,34);ctx.fill();ctx.fillStyle='#e7d5ae';ctx.font='700 58px Arial';ctx.textAlign='center';wrapPosterText(ctx,product.name,540,480,740,70,3)}
- const event=productEventLabel(product);if(event){ctx.fillStyle='#c9a86b';ctx.beginPath();ctx.roundRect(120,890,840,64,28);ctx.fill();ctx.fillStyle='#102f26';ctx.font='700 27px Arial';ctx.textAlign='center';ctx.fillText(event,540,932)}
- ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='700 52px Arial';wrapPosterText(ctx,product.name,540,event?1030:950,900,60,2);
- const price=Number(product.discountPrice||product.price||0),hasDiscount=Number(product.discountPrice)>0&&Number(product.discountPrice)<Number(product.price);
- ctx.fillStyle='#e2c58b';ctx.font='700 72px Arial';ctx.fillText(money(price)+' TND',540,hasDiscount?1150:1120);
- if(hasDiscount){ctx.fillStyle='#ffffffa8';ctx.font='34px Arial';ctx.fillText(money(Number(product.price))+' TND',540,1200);ctx.strokeStyle='#e6c58a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(410,1187);ctx.lineTo(670,1187);ctx.stroke()}
- else if(product.promoType==='bundle'&&product.packQuantity&&product.packPrice){ctx.fillStyle='#f5e5c4';ctx.font='700 30px Arial';ctx.fillText((lang==='ar'?'عرض Pack: ':'OFFRE PACK : ')+product.packQuantity+' · '+money(Number(product.packPrice))+' TND',540,1200)}
- ctx.fillStyle='#ffffff';ctx.font='600 25px Arial';ctx.fillText(String(store.store||'DARNA MALL').slice(0,55),540,1260);
- ctx.fillStyle='#d8bd87';ctx.font='22px Arial';ctx.fillText(lang==='ar'?'اكتشف المنتج على DARNA MALL':'Découvrez ce produit sur DARNA MALL',540,1292);
+ if(!imageDrawn){ctx.fillStyle='#e8e1d3';ctx.font='700 52px Arial';ctx.textAlign='center';wrapPosterText(ctx,product.name,540,530,740,66,3)}
+ // Discount / pack badge.
+ const base=Number(product.price||0),discount=Number(product.discountPrice||0),hasDiscount=discount>0&&discount<base;
+ const isPack=product.promoType==='bundle'&&Number(product.packQuantity)>1&&Number(product.packPrice)>0;
+ if(hasDiscount||isPack){
+  round(755,280,190,72,24,'#b58c4d');
+  ctx.fillStyle='#102f26';ctx.textAlign='center';ctx.font='800 24px Arial';
+  const badgeText=hasDiscount?(lang==='ar'?'تخفيض':'PROMO'):('PACK '+product.packQuantity);
+  ctx.fillText(badgeText,850,325);
+  if(hasDiscount){ctx.font='800 20px Arial';ctx.fillText('-'+Math.round((1-discount/base)*100)+'%',850,350)}
+ }
+ // Product title.
+ const event=productEventLabel(product);
+ ctx.textAlign='center';ctx.fillStyle=ivory;ctx.font='800 46px Arial';wrapPosterText(ctx,product.name,540,1005,880,54,2);
+ if(event){round(320,1025,440,46,23,'#d8bd87');ctx.fillStyle=green;ctx.font='700 20px Arial';ctx.fillText(event,540,1055)}
+ // Price presented in a distinct gold capsule.
+ round(145,1090,790,126,34,'#f8f0df','#d6b879',3);
+ ctx.textAlign='center';ctx.fillStyle='#6d542b';ctx.font='700 20px Arial';ctx.fillText(lang==='ar'?'السعر':'PRIX',540,1123);
+ const shownPrice=hasDiscount?discount:base;
+ ctx.fillStyle=green;ctx.font='900 62px Arial';ctx.fillText(money(shownPrice)+' TND',540,1182);
+ if(hasDiscount){ctx.fillStyle='#7c7568';ctx.font='24px Arial';ctx.fillText((lang==='ar'?'بدلاً من ':'Au lieu de ')+money(base)+' TND',540,1247);ctx.strokeStyle='#b65e46';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(440,1238);ctx.lineTo(640,1238);ctx.stroke()}
+ else if(isPack){ctx.fillStyle=ivory;ctx.font='700 23px Arial';ctx.fillText((lang==='ar'?'عرض ':'OFFRE ')+product.packQuantity+' · '+money(Number(product.packPrice))+' TND',540,1248)}
+ // Footer signature and fine gold ornaments.
+ ctx.fillStyle=gold;ctx.font='700 24px Arial';ctx.fillText(String(store.store||'DARNA MALL').slice(0,48),540,1290);
+ ctx.fillStyle='#ffffffc9';ctx.font='18px Arial';ctx.fillText(lang==='ar'?'اكتشفه الآن على DARNA MALL':'À DÉCOUVRIR SUR DARNA MALL',540,1320);
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve({canvas,blob}):reject(new Error('poster-export-failed')),'image/png'));
 }
 async function openProductPromotion(storeId,productId){
