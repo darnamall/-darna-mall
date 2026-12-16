@@ -165,23 +165,31 @@ function openCart(name){
  if(rows)$('#checkoutOrder').addEventListener('click',()=>requireLogin(()=>openCheckout(name)));
  $$('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
 }
-let featuredIndex=0;
+let featuredIndex=0,featuredTimer=null;
 async function renderFeaturedCarousel(){
  const host=$('#featuredCarousel');if(!host||!window.DarnaAuth?.listFeaturedProducts)return;
+ if(featuredTimer){clearInterval(featuredTimer);featuredTimer=null}
  try{
   const items=(await window.DarnaAuth.listFeaturedProducts()).filter(item=>publicStores[item.storeId]?.published===true);
   if(!items.length){host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'ستظهر هنا المنتجات المختارة بعد موافقة الإدارة.':'Les produits sélectionnés apparaîtront ici après validation.')+'</p>';return}
-  host.innerHTML=items.map((item,index)=>{
-   const store=publicStores[item.storeId]||{};
-   const price=Number(item.discountPrice||item.price||0);
+  featuredIndex=Math.min(featuredIndex,items.length-1);
+  const show=index=>{
+   featuredIndex=(index+items.length)%items.length;
+   const item=items[featuredIndex],store=publicStores[item.storeId]||{},price=Number(item.discountPrice||item.price||0);
    const oldPrice=item.discountPrice&&Number(item.price)>price?'<del>'+money(Number(item.price))+' TND</del> ':'';
-   return '<article class="featured-slide"><img class="featured-slide-image" src="'+safeText(item.imageUrl||'')+'" alt="'+safeText(item.productName)+'" loading="'+(index<2?'eager':'lazy')+'"><div class="featured-slide-copy"><span class="featured-pill">✦ À LA UNE</span><h3>'+safeText(item.productName)+'</h3><p>'+safeText(item.storeName||store.store||'')+' · '+safeText(item.storeCity||store.city||'')+'</p><strong>'+oldPrice+money(price)+' TND</strong><button class="primary-action" type="button" data-featured-open="'+index+'">'+(lang==='ar'?'اكتشف المنتج':'Découvrir le produit')+' ↗</button></div></article>';
-  }).join('');
-  host.querySelectorAll('[data-featured-open]').forEach(button=>button.addEventListener('click',()=>{
-   const item=items[Number(button.dataset.featuredOpen)];
-   if(storeProducts[item.storeId]?.some(p=>p.id===item.productId))openProduct(item.storeId,item.productId);
-   else openStore(item.storeId);
-  }));
+   host.innerHTML='<article class="featured-slide" aria-live="polite"><img class="featured-slide-image" src="'+safeText(item.imageUrl||'')+'" alt="'+safeText(item.productName)+'"><div class="featured-slide-copy"><span class="featured-pill">✦ À LA UNE</span><h3>'+safeText(item.productName)+'</h3><p>'+safeText(item.storeName||store.store||'')+' · '+safeText(item.storeCity||store.city||'')+'</p><strong>'+oldPrice+money(price)+' TND</strong><button class="primary-action" type="button" data-featured-open>'+(lang==='ar'?'اكتشف المنتج':'Découvrir le produit')+' ↗</button></div></article><div class="featured-controls"><button class="featured-arrow" type="button" data-featured-prev aria-label="'+(lang==='ar'?'السابق':'Précédent')+'">‹</button><div class="featured-dots">'+items.map((_,i)=>'<button type="button" class="featured-dot '+(i===featuredIndex?'active':'')+'" data-featured-index="'+i+'" aria-label="'+(lang==='ar'?'العنصر ':'Élément ')+(i+1)+'" aria-current="'+(i===featuredIndex?'true':'false')+'"></button>').join('')+'</div><span>'+(featuredIndex+1)+' / '+items.length+'</span><button class="featured-arrow" type="button" data-featured-next aria-label="'+(lang==='ar'?'التالي':'Suivant')+'">›</button></div>';
+   host.querySelector('[data-featured-open]')?.addEventListener('click',()=>{if(storeProducts[item.storeId]?.some(p=>p.id===item.productId))openProduct(item.storeId,item.productId);else openStore(item.storeId)});
+   host.querySelector('[data-featured-prev]')?.addEventListener('click',()=>show(featuredIndex-1));
+   host.querySelector('[data-featured-next]')?.addEventListener('click',()=>show(featuredIndex+1));
+   host.querySelectorAll('[data-featured-index]').forEach(button=>button.addEventListener('click',()=>show(Number(button.dataset.featuredIndex))));
+  };
+  show(featuredIndex);
+  const stop=()=>{if(featuredTimer){clearInterval(featuredTimer);featuredTimer=null}};
+  const start=()=>{stop();if(items.length>1&&!document.hidden)featuredTimer=setInterval(()=>show(featuredIndex+1),5000)};
+  host.onpointerenter=stop;host.onpointerleave=start;
+  host.onfocusin=stop;host.onfocusout=start;
+  host.ontouchstart=stop;host.ontouchend=()=>setTimeout(start,1800);
+  start();
  }catch(error){console.warn('À LA UNE:',error);host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'تعذر تحميل المنتجات المميزة حالياً.':'Impossible de charger la sélection pour le moment.')+'</p>'}
 }
 
@@ -360,11 +368,27 @@ async function openMyProfile(){
    auth.getPublicProfile(user.uid),auth.getUserProfile(),auth.getFollowStats(user.uid),auth.listOwnerStores(user.uid),auth.getMyStore()
   ]);
   const profile=publicProfile||{},displayName=profile.name||userProfile?.name||user.displayName||'';
+  const uploadProfileImage=async(file,folder)=>{
+   if(!file||!file.size)return null;
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw new Error(lang==='ar'?'اختر صورة JPG أو PNG أو WebP بحجم لا يتجاوز 8 ميغابايت.':'Image JPG, PNG ou WebP uniquement, 8 Mo maximum.');
+   const payload=new FormData();payload.append('file',file);payload.append('upload_preset','darna_mall_upload');payload.append('folder','darna-mall/'+folder);
+   const response=await fetch('https://api.cloudinary.com/v1_1/qdzd5qtq/image/upload',{method:'POST',body:payload});
+   const result=await response.json();if(!response.ok)throw new Error(result.error?.message||'Cloudinary upload failed');return result.secure_url;
+  };
   const allStores=[...stores];
   if(currentStore&&!allStores.some(s=>s.id===currentStore.id))allStores.unshift(currentStore);
   const storeCards=allStores.map(s=>'<button class="my-profile-store-card" type="button" data-my-profile-store="'+safeText(s.id)+'"><span class="my-profile-store-image">'+(s.imageUrl?'<img src="'+safeText(s.imageUrl)+'" alt="">':'<span>✦</span>')+'</span><span class="my-profile-store-info"><strong>'+safeText(s.store||'DARNA MALL')+'</strong><small>'+safeText(s.category||'')+' · '+safeText(s.city||'')+'</small></span><span class="my-profile-store-manage">'+(lang==='ar'?'إدارة المتجر':'Gérer')+' ↗</span></button>').join('');
   const editForm='<form id="myProfileEditForm" class="my-profile-edit-form"><h3>'+(lang==='ar'?'تعديل الملف الشخصي':'Modifier le profil')+'</h3><label>'+(lang==='ar'?'الاسم الظاهر':'Nom affiché')+'<input name="name" required maxlength="80" value="'+safeText(displayName)+'"></label><label>'+(lang==='ar'?'اسم المستخدم':'Nom d’utilisateur')+'<input name="username" maxlength="24" placeholder="username" value="'+safeText(profile.username||'')+'"></label><label>'+(lang==='ar'?'نبذة عنك':'Bio')+'<textarea name="bio" maxlength="240" rows="3">'+safeText(profile.bio||'')+'</textarea></label><button class="primary-action" type="submit">'+(lang==='ar'?'حفظ التعديلات':'Enregistrer')+'</button></form>';
-  showSellerView('<section class="my-profile-page"><div class="my-profile-cover"><span>DARNA MALL · COMMUNITY</span></div><div class="my-profile-identity"><div class="my-profile-avatar">'+(profile.photoURL||user.photoURL?'<img src="'+safeText(profile.photoURL||user.photoURL)+'" alt="">':'<span>✦</span>')+'</div><div class="my-profile-identity-copy"><h2 id="viewTitle">'+safeText(displayName|| (lang==='ar'?'مستخدم دارنا مول':'DARNA MALL member'))+'</h2><p>@'+safeText(profile.username||'darna-member')+'</p></div><button id="myProfileEditToggle" class="my-profile-edit-toggle" type="button">'+(lang==='ar'?'تعديل الملف':'Modifier')+'</button></div><p class="my-profile-bio">'+safeText(profile.bio|| (lang==='ar'?'أهلاً بك في مجتمع دارنا مول.':'Bienvenue dans la communauté DARNA MALL.'))+'</p><div class="my-profile-stats"><div><strong>'+stats.followers+'</strong><span>'+(lang==='ar'?'المتابعون':'Abonnés')+'</span></div><div><strong>'+stats.following+'</strong><span>'+(lang==='ar'?'أتابع':'Abonnements')+'</span></div><div><strong>'+allStores.length+'</strong><span>'+(lang==='ar'?'متاجري':'Boutiques')+'</span></div></div><div id="myProfileEditMount" hidden>'+editForm+'</div><div class="my-profile-section-head"><div><span class="eyebrow">MY BUSINESS</span><h3>'+(lang==='ar'?'متاجري':'Mes boutiques')+'</h3></div><span class="my-profile-store-count">'+allStores.length+'</span></div><div class="my-profile-store-list">'+(storeCards||'<div class="my-profile-empty"><span>✦</span><strong>'+(lang==='ar'?'لم تنشئ متجرك بعد':'Vous n’avez pas encore de boutique')+'</strong><p>'+(lang==='ar'?'ابدأ مشروعك وافتح محلك داخل دارنا مول.':'Lancez votre projet et ouvrez votre boutique sur DARNA MALL.')+'</p></div>')+'</div><div class="my-profile-actions"><button class="primary-action" id="myProfileCreateStore" type="button"><span>＋</span> '+(lang==='ar'?'إنشاء متجر جديد':'Créer une boutique')+'</button><button class="secondary-action" id="myProfileOrders" type="button">'+(lang==='ar'?'طلباتي':'Mes commandes')+'</button><button class="secondary-action" id="myProfileAccount" type="button">'+(lang==='ar'?'بيانات الحساب والعنوان':'Coordonnées et adresse')+'</button></div></section>');
+  showSellerView('<section class="my-profile-page"><div class="my-profile-cover" style="'+(profile.coverURL?'background-image:linear-gradient(90deg,#0c2d2590,#174b3b55),url('+safeText(profile.coverURL)+')':'')+'"><span>DARNA MALL · COMMUNITY</span><label class="my-profile-cover-edit" for="myProfileCoverUpload">✎ '+(lang==='ar'?'تغيير الغلاف':'Changer la couverture')+'</label><input id="myProfileCoverUpload" class="my-profile-file-input" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="my-profile-identity"><div class="my-profile-avatar">'+(profile.photoURL||user.photoURL?'<img src="'+safeText(profile.photoURL||user.photoURL)+'" alt="">':'<span>✦</span>')+'</div><label class="my-profile-avatar-edit" for="myProfilePhotoUpload" title="Changer la photo">✎</label><input id="myProfilePhotoUpload" class="my-profile-file-input" type="file" accept="image/jpeg,image/png,image/webp"><div class="my-profile-identity-copy"><h2 id="viewTitle">'+safeText(displayName|| (lang==='ar'?'مستخدم دارنا مول':'DARNA MALL member'))+'</h2><p>@'+safeText(profile.username||'darna-member')+'</p></div><button id="myProfileEditToggle" class="my-profile-edit-toggle" type="button">'+(lang==='ar'?'تعديل الملف':'Modifier')+'</button></div><p class="my-profile-bio">'+safeText(profile.bio|| (lang==='ar'?'أهلاً بك في مجتمع دارنا مول.':'Bienvenue dans la communauté DARNA MALL.'))+'</p><div class="my-profile-stats"><div><strong>'+stats.followers+'</strong><span>'+(lang==='ar'?'المتابعون':'Abonnés')+'</span></div><div><strong>'+stats.following+'</strong><span>'+(lang==='ar'?'أتابع':'Abonnements')+'</span></div><div><strong>'+allStores.length+'</strong><span>'+(lang==='ar'?'متاجري':'Boutiques')+'</span></div></div><div id="myProfileEditMount" hidden>'+editForm+'</div><div class="my-profile-section-head"><div><span class="eyebrow">MY BUSINESS</span><h3>'+(lang==='ar'?'متاجري':'Mes boutiques')+'</h3></div><span class="my-profile-store-count">'+allStores.length+'</span></div><div class="my-profile-store-list">'+(storeCards||'<div class="my-profile-empty"><span>✦</span><strong>'+(lang==='ar'?'لم تنشئ متجرك بعد':'Vous n’avez pas encore de boutique')+'</strong><p>'+(lang==='ar'?'ابدأ مشروعك وافتح محلك داخل دارنا مول.':'Lancez votre projet et ouvrez votre boutique sur DARNA MALL.')+'</p></div>')+'</div><div class="my-profile-actions"><button class="primary-action" id="myProfileCreateStore" type="button"><span>＋</span> '+(lang==='ar'?'إنشاء متجر جديد':'Créer une boutique')+'</button><button class="secondary-action" id="myProfileOrders" type="button">'+(lang==='ar'?'طلباتي':'Mes commandes')+'</button><button class="secondary-action" id="myProfileAccount" type="button">'+(lang==='ar'?'بيانات الحساب والعنوان':'Coordonnées et adresse')+'</button></div></section>');
+  const uploadAndSaveProfileImage=async(input,field,folder)=>{
+   const file=input?.files?.[0];if(!file)return;
+   notice(field==='photoURL'?(lang==='ar'?'جاري تحديث الصورة الشخصية…':'Mise à jour de la photo…'):(lang==='ar'?'جاري تحديث صورة الغلاف…':'Mise à jour de la couverture…'));
+   input.disabled=true;
+   try{const url=await uploadProfileImage(file,folder);await auth.saveUserProfile({[field]:url});notice(lang==='ar'?'تم تحديث الصورة بنجاح.':'Image mise à jour.');openMyProfile()}
+   catch(error){notice((lang==='ar'?'تعذر تحديث الصورة: ':'Échec de la mise à jour : ')+(error.message||''));input.disabled=false;input.value=''}
+  };
+  $('#myProfilePhotoUpload')?.addEventListener('change',e=>uploadAndSaveProfileImage(e.currentTarget,'photoURL','profiles/avatars'));
+  $('#myProfileCoverUpload')?.addEventListener('change',e=>uploadAndSaveProfileImage(e.currentTarget,'coverURL','profiles/covers'));
   $('#myProfileEditToggle')?.addEventListener('click',()=>{const mount=$('#myProfileEditMount');mount.hidden=!mount.hidden;$('#myProfileEditToggle').textContent=mount.hidden?(lang==='ar'?'تعديل الملف':'Modifier'):(lang==='ar'?'إغلاق التعديل':'Fermer')});
   $('#myProfileEditForm')?.addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(e.currentTarget),b=e.currentTarget.querySelector('button[type=submit]');b.disabled=true;try{await auth.saveUserProfile({name:String(d.get('name')||'').trim(),username:String(d.get('username')||'').trim().replace(/^@/,''),bio:String(d.get('bio')||'').trim()});notice(lang==='ar'?'تم تحديث ملفك الشخصي.':'Profil mis à jour.');openMyProfile()}catch(err){notice((lang==='ar'?'تعذر حفظ الملف: ':'Enregistrement impossible : ')+(err.message||''));b.disabled=false}});
   document.querySelectorAll('[data-my-profile-store]').forEach(b=>b.addEventListener('click',()=>openSellerSpaceAuthenticated(b.dataset.myProfileStore)));

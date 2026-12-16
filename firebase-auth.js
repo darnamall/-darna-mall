@@ -21,15 +21,13 @@ async function syncUserProfile(user){
  if(!user)return;
  const ref=doc(db,"users",user.uid);
  try{
-  const existing=await getDoc(ref);
-  const profile={uid:user.uid,displayName:user.displayName||"",name:existing.exists()?(existing.data().name||user.displayName||""):(user.displayName||""),email:user.email||"",photoURL:user.photoURL||"",updatedAt:serverTimestamp()};
+  const existing=await getDoc(ref),saved=existing.exists()?existing.data():{};
+  const publicRef=doc(db,"publicProfiles",user.uid),publicSnap=await getDoc(publicRef),publicSaved=publicSnap.exists()?publicSnap.data():{};
+  const customPhoto=String(saved.photoURL||publicSaved.photoURL||"");
+  const profile={uid:user.uid,displayName:user.displayName||"",name:saved.name||user.displayName||"",email:user.email||"",photoURL:customPhoto||user.photoURL||"",coverURL:String(saved.coverURL||publicSaved.coverURL||""),updatedAt:serverTimestamp()};
   if(!existing.exists())profile.createdAt=serverTimestamp();
   await setDoc(ref,profile,{merge:true});
-   await setDoc(doc(db,"publicProfiles",user.uid),{
-    uid:user.uid,name:profile.name||user.displayName||"",displayName:user.displayName||"",
-    photoURL:user.photoURL||"",username:String(existing.data()?.username||"").slice(0,24),
-    bio:String(existing.data()?.bio||"").slice(0,240),updatedAt:serverTimestamp()
-   },{merge:true});
+  await setDoc(publicRef,{uid:user.uid,name:profile.name||user.displayName||"",displayName:user.displayName||"",photoURL:profile.photoURL,coverURL:profile.coverURL,username:String(saved.username||publicSaved.username||"").slice(0,24),bio:String(saved.bio||publicSaved.bio||"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
  }catch(error){console.error("DARNA user profile sync:",error)}
 }
 onAuthStateChanged(auth,user=>{
@@ -219,5 +217,15 @@ async function isFollowingOwner(ownerUid){if(!currentUser)throw new Error("auth-
 async function followOwner(ownerUid){if(!currentUser)throw new Error("auth-required");const owner=String(ownerUid);if(!owner||owner===currentUser.uid)throw new Error("cannot-follow-self");const profile=await getDoc(doc(db,"publicProfiles",owner));if(!profile.exists())throw new Error("profile-not-found");const batch=writeBatch(db);batch.set(doc(db,"users",owner,"followers",currentUser.uid),{followerUid:currentUser.uid,createdAt:serverTimestamp()});batch.set(doc(db,"users",currentUser.uid,"following",owner),{ownerUid:owner,createdAt:serverTimestamp()});await batch.commit();return true}
 async function unfollowOwner(ownerUid){if(!currentUser)throw new Error("auth-required");const owner=String(ownerUid);if(owner===currentUser.uid)throw new Error("cannot-follow-self");const batch=writeBatch(db);batch.delete(doc(db,"users",owner,"followers",currentUser.uid));batch.delete(doc(db,"users",currentUser.uid,"following",owner));await batch.commit();return true}
 async function getUserProfile(){if(!currentUser)throw new Error("auth-required");const snap=await getDoc(doc(db,"users",currentUser.uid));return snap.exists()?snap.data():null}
-async function saveUserProfile(profile){if(!currentUser)throw new Error("auth-required");const data={...profile,uid:currentUser.uid,updatedAt:serverTimestamp()};await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});const publicRef=doc(db,"publicProfiles",currentUser.uid),previousSnap=await getDoc(publicRef),previous=previousSnap.exists()?previousSnap.data():{};await setDoc(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL:String(currentUser.photoURL||"").slice(0,500),username:String(profile.username??previous.username??"").replace(/^@/,"").slice(0,24),bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});return data}
+async function saveUserProfile(profile){
+ if(!currentUser)throw new Error("auth-required");
+ const previousUserSnap=await getDoc(doc(db,"users",currentUser.uid)),previousUser=previousUserSnap.exists()?previousUserSnap.data():{};
+ const publicRef=doc(db,"publicProfiles",currentUser.uid),previousSnap=await getDoc(publicRef),previous=previousSnap.exists()?previousSnap.data():{};
+ const photoURL=String(profile.photoURL??previous.photoURL??previousUser.photoURL??currentUser.photoURL??"").slice(0,500);
+ const coverURL=String(profile.coverURL??previous.coverURL??previousUser.coverURL??"").slice(0,500);
+ const data={...profile,photoURL,coverURL,uid:currentUser.uid,updatedAt:serverTimestamp()};
+ await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});
+ await setDoc(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL,coverURL,username:String(profile.username??previous.username??"").replace(/^@/,"").slice(0,24),bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
+ return data
+}
 window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,getPublicProfile,getPublicStore,listOwnerStores,getFollowStats,isFollowingOwner,followOwner,unfollowOwner,reportStore,saveStore, getMyStore,deleteMyStore,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listStoreRatings,saveStoreRating,createOrder,createPriceOffer,listStorePriceOffers,listCustomerPriceOffers,respondPriceOffer,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
