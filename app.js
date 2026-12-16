@@ -186,10 +186,9 @@ async function renderFeaturedCarousel(){
   show(featuredIndex);
   const stop=()=>{if(featuredTimer){clearInterval(featuredTimer);featuredTimer=null}};
   const start=()=>{stop();if(items.length>1&&!document.hidden)featuredTimer=setInterval(()=>show(featuredIndex+1),5000)};
-  host.addEventListener('pointerenter',stop);host.addEventListener('pointerleave',start);
-  host.addEventListener('focusin',stop);host.addEventListener('focusout',start);
-  host.addEventListener('touchstart',stop,{passive:true});host.addEventListener('touchend',()=>setTimeout(start,1800),{passive:true});
-  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+  host.onpointerenter=stop;host.onpointerleave=start;
+  host.onfocusin=stop;host.onfocusout=start;
+  host.ontouchstart=stop;host.ontouchend=()=>setTimeout(start,1800);
   start();
  }catch(error){console.warn('À LA UNE:',error);host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'تعذر تحميل المنتجات المميزة حالياً.':'Impossible de charger la sélection pour le moment.')+'</p>'}
 }
