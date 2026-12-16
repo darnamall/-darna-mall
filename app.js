@@ -371,11 +371,20 @@ async function buildPromotionPoster(store,product,storeId){
  for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(540,500,260+i*75,0,Math.PI*2);ctx.stroke()}
  ctx.restore();
  round(28,28,1024,1294,34,null,'#d7bb83',3);round(43,43,994,1264,28,null,'#d7bb8355',1);
- // Brand header.
- ctx.textAlign='center';ctx.fillStyle=gold;ctx.font='800 42px Arial';ctx.fillText('DARNA MALL',540,105);
- ctx.fillStyle='#f7edda';ctx.font='500 21px Arial';ctx.fillText(lang==='ar'?'المحل متاعك':'VOTRE BOUTIQUE, PARTOUT AVEC VOUS',540,142);
- round(355,164,370,52,26,gold);
- ctx.fillStyle=green;ctx.font='800 21px Arial';ctx.fillText(lang==='ar'?'اختيار من متجرك':'SÉLECTION DE VOTRE BOUTIQUE',540,198);
+ // Official DARNA MALL logo from the app's own brand assets.
+ ctx.textAlign='center';
+ let logoDrawn=false;
+ try{
+  const brandLogo=new Image();brandLogo.src=new URL('Logodanrnamall.webp',document.baseURI).href;
+  await new Promise((resolve,reject)=>{brandLogo.onload=resolve;brandLogo.onerror=reject});
+  const maxW=360,maxH=104,scale=Math.min(maxW/brandLogo.naturalWidth,maxH/brandLogo.naturalHeight);
+  const logoW=brandLogo.naturalWidth*scale,logoH=brandLogo.naturalHeight*scale;
+  ctx.drawImage(brandLogo,540-logoW/2,38+(maxH-logoH)/2,logoW,logoH);logoDrawn=true;
+ }catch(error){console.warn('DARNA MALL logo could not be loaded for poster:',error)}
+ if(!logoDrawn){ctx.fillStyle=gold;ctx.font='800 42px Arial';ctx.fillText('DARNA MALL',540,105)}
+ ctx.fillStyle='#f7edda';ctx.font='500 21px Arial';ctx.fillText(lang==='ar'?'المحل متاعك':'VOTRE BOUTIQUE, PARTOUT AVEC VOUS',540,153);
+ round(355,174,370,52,26,gold);
+ ctx.fillStyle=green;ctx.font='800 21px Arial';ctx.fillText(lang==='ar'?'اختيار من متجرك':'SÉLECTION DE VOTRE BOUTIQUE',540,208);
  // Main product photo in an elegant ivory gallery frame.
  round(75,242,930,700,36,'#fffaf0','#e5d1a9',3);
  round(91,258,898,668,26,'#f4f0e7');
