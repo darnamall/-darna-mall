@@ -18,7 +18,7 @@ function renderDarnaServices(){
  ['↗','DARNA SOCIAL PROMOTION','Mise en avant des produits sur les réseaux','social-promotion']
  ];
  host.innerHTML=items.map((x,i)=>'<button class="darna-service-card" type="button" data-feature-space="'+x[3]+'" aria-label="'+x[1]+' · '+(lang==='ar'?'مساحة قيد التجهيز':'Espace en préparation')+'"><span class="darna-service-icon" aria-hidden="true">'+x[0]+'</span><span class="darna-service-copy"><strong>'+x[1]+'</strong><small>'+x[2]+'</small><em>'+(lang==='ar'?'مساحة قيد التجهيز':'Espace en préparation')+'</em></span><span class="darna-service-index">'+String(i+1).padStart(2,'0')+'</span></button>').join('');
- host.querySelectorAll('[data-feature-space]').forEach(button=>button.addEventListener('click',()=>notice(lang==='ar'?'هذه المساحة محجوزة وسيتم تفعيلها عند تطوير الخدمة.':'Cet espace est réservé et sera activé lors du développement du service.')));
+ host.querySelectorAll('[data-feature-space]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.featureSpace==='express')openExpressExplorer()}));
 }
 applyLanguage();
 let pendingProtectedAction=null;
@@ -193,6 +193,35 @@ async function renderFeaturedCarousel(){
  }catch(error){console.warn('À LA UNE:',error);host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'تعذر تحميل المنتجات المميزة حالياً.':'Impossible de charger la sélection pour le moment.')+'</p>'}
 }
 
+function openExpressExplorer(){
+ const auth=window.DarnaAuth;
+ const render=()=>{
+  const categories=[['all',lang==='ar'?'الكل':'Tout'],['food',translations[lang].food],['craft',translations[lang].craft],['fashion',translations[lang].fashion],['local',translations[lang].local],['services',translations[lang].services],['other',lang==='ar'?'متنوع':'Autres']];
+  const regions=[...new Set(Object.values(publicStores).map(s=>String(s.city||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+  showView('<section class="express-explorer"><div class="express-hero"><div class="express-hero-orb">⌖</div><p class="eyebrow">DARNA MALL · EXPRESS</p><h2 id="viewTitle">'+(lang==='ar'?'اكتشف المشاريع القريبة منك':'Explorez les projets près de vous')+'</h2><p>'+(lang==='ar'?'ابحث بين المنتجات والمتاجر التونسية، واكتشف كل منتج حسب القسم والمنطقة.':'Recherchez parmi les produits et boutiques, par catégorie et par région.')+'</p><div class="express-search"><span>⌕</span><input id="expressSearch" type="search" placeholder="'+(lang==='ar'?'شنوة تحب تكتشف؟ منتج، متجر، قسم…':'Un produit, une boutique, une catégorie…')+'" autocomplete="off"><button id="expressClear" type="button" aria-label="'+(lang==='ar'?'مسح البحث':'Effacer')+'">×</button></div><label class="express-region-label">'+(lang==='ar'?'المنطقة':'Région')+'<select id="expressRegion"><option value="">'+(lang==='ar'?'كل تونس':'Toute la Tunisie')+'</option>'+regions.map(r=>'<option value="'+safeText(r)+'">'+safeText(governorateLabel(r))+'</option>').join('')+'</select></label></div><div class="express-category-row" id="expressCategories">'+categories.map(([key,label])=>'<button type="button" class="express-category '+(key==='all'?'active':'')+'" data-express-category="'+key+'">'+safeText(label)+'</button>').join('')+'</div><div class="express-results-head"><div><p class="eyebrow">'+(lang==='ar'?'اكتشف واختار':'TROUVEZ VOTRE PÉPITE')+'</p><h3>'+(lang==='ar'?'منتجات ومتاجر':'Produits & boutiques')+'</h3></div><span id="expressCount"></span></div><div class="express-product-grid" id="expressProducts"></div><div class="express-empty" id="expressEmpty" hidden><span>⌕</span><strong>'+(lang==='ar'?'ما لقيناش نتائج':'Aucun résultat trouvé')+'</strong><p>'+(lang==='ar'?'جرّب كلمة أخرى أو غيّر القسم والمنطقة.':'Essayez un autre mot ou modifiez la catégorie et la région.')+'</p></div><p class="express-footnote">'+(lang==='ar'?'النتائج تعرض المنتجات المتاحة من المتاجر المنشورة.':'Résultats issus des boutiques publiées et des produits disponibles.')+'</p></section>');
+  let selected='all';
+  const input=$('#expressSearch'),region=$('#expressRegion'),grid=$('#expressProducts');
+  const products=[];
+  Object.entries(publicStores).forEach(([storeId,store])=>(storeProducts[storeId]||[]).forEach(p=>{if(p.available===false)return;products.push({storeId,store,p,category:categoryKey(p.category||store.category)});}));
+  const draw=()=>{
+   const q=input.value.trim().toLocaleLowerCase(),r=region.value;
+   const matches=products.filter(x=>{
+    const hay=[x.p.name,x.p.description,x.p.details,x.store.store,x.store.city,categoryLabel(x.p.category||x.store.category),x.p.category].join(' ').toLocaleLowerCase();
+    return (selected==='all'||x.category===selected)&&(!r||x.store.city===r)&&(!q||hay.includes(q));
+   });
+   grid.innerHTML=matches.map(x=>'<article class="express-product-card" data-express-product="'+safeText(x.p.id)+'" data-express-store="'+safeText(x.storeId)+'"><button class="express-product-open" type="button" aria-label="'+safeText(x.p.name)+'"><div class="express-product-image">'+(x.p.imageUrl?'<img src="'+safeText(x.p.imageUrl)+'" alt="'+safeText(x.p.name)+'" loading="lazy">':'<span>✳</span>')+(x.p.discountPrice?'<b>PROMO</b>':'')+'</div><div class="express-product-info"><span class="express-product-category">'+safeText(categoryLabel(x.p.category||x.store.category)|| (lang==='ar'?'متنوع':'Autres'))+'</span><h4>'+safeText(x.p.name)+'</h4><p>'+safeText(x.store.store)+' · '+safeText(governorateLabel(x.store.city||''))+'</p><strong>'+money(Number(x.p.discountPrice||x.p.price||0))+' <small>TND</small></strong></div></button></article>').join('');
+   $('#expressCount').textContent=matches.length+' '+(lang==='ar'?'منتج':'produit(s)');
+   $('#expressEmpty').hidden=matches.length>0;
+   grid.querySelectorAll('[data-express-product]').forEach(card=>card.addEventListener('click',()=>openProduct(card.dataset.expressStore,card.dataset.expressProduct,true)));
+  };
+  $('#expressCategories').querySelectorAll('[data-express-category]').forEach(btn=>btn.addEventListener('click',()=>{$('#expressCategories').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));selected=btn.dataset.expressCategory;draw()}));
+  input.addEventListener('input',draw);region.addEventListener('change',draw);
+  $('#expressClear').addEventListener('click',()=>{input.value='';region.value='';selected='all';$('#expressCategories').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.expressCategory==='all'));draw();input.focus()});
+  draw();
+ };
+ if(!Object.keys(publicStores).length&&auth?.listPublicStores){showView('<div class="express-loading">'+(lang==='ar'?'جاري اكتشاف المشاريع…':'Recherche des projets…')+'</div>');renderMarketplace().then(render).catch(error=>{console.error('DARNA EXPRESS:',error);notice(lang==='ar'?'تعذر تحميل المشاريع':'Impossible de charger les projets')})}
+ else render();
+}
 function createMarketplaceProductCard(storeId,p,store,category){
  const product=document.createElement('article');product.className='product-card';product.dataset.name=(p.name+' '+store.store+' '+store.city).toLowerCase();product.dataset.category=category;product.dataset.storeName=storeId;
  product.innerHTML='<div class="product-photo">'+(p.imageUrl?'<img src="'+safeText(p.imageUrl)+'" alt="'+safeText(p.name)+'" style="width:100%;height:100%;object-fit:cover">':'<span class="photo-symbol">✳</span>')+(p.discountPrice?'<span class="product-tag">PROMO</span>':'')+'</div><div class="product-info"><p class="product-place">'+safeText(store.city||'')+' · <button class="text-link" data-store-link="'+safeText(storeId)+'" type="button">'+safeText(store.store)+'</button></p><h3>'+safeText(p.name)+'</h3><div class="product-bottom"><strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+'</del> ':'')+money(Number(p.discountPrice||p.price))+' <small>TND</small></strong><span>'+(p.deliveryAvailable?'Livraison':'Retrait')+'</span></div></div>';
