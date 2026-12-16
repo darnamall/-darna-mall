@@ -344,7 +344,7 @@ async function openSellerSpaceAuthenticated(selectedStoreId=null,createNew=false
 }
 
 function promotionProductUrl(storeId,productId){
- const url=new URL('./',location.href);url.hash='product='+encodeURIComponent(storeId)+'&id='+encodeURIComponent(productId);return url.href;
+ return 'https://darna-mall-social-preview.mmzhoussem.workers.dev/p/'+encodeURIComponent(storeId)+'/'+encodeURIComponent(productId);
 }
 function openSharedProductRoute(){
  const raw=location.hash.slice(1);if(!raw.startsWith('product='))return;
