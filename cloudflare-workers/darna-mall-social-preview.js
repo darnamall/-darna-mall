@@ -9,7 +9,7 @@ export default{async fetch(request){
  const u=new URL(request.url);
  if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD"}});
  if(u.pathname==="/health")return Response.json({service:"DARNA MALL SOCIAL PREVIEW",status:"online"});
- const imageMatch=u.pathname.match(/^\\/image\\/([A-Za-z0-9_-]{1,128})\\/([A-Za-z0-9_-]{1,128})\\/?$/);
+ const imageMatch=u.pathname.match(/^\/image\/([A-Za-z0-9_-]{1,128})\/([A-Za-z0-9_-]{1,128})\/?$/);
  if(imageMatch){
   const[,imageStoreId,imageProductId]=imageMatch;
   const imageDoc=await getDoc("stores/"+encodeURIComponent(imageStoreId)+"/products/"+encodeURIComponent(imageProductId));
