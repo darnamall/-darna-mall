@@ -5,7 +5,10 @@ service cloud.firestore {
     function isStoreOwner(storeId) {
       return signedIn()
         && exists(/databases/$(database)/documents/stores/$(storeId))
-        && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid;
+        && (
+          storeId == request.auth.uid
+          || get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid
+        );
     }
     function isAdmin() {
       return signedIn()
@@ -288,7 +291,8 @@ service cloud.firestore {
         ])
         && validLiveRoot(request.resource.data);
 
-      allow delete: if false;
+      // The store owner may remove the live root while deleting their store.
+      allow delete: if signedIn() && isStoreOwner(storeId);
 
       // Legacy paths are read-only. Current clients write to session-scoped paths.
       match /taps/{userId} {
