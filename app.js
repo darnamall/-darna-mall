@@ -235,6 +235,8 @@ async function renderMarketplace(){
   const auth=window.DarnaAuth;if(!auth?.listPublicStores)return;
   const stores=await auth.listPublicStores();const productsHost=$('#productGrid'),storesHost=$('#stores');
   productsHost.innerHTML='';storesHost.innerHTML='';
+  const fetesHost=$('#fetesProducts'),promoHost=$('#promoProducts');
+  if(fetesHost)fetesHost.innerHTML='';if(promoHost)promoHost.innerHTML='';
   Object.keys(storeProducts).forEach(k=>delete storeProducts[k]);Object.keys(publicStores).forEach(k=>delete publicStores[k]);
   const storeData=await Promise.all(stores.map(async store=>{const [products,ratings]=await Promise.all([auth.listProducts(store.id),auth.listStoreRatings(store.id).catch(error=>{console.warn('Store ratings:',store.id,error);return []})]);const ratingCount=ratings.length,ratingAverage=ratingCount?ratings.reduce((sum,r)=>sum+Number(r.stars||0),0)/ratingCount:0;return {store,products,ratingCount,ratingAverage}}));
   let displayedProducts=0;const HOME_PRODUCT_LIMIT=30;
@@ -244,16 +246,19 @@ async function renderMarketplace(){
    card.innerHTML='<div class="store-avatar store-four">'+(store.imageUrl?'<img src="'+safeText(store.imageUrl)+'" alt="'+safeText(store.store)+'">':'✳')+'</div><div class="store-details"><h3>'+safeText(store.store)+'</h3><p>'+safeText(categoryLabel(store.category))+'</p><span>'+safeText(governorateLabel(store.city))+'</span><small class="store-card-rating">'+(entry.ratingCount?'★ '+entry.ratingAverage.toFixed(1)+'/5 · '+entry.ratingCount+' '+(lang==='ar'?'تقييم':'avis'):(lang==='ar'?'لا توجد تقييمات':'Pas encore d’avis'))+'</small></div><span class="store-arrow">↗</span>';
    card.addEventListener('click',()=>openStore(store.id));storesHost.appendChild(card);
    for(const p of storeProducts[store.id]){
-    if(p.available===false||displayedProducts>=HOME_PRODUCT_LIMIT)continue;
-    productsHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));
-    const sectionKey=p.discountPrice?'promo':(p.marketplaceSection||'');
-    const target=sectionKey==='promo'?'promoProducts':sectionKey==='traiteur'?'traiteurProducts':sectionKey==='fetes'?'fetesProducts':'';
-    if(target){const section=document.getElementById(target);if(section)section.appendChild(createMarketplaceProductCard(store.id,p,store,category))}
-    displayedProducts++;
+    if(p.available===false)continue;
+    const isPromo=Number(p.discountPrice)>0&&Number(p.discountPrice)<Number(p.price);
+    const isFetes=p.marketplaceSection==='fetes';
+    if(isFetes&&fetesHost)fetesHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));
+    if(isPromo&&promoHost)promoHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));
+    if(displayedProducts<HOME_PRODUCT_LIMIT){productsHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));displayedProducts++}
    }
   }
   applyMarketplaceFilters();
   $('#emptyState').hidden=productsHost.children.length>0;
+  const fetesEmpty=$('#fetesEmpty'),promoEmpty=$('#promoEmpty');
+  if(fetesEmpty)fetesEmpty.hidden=!!fetesHost?.children.length;
+  if(promoEmpty)promoEmpty.hidden=!!promoHost?.children.length;
   if(!stores.length){storesHost.innerHTML='<p class="empty-state">'+(lang==='ar'?'لا توجد متاجر منشورة بعد.':'Aucune boutique publiée pour le moment.')+'</p>'}
   if(!productsHost.children.length){productsHost.innerHTML='<p class="empty-state">'+(lang==='ar'?'لا توجد منتجات منشورة بعد.':'Aucun produit publié pour le moment.')+'</p>'}
   renderExpressHome();
