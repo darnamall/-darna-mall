@@ -67,9 +67,11 @@
   <section id="expressHome" class="section-block express-home-section" aria-label="DARNA EXPRESS"><div class="express-loading">DARNA EXPRESS · Recherche des projets…</div></section>
   <input id="searchInput" type="search" hidden aria-hidden="true" tabindex="-1">
 
-  <input id="searchInput" type="search" hidden aria-hidden="true" tabindex="-1">
+  
 
-  <section class="section-block stores-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="localCreators">CRÉATEURS TUNISIENS</p><h2 data-i18n="storesTitle">Boutiques à découvrir</h2></div><a href="#stores" data-i18n="seeAll">Tout voir</a></div>
+  <div id="productGrid" hidden style="display:none"></div><p id="emptyState" hidden style="display:none"></p>
+
+   <section class="section-block stores-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="localCreators">CRÉATEURS TUNISIENS</p><h2 data-i18n="storesTitle">Boutiques à découvrir</h2></div><a href="#stores" data-i18n="seeAll">Tout voir</a></div>
   <div class="store-grid" id="stores"></div></section>
 
   <section class="seller-banner"><div><p class="eyebrow" data-i18n="sellerEyebrow">VOUS AVEZ UN PROJET ?</p><h2 data-i18n="sellerTitle">Votre boutique mérite<br>sa place ici.</h2><p data-i18n="sellerCopy">Présentez vos produits et trouvez vos clients.</p><button type="button" id="sellerBtn" data-i18n="openShop">Ouvrir mon profil <span>↗</span></button></div><div class="banner-art">✳</div></section>
@@ -108,7 +110,7 @@
 <div id="viewLayer" class="view-layer" hidden><section class="view-panel" role="dialog" aria-modal="true" aria-labelledby="viewTitle"><button id="viewClose" class="view-close" type="button" aria-label="Fermer">×</button><div id="viewContent"></div></section></div>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <script type="module" src="./firebase-auth.js?v=darna-profile-carousel-20261216-1"></script>
-<script src="./app.js?v=darna-express-home-20261216-2"></script>
+<script src="./app.js?v=darna-app-runtime-fix-20261216-1"></script>
 <script src="./profile-follow.js?v=darna-profile-follow-20261214-3"></script>
 <script src="./live.js?v=darna-live-account-host-20261214-2"></script>
 <script>
