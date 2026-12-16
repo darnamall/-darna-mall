@@ -354,7 +354,7 @@ function openSharedProductRoute(){
  if(product&&publicStores[storeId])openProduct(storeId,productId,true);
 }
 function wrapPosterText(ctx,text,x,y,maxWidth,lineHeight,maxLines=2){
- const words=String(text||'').split(/\\s+/);let line='',lines=[];
+ const words=String(text||'').split(/\s+/);let line='',lines=[];
  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}
  if(line)lines.push(line);lines.slice(0,maxLines).forEach((item,i)=>ctx.fillText(item,x,y+i*lineHeight));
 }
