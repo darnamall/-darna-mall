@@ -23,6 +23,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.permissions is list
         && permission in get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.permissions;
     }
+        function canReadAdminSetting(settingId) {
+          return isAdmin()
+            || (settingId == 'agents' && hasStaffPermission('agents'))
+            || (settingId == 'boardroom' && hasStaffPermission('boardroom'))
+            || (settingId == 'festivals' && hasStaffPermission('festivals'))
+            || (settingId == 'liveTeam' && hasStaffPermission('live'))
+            || (settingId == 'general' && hasStaffPermission('settings'));
+        }
     function validStore(data, uid) {
       return data.keys().hasOnly(['store','owner','category','city','description','imageUrl','published','approved','ownerUid','createdAt','updatedAt','storeType','specialties','serviceModes','leadTime','capacity','facebookUrl','instagramUrl','tiktokUrl'])
         && data.ownerUid == uid
@@ -103,6 +111,55 @@ service cloud.firestore {
           || get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid
         );
     }
+        match /adminSettings/{settingId} {
+          allow get: if canReadAdminSetting(settingId);
+          allow list: if isAdmin();
+          allow create, update: if canReadAdminSetting(settingId)
+            && request.resource.data.updatedAt is timestamp
+            && request.resource.data.updatedBy == request.auth.uid;
+          allow delete: if isAdmin();
+        }
+
+        match /mallContent/{contentId} {
+          allow read: if isAdmin() || hasStaffPermission('content');
+          allow create: if isAdmin() || (hasStaffPermission('content')
+            && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+            && request.resource.data.body is string && request.resource.data.body.size() <= 1500
+            && request.resource.data.url is string && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp);
+          allow update: if isAdmin() || (hasStaffPermission('content')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','url','updatedAt'])
+            && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+            && request.resource.data.body is string && request.resource.data.body.size() <= 1500
+            && request.resource.data.url is string && request.resource.data.updatedAt is timestamp);
+          allow delete: if isAdmin() || hasStaffPermission('content');
+        }
+
+        match /adCampaigns/{campaignId} {
+          allow read: if isAdmin() || hasStaffPermission('ads');
+          allow create: if isAdmin() || (hasStaffPermission('ads')
+            && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+            && request.resource.data.url is string && request.resource.data.url.matches('https://(www[.])?(facebook[.]com|fb[.]watch)/.*')
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.createdAt is timestamp);
+          allow update: if isAdmin() || (hasStaffPermission('ads')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','note','status','updatedAt'])
+            && request.resource.data.updatedAt is timestamp);
+          allow delete: if isAdmin() || hasStaffPermission('ads');
+        }
+
+        match /adminActivity/{activityId} {
+          allow read: if isAdmin() || hasStaffPermission('activity');
+          allow create: if isAdmin() || (signedIn()
+            && request.auth.token.email is string
+            && exists(/databases/$(database)/documents/staff/$(request.auth.token.email))
+            && get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.status == 'active'
+            && request.resource.data.actorUid == request.auth.uid
+            && request.resource.data.actorEmail == request.auth.token.email
+            && request.resource.data.action is string && request.resource.data.action.size() > 0 && request.resource.data.action.size() <= 120
+            && request.resource.data.createdAt is timestamp);
+          allow update, delete: if isAdmin();
+        }
     match /staff/{staffEmail} {
       allow get: if signedIn() && request.auth.token.email == staffEmail;
       allow list: if isAdmin();
@@ -269,7 +326,7 @@ service cloud.firestore {
 
       allow get: if signedIn()
         && (isStoreOwner(storeId) || isAdmin() || publicLiveStore());
-      allow list: if false;
+      allow list: if isAdmin() || hasStaffPermission('live');
 
       allow create: if signedIn()
         && isStoreOwner(storeId)
