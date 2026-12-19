@@ -394,17 +394,32 @@ service cloud.firestore {
     }
 
     // Monthly store award: public visitors can read only the currently active award window.
+    match /awardCeremonyViews/{viewId} {
+      allow get: if signedIn() && viewId.matches('^' + request.auth.uid + '_.*$');
+      allow list: if false;
+      allow create: if signedIn()
+        && viewId == request.auth.uid + '_' + request.resource.data.week
+        && request.resource.data.keys().hasOnly(['uid','week','seenAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.week is string
+        && request.resource.data.week.matches('^[0-9]{4}-W[0-9]{2}$')
+        && request.resource.data.seenAt is timestamp;
+      allow update, delete: if false;
+    }
+
     match /monthlyAwards/{awardId} {
       // Public clients query active awards; the app checks the display window locally.
       allow get, list: if isAdmin() || resource.data.status == 'active';
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['awardWeek','storeId','storeName','storeCity','storeImageUrl','productIds','status','startsAt','expiresAt','createdAt','updatedAt','decidedBy'])
+        && request.resource.data.keys().hasOnly(['awardWeek','storeId','storeName','storeCity','storeImageUrl','productIds','candidateStoreIds','ceremonyEnabled','status','startsAt','expiresAt','createdAt','updatedAt','decidedBy'])
         && request.resource.data.awardWeek is string
         && request.resource.data.storeId is string && request.resource.data.storeId.size() > 0
         && request.resource.data.storeName is string && request.resource.data.storeName.size() > 0 && request.resource.data.storeName.size() <= 70
         && request.resource.data.storeCity is string && request.resource.data.storeCity.size() <= 50
         && request.resource.data.storeImageUrl is string
         && request.resource.data.productIds is list && request.resource.data.productIds.size() >= 1 && request.resource.data.productIds.size() <= 8
+        && (!request.resource.data.keys().hasAny(['candidateStoreIds']) || (request.resource.data.candidateStoreIds is list && request.resource.data.candidateStoreIds.size() >= 1 && request.resource.data.candidateStoreIds.size() <= 12 && request.resource.data.candidateStoreIds.hasAll([request.resource.data.storeId])))
+        && (!request.resource.data.keys().hasAny(['ceremonyEnabled']) || request.resource.data.ceremonyEnabled is bool)
         && request.resource.data.status == 'active'
         && request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.resource.data.startsAt
