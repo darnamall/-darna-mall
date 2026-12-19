@@ -78,7 +78,7 @@ service cloud.firestore {
         && (!data.keys().hasAny(['eventCategory']) || data.eventCategory in ['none','new-year','ramadan','eid-fitr','eid-adha','mothers-day','wedding','birthday','graduation','other'])
         && (!data.keys().hasAny(['eventName']) || (data.eventName is string && data.eventName.size() <= 60));
     }
-    function validOrder(data) {
+    function validOrder(data, orderId) {
       return data.keys().hasOnly(['storeId','sellerUid','storeName','customerName','customerPhone','address','deliveryMethod','deliveryFee','items','subtotal','total','note','paymentMethod','customerUid','status','createdAt','updatedAt','loyaltyRedemptionId','loyaltyDiscount','loyaltyDeliveryDiscount','loyaltyRewardType'])
         && data.storeId is string && data.storeId.size() > 0
         && data.sellerUid is string && data.sellerUid.size() > 0
@@ -111,9 +111,27 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.storeUid == data.sellerUid
             && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.status == 'approved'
             && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.couponStatus == 'used'
-            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.usedOrderId == request.resource.id
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.usedOrderId == orderId
             && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardType == data.loyaltyRewardType
-            && data.total == data.subtotal - data.loyaltyDiscount + data.deliveryFee - data.loyaltyDeliveryDiscount
+            && (
+              (data.loyaltyRewardType == 'discount_fixed'
+                && data.loyaltyDeliveryDiscount == 0
+                && data.loyaltyDiscount <= data.subtotal
+                && data.loyaltyDiscount <= getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue
+                && data.loyaltyDiscount >= getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue - 0.001)
+              || (data.loyaltyRewardType == 'discount_percent'
+                && data.loyaltyDeliveryDiscount == 0
+                && data.loyaltyDiscount <= data.subtotal
+                && data.loyaltyDiscount <= data.subtotal * getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue / 100
+                && data.loyaltyDiscount >= data.subtotal * getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue / 100 - 0.001)
+              || (data.loyaltyRewardType == 'free_delivery'
+                && data.loyaltyDiscount == 0
+                && data.loyaltyDeliveryDiscount == (data.deliveryMethod == 'delivery' ? data.deliveryFee : 0))
+              || (data.loyaltyRewardType == 'free_gift'
+                && data.loyaltyDiscount == 0 && data.loyaltyDeliveryDiscount == 0)
+            )
+            && data.total >= data.subtotal - data.loyaltyDiscount + data.deliveryFee - data.loyaltyDeliveryDiscount - 0.001
+            && data.total <= data.subtotal - data.loyaltyDiscount + data.deliveryFee - data.loyaltyDeliveryDiscount + 0.001
           )
         );
     }
@@ -713,7 +731,7 @@ service cloud.firestore {
     }
     match /orders/{orderId} {
       allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
-        && validOrder(request.resource.data) && conversationExists(request.resource.data.storeId);
+        && validOrder(request.resource.data, orderId) && conversationExists(request.resource.data.storeId);
       allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin() || hasStaffPermission('orders'));
       allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
