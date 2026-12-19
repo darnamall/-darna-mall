@@ -563,6 +563,36 @@ service cloud.firestore {
         );
       allow delete: if false;
     }
+    // DARNA FIDELITE: each store owns its optional loyalty program.
+    match /loyaltyPrograms/{storeId} {
+      allow get, list: if isAdmin() || hasStaffPermission('loyalty') || resource.data.enabled == true;
+      allow create: if signedIn() && isStoreOwner(storeId)
+        && request.resource.data.keys().hasOnly(['storeId','storeUid','storeName','enabled','pointsPerTnd','minimumOrder','rewards','adminEnabled','adminNote','createdAt','updatedAt','updatedBy'])
+        && request.resource.data.storeId == storeId
+        && request.resource.data.storeUid == request.auth.uid
+        && request.resource.data.enabled is bool
+        && request.resource.data.pointsPerTnd is number && request.resource.data.pointsPerTnd >= 0 && request.resource.data.pointsPerTnd <= 100
+        && request.resource.data.minimumOrder is number && request.resource.data.minimumOrder >= 0 && request.resource.data.minimumOrder <= 10000
+        && request.resource.data.rewards is list && request.resource.data.rewards.size() <= 20
+        && request.resource.data.adminEnabled == true && request.resource.data.adminNote == ''
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if (signedIn() && isStoreOwner(storeId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enabled','pointsPerTnd','minimumOrder','rewards','storeName','updatedAt','updatedBy'])
+          && request.resource.data.storeUid == request.auth.uid
+          && request.resource.data.enabled is bool
+          && request.resource.data.pointsPerTnd is number && request.resource.data.pointsPerTnd >= 0 && request.resource.data.pointsPerTnd <= 100
+          && request.resource.data.minimumOrder is number && request.resource.data.minimumOrder >= 0 && request.resource.data.minimumOrder <= 10000
+          && request.resource.data.rewards is list && request.resource.data.rewards.size() <= 20
+          && request.resource.data.updatedAt is timestamp && request.resource.data.updatedBy == request.auth.uid)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adminEnabled','adminNote','adminUpdatedAt','adminUpdatedBy'])
+          && request.resource.data.adminEnabled is bool
+          && request.resource.data.adminNote is string && request.resource.data.adminNote.size() <= 300
+          && request.resource.data.adminUpdatedAt is timestamp
+          && request.resource.data.adminUpdatedBy == request.auth.uid);
+      allow delete: if isAdmin() || (signedIn() && isStoreOwner(storeId));
+    }
     match /orders/{orderId} {
       allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
         && validOrder(request.resource.data) && conversationExists(request.resource.data.storeId);
