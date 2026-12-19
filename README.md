@@ -2,7 +2,7 @@
 
 **La marketplace tunisienne — Le marché près de vous.**
 
-DARNA MALL rapproche les clients des boutiques, créateurs et petits projets tunisiens. L’application est une PWA responsive en français et en arabe.
+DARNA MALL rapproche les clients des boutiques, créateurs et petits projets tunisiens. L’application est une PWA responsive en arabe (langue par défaut) et en français.
 
 ## Structure du projet
 
@@ -60,7 +60,7 @@ Le projet utilise Firebase `darna-mall-216`.
 
 ## تطوير واختبار
 
-- اللغة الافتراضية: الفرنسية، والعربية متاحة مع اتجاه RTL.
+- اللغة الافتراضية: العربية (من اليمين إلى اليسار)، والفرنسية متاحة عبر زر تبديل اللغة (من اليسار إلى اليمين).
 - التصفح عام، بينما إنشاء الطلبات والدردشة وإدارة المتجر تتطلب تسجيل الدخول.
 - لتثبيت التطبيق افتح رابط GitHub Pages في Chrome أو Safari، وليس متصفح Facebook أو Instagram الداخلي.
 - يتم التحقق من صياغة JavaScript بواسطة GitHub Actions عبر `node --check app.js` و`node --input-type=module --check < firebase-auth.js`.
