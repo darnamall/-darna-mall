@@ -172,6 +172,24 @@ function openCart(name){
  $$('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
 }
 let featuredIndex=0,featuredTimer=null;
+let awardCeremonyRunning=false;
+function awardWeekNow(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Tunis",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),o=Object.fromEntries(p.map(x=>[x.type,x.value])),d=new Date(Date.UTC(+o.year,+o.month-1,+o.day));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)+3);const y=d.getUTCFullYear(),j=new Date(Date.UTC(y,0,4)),w=1+Math.round(((d-j)/86400000-((j.getUTCDay()+6)%7)+3)/7);return y+"-W"+String(w).padStart(2,"0")}
+async function showWeeklyAwardCeremony(award){
+ const api=window.DarnaAuth;if(awardCeremonyRunning||!api?.hasSeenWeeklyAwardCeremony||!api?.markWeeklyAwardCeremonySeen||award.status!=="active"||award.awardWeek!==awardWeekNow()||award.ceremonyEnabled===false)return;
+ try{if(await api.hasSeenWeeklyAwardCeremony(award.awardWeek))return}catch(e){console.warn("Award ceremony check:",e);return}
+ const candidates=(Array.isArray(award.candidateStores)&&award.candidateStores.length?award.candidateStores:[award.store]).filter(Boolean),winner=award.store;
+ if(!winner||!candidates.some(s=>s.id===winner.id))return;
+ awardCeremonyRunning=true;const ar=lang==="ar",root=document.createElement("section");root.className="award-ceremony";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
+ root.innerHTML='<div class="award-ceremony-inner"><div class="award-ceremony-kicker">DARNA MALL · WEEKLY AWARDS</div><h1 class="award-ceremony-title">'+(ar?"حان وقت التتويج!":"L’heure du couronnement !")+'</h1><p class="award-ceremony-subtitle">'+(ar?"نتعرف معاً على المتاجر التي تألقت هذا الأسبوع":"Découvrons les boutiques qui se sont distinguées cette semaine")+'</p><div class="award-ceremony-progress"><i></i></div><div class="award-ceremony-stage"></div><div class="award-ceremony-actions"><button class="award-ceremony-skip" type="button">'+(ar?"تجاوز الحفل":"Passer la cérémonie")+'</button></div></div>';
+ document.body.appendChild(root);try{await api.markWeeklyAwardCeremonySeen(award.awardWeek)}catch(e){console.warn("Award ceremony mark:",e)}
+ const stage=root.querySelector(".award-ceremony-stage"),progress=root.querySelector(".award-ceremony-progress i"),actions=root.querySelector(".award-ceremony-actions"),safe=s=>safeText(s||"");
+ const draw=(s,w)=>{stage.innerHTML='<div class="award-ceremony-candidate '+(w?"award-ceremony-winner":"")+'">'+(w?'<span class="award-ceremony-crown">👑</span>':"")+(s.imageUrl?'<img src="'+safe(s.imageUrl)+'" alt="">':'<span class="award-ceremony-crown">✦</span>')+'<strong>'+safe(s.store||s.storeName||s.name||"")+'</strong><small>'+safe(s.city||"")+'</small></div>'};
+ let timer=null,closed=false,index=0,ticks=0;const close=()=>{if(closed)return;closed=true;if(timer)clearInterval(timer);root.remove();awardCeremonyRunning=false};
+ actions.querySelector("button").onclick=close;
+ const reveal=()=>{if(closed)return;if(timer)clearInterval(timer);timer=null;draw(winner,true);root.querySelector(".award-ceremony-title").textContent=ar?"الفائز هو…":"ET LE GAGNANT EST…";root.querySelector(".award-ceremony-subtitle").textContent=ar?"أفضل متجر في دارنا مول لهذا الأسبوع":"La meilleure boutique DARNA MALL de la semaine";progress.style.width="100%";actions.innerHTML='<button class="award-ceremony-primary" type="button">'+(ar?"اكتشف المتجر الفائز":"Découvrir la boutique gagnante")+' ↗</button><button class="award-ceremony-skip" type="button">'+(ar?"إغلاق":"Fermer")+'</button>';actions.children[0].onclick=()=>{close();document.querySelector("[data-award-store]")?.click()};actions.children[1].onclick=close};
+ const pool=candidates.filter(s=>s.id!==winner.id);if(!pool.length){draw(winner,false);timer=setTimeout(reveal,1800);return}
+ timer=setInterval(()=>{draw(pool[index%pool.length],false);index++;ticks++;progress.style.width=Math.min(88,ticks*7)+"%";if(ticks>=Math.max(12,pool.length*3))reveal()},190);
+}
 async function renderMonthlyAward(){
  const host=$("#monthlyAward");if(!host||!window.DarnaAuth?.listMonthlyAwards)return;
  try{
@@ -179,6 +197,7 @@ async function renderMonthlyAward(){
   if(!awards.length){host.innerHTML="";host.hidden=true;return}
   host.hidden=false;
   const award=awards[0],store=award.store||{},products=award.products||[];
+  showWeeklyAwardCeremony(award);
   host.innerHTML='<section class="monthly-award-card"><div class="monthly-award-heading"><span>🏆 '+(lang==="ar"?"أفضل متجر هذا الأسبوع":"MEILLEURE BOUTIQUE DE LA SEMAINE")+'</span><small>'+safeText(award.awardWeek||"")+'</small></div><div class="monthly-award-store"><div class="monthly-award-store-identity">'+(store.imageUrl?'<img src="'+safeText(store.imageUrl)+'" alt="">':'<span class="monthly-award-store-placeholder">✦</span>')+'<div><h2>'+safeText(store.store||award.storeName||"DARNA MALL")+'</h2><p>'+safeText(store.city||award.storeCity||"")+'</p></div></div><button type="button" class="monthly-award-visit" data-award-store>'+ (lang==="ar"?"زيارة المتجر":"Visiter la boutique") +' ↗</button></div><div class="monthly-award-products">'+products.map(p=>'<button type="button" class="monthly-award-product" data-award-product="'+safeText(p.id)+'">'+(p.imageUrl?'<img src="'+safeText(p.imageUrl)+'" alt="">':'<span class="monthly-award-product-placeholder">✦</span>')+'<strong>'+safeText(p.name||"")+'</strong><b>'+money(Number(p.discountPrice||p.price||0))+' TND</b></button>').join("")+'</div></section>';
   host.querySelector("[data-award-store]")?.addEventListener("click",()=>openStore(award.storeId));
   host.querySelectorAll("[data-award-product]").forEach(b=>b.addEventListener("click",()=>openProduct(award.storeId,b.dataset.awardProduct)));
