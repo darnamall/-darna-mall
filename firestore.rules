@@ -79,7 +79,7 @@ service cloud.firestore {
         && (!data.keys().hasAny(['eventName']) || (data.eventName is string && data.eventName.size() <= 60));
     }
     function validOrder(data) {
-      return data.keys().hasOnly(['storeId','sellerUid','storeName','customerName','customerPhone','address','deliveryMethod','deliveryFee','items','subtotal','total','note','paymentMethod','customerUid','status','createdAt','updatedAt'])
+      return data.keys().hasOnly(['storeId','sellerUid','storeName','customerName','customerPhone','address','deliveryMethod','deliveryFee','items','subtotal','total','note','paymentMethod','customerUid','status','createdAt','updatedAt','loyaltyRedemptionId','loyaltyDiscount','loyaltyDeliveryDiscount','loyaltyRewardType'])
         && data.storeId is string && data.storeId.size() > 0
         && data.sellerUid is string && data.sellerUid.size() > 0
         && exists(/databases/$(database)/documents/stores/$(data.storeId))
@@ -97,7 +97,25 @@ service cloud.firestore {
         && data.note is string && data.note.size() <= 300
         && data.paymentMethod == 'cash_on_delivery'
         && data.status == 'pending'
-        && data.createdAt is timestamp && data.updatedAt is timestamp;
+        && data.createdAt is timestamp && data.updatedAt is timestamp
+        && (
+          !data.keys().hasAny(['loyaltyRedemptionId'])
+          || (
+            data.loyaltyRedemptionId is string
+            && data.loyaltyDiscount is number && data.loyaltyDiscount >= 0
+            && data.loyaltyDeliveryDiscount is number && data.loyaltyDeliveryDiscount >= 0
+            && data.loyaltyRewardType in ['discount_fixed','discount_percent','free_delivery','free_gift']
+            && existsAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId))
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.customerUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.storeId == data.storeId
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.storeUid == data.sellerUid
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.status == 'approved'
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.couponStatus == 'used'
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.usedOrderId == request.resource.id
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardType == data.loyaltyRewardType
+            && data.total == data.subtotal - data.loyaltyDiscount + data.deliveryFee - data.loyaltyDeliveryDiscount
+          )
+        );
     }
     function conversationExists(storeId) {
       return exists(/databases/$(database)/documents/stores/$(storeId))
@@ -598,29 +616,56 @@ service cloud.firestore {
       allow get, list: if isAdmin() || hasStaffPermission('loyalty')
         || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.storeUid == request.auth.uid));
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['storeId','storeUid','customerUid','customerName','rewardTitle','points','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['storeId','storeUid','customerUid','customerName','rewardTitle','points','reward','rewardType','rewardValue','status','createdAt'])
         && request.resource.data.storeId is string && request.resource.data.storeUid is string
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 80
         && request.resource.data.rewardTitle is string && request.resource.data.rewardTitle.size() > 0 && request.resource.data.rewardTitle.size() <= 70
         && request.resource.data.points is int && request.resource.data.points > 0 && request.resource.data.points <= 100000
+        && request.resource.data.reward is map
+        && request.resource.data.reward.keys().hasOnly(['title','points','description','type','value'])
+        && request.resource.data.reward.title == request.resource.data.rewardTitle
+        && request.resource.data.reward.points == request.resource.data.points
+        && request.resource.data.reward.type in ['discount_fixed','discount_percent','free_delivery','free_gift']
+        && request.resource.data.reward.value is number && request.resource.data.reward.value >= 0 && request.resource.data.reward.value <= 1000
+        && request.resource.data.rewardType == request.resource.data.reward.type
+        && request.resource.data.rewardValue == request.resource.data.reward.value
         && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
         && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid == request.resource.data.storeUid
         && request.resource.data.storeUid != request.auth.uid
         && exists(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId))
         && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.enabled == true
-        && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.adminEnabled == true;
-      allow update: if signedIn()
+        && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.adminEnabled == true
+        && request.resource.data.reward in get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.rewards;
+      allow update: if (
+        signedIn()
         && isStoreOwner(resource.data.storeId)
         && resource.data.storeUid == request.auth.uid
         && resource.data.status == 'pending'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy','couponStatus','rewardType','rewardValue'])
         && request.resource.data.status in ['approved','rejected']
         && request.resource.data.reviewedAt is timestamp
         && request.resource.data.reviewedBy == request.auth.uid
         && (request.resource.data.status == 'rejected'
-          || existsAfter(/databases/$(database)/documents/loyaltyTransactions/$(redemptionId + '_redeem')));
+          || (request.resource.data.couponStatus == 'available'
+            && request.resource.data.rewardType == resource.data.rewardType
+            && request.resource.data.rewardValue == resource.data.rewardValue
+            && existsAfter(/databases/$(database)/documents/loyaltyTransactions/$(redemptionId + '_redeem'))))
+      ) || (
+        signedIn()
+        && resource.data.customerUid == request.auth.uid
+        && resource.data.status == 'approved'
+        && resource.data.couponStatus == 'available'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['couponStatus','usedOrderId','usedAt'])
+        && request.resource.data.couponStatus == 'used'
+        && request.resource.data.usedOrderId is string
+        && request.resource.data.usedAt is timestamp
+        && existsAfter(/databases/$(database)/documents/orders/$(request.resource.data.usedOrderId))
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.usedOrderId)).data.loyaltyRedemptionId == redemptionId
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.usedOrderId)).data.customerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.usedOrderId)).data.storeId == resource.data.storeId
+      );
       allow delete: if false;
     }
     // A point deduction is coupled atomically to an approved redemption.
