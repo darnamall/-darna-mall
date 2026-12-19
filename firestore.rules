@@ -117,11 +117,17 @@ service cloud.firestore {
               (data.loyaltyRewardType == 'discount_fixed'
                 && data.loyaltyDeliveryDiscount == 0
                 && data.loyaltyDiscount <= data.subtotal
-                && data.loyaltyDiscount <= getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue
-                && data.loyaltyDiscount >= getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue - 0.001)
+                && (
+                  (data.subtotal <= getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue
+                    && data.loyaltyDiscount == data.subtotal)
+                  || (data.subtotal > getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue
+                    && data.loyaltyDiscount <= getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue
+                    && data.loyaltyDiscount >= getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue - 0.001)
+                ))
               || (data.loyaltyRewardType == 'discount_percent'
                 && data.loyaltyDeliveryDiscount == 0
                 && data.loyaltyDiscount <= data.subtotal
+                && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue <= 100
                 && data.loyaltyDiscount <= data.subtotal * getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue / 100
                 && data.loyaltyDiscount >= data.subtotal * getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.rewardValue / 100 - 0.001)
               || (data.loyaltyRewardType == 'free_delivery'
@@ -644,10 +650,11 @@ service cloud.firestore {
         && request.resource.data.reward.keys().hasOnly(['title','points','description','type','value'])
         && request.resource.data.reward.title == request.resource.data.rewardTitle
         && request.resource.data.reward.points == request.resource.data.points
-        && request.resource.data.reward.type in ['discount_fixed','discount_percent','free_delivery','free_gift']
-        && request.resource.data.reward.value is number && request.resource.data.reward.value >= 0 && request.resource.data.reward.value <= 1000
-        && request.resource.data.rewardType == request.resource.data.reward.type
-        && request.resource.data.rewardValue == request.resource.data.reward.value
+        && (!request.resource.data.reward.keys().hasAny(['type']) || request.resource.data.reward.type in ['discount_fixed','discount_percent','free_delivery','free_gift'])
+        && (!request.resource.data.reward.keys().hasAny(['value']) || (request.resource.data.reward.value is number && request.resource.data.reward.value >= 0 && request.resource.data.reward.value <= 1000))
+        && request.resource.data.rewardType == (request.resource.data.reward.keys().hasAny(['type']) ? request.resource.data.reward.type : 'free_gift')
+        && request.resource.data.rewardValue == (request.resource.data.reward.keys().hasAny(['value']) ? request.resource.data.reward.value : 0)
+        && (request.resource.data.rewardType != 'discount_percent' || request.resource.data.rewardValue <= 100)
         && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
         && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid == request.resource.data.storeUid
