@@ -99,7 +99,8 @@ service cloud.firestore {
         && data.status == 'pending'
         && data.createdAt is timestamp && data.updatedAt is timestamp
         && (
-          !data.keys().hasAny(['loyaltyRedemptionId'])
+          (!data.keys().hasAny(['loyaltyRedemptionId'])
+            && !data.keys().hasAny(['loyaltyDiscount','loyaltyDeliveryDiscount','loyaltyRewardType']))
           || (
             data.loyaltyRedemptionId is string
             && data.loyaltyDiscount is number && data.loyaltyDiscount >= 0
