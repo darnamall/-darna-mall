@@ -2028,3 +2028,6 @@ body.dark-mode .promo-frame .zone-empty{border-color:#d4b17b66}
 .loyalty-redeem-btn{grid-column:1/-1;justify-self:start;margin-top:6px;padding:7px 12px;font-size:11px}
 .loyalty-redeem-btn:disabled{opacity:.45;cursor:not-allowed}
 .loyalty-points-out{color:#a34b42}
+
+/* DARNA FIDELITE — product-backed gift rewards */
+.loyalty-gift-thumb{grid-column:1/-1;width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid #e2e7df;background:#fff}.loyalty-gift-preview{margin:-3px 0 12px}.loyalty-gift-preview-card{display:grid;grid-template-columns:76px 1fr;gap:5px 12px;align-items:center;padding:12px;border:1px solid #d9c58e;border-radius:15px;background:#fbf7ec}.loyalty-gift-preview-card img{grid-row:span 3;width:76px;height:76px;object-fit:cover;border-radius:11px}.loyalty-gift-preview-card span{font-size:11px;font-weight:800;color:#987329}.loyalty-gift-preview-card strong{font-size:14px;color:#254a38}.loyalty-gift-preview-card small{font-size:11px;color:#68736d}
