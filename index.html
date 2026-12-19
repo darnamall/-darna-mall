@@ -186,8 +186,7 @@ document.getElementById('liveNav')?.addEventListener('click',function(event){
  });
  $('pwaInstallLater').addEventListener('click',()=>{sessionStorage.setItem('darna-pwa-install-dismissed','1');hide()});
  $('drawerInstallApp')?.addEventListener('click',()=>{
-  document.getElementById('sideDrawer')?.classList.remove('open');
-  document.getElementById('drawerBackdrop')?.setAttribute('hidden','');
+  document.getElementById('drawerClose')?.click();
   if(isInstalled())return;
   show();openInstructions();banner.scrollIntoView?.({behavior:'smooth',block:'nearest'});
  });
@@ -195,8 +194,13 @@ document.getElementById('liveNav')?.addEventListener('click',function(event){
  window.matchMedia('(display-mode: standalone)').addEventListener?.('change',()=>{if(isInstalled())hide();else show()});
  render();
  if(!isInstalled()){
-  const reveal=()=>{if(!app.hidden)show();else requestAnimationFrame(reveal)};
-  requestAnimationFrame(reveal);
+  if(!app.hidden)show();
+  else{
+   const appObserver=new MutationObserver(()=>{
+    if(!app.hidden){show();appObserver.disconnect()}
+   });
+   appObserver.observe(app,{attributes:true,attributeFilter:['hidden']});
+  }
  }
 })();
 </script>\n<!-- DARNA LIVE click fallback -->
