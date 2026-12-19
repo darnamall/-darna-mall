@@ -135,7 +135,13 @@ service cloud.firestore {
                 && data.loyaltyDiscount == 0
                 && data.loyaltyDeliveryDiscount == (data.deliveryMethod == 'delivery' ? data.deliveryFee : 0))
               || (data.loyaltyRewardType == 'free_gift'
-                && data.loyaltyDiscount == 0 && data.loyaltyDeliveryDiscount == 0)
+                && data.loyaltyDiscount == 0 && data.loyaltyDeliveryDiscount == 0
+                && data.items.size() > 1
+                && data.items[data.items.size() - 1].isLoyaltyGift == true
+                && data.items[data.items.size() - 1].productId == getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.reward.giftProductId
+                && data.items[data.items.size() - 1].name == getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(data.loyaltyRedemptionId)).data.reward.giftProductName
+                && data.items[data.items.size() - 1].unitPrice == 0
+                && data.items[data.items.size() - 1].quantity == 1)
             )
             && data.total >= data.subtotal - data.loyaltyDiscount + data.deliveryFee - data.loyaltyDeliveryDiscount - 0.001
             && data.total <= data.subtotal - data.loyaltyDiscount + data.deliveryFee - data.loyaltyDeliveryDiscount + 0.001
@@ -648,11 +654,12 @@ service cloud.firestore {
         && request.resource.data.rewardTitle is string && request.resource.data.rewardTitle.size() > 0 && request.resource.data.rewardTitle.size() <= 70
         && request.resource.data.points is int && request.resource.data.points > 0 && request.resource.data.points <= 100000
         && request.resource.data.reward is map
-        && request.resource.data.reward.keys().hasOnly(['title','points','description','type','value'])
+        && request.resource.data.reward.keys().hasOnly(['title','points','description','type','value','giftProductId','giftProductName','giftProductImageUrl','giftProductPrice'])
         && request.resource.data.reward.title == request.resource.data.rewardTitle
         && request.resource.data.reward.points == request.resource.data.points
         && (!request.resource.data.reward.keys().hasAny(['type']) || request.resource.data.reward.type in ['discount_fixed','discount_percent','free_delivery','free_gift'])
         && (!request.resource.data.reward.keys().hasAny(['value']) || (request.resource.data.reward.value is number && request.resource.data.reward.value >= 0 && request.resource.data.reward.value <= 1000))
+        && (request.resource.data.rewardType != 'free_gift' || (request.resource.data.reward.giftProductId is string && request.resource.data.reward.giftProductName is string && request.resource.data.reward.giftProductName.size() > 0 && request.resource.data.reward.giftProductName.size() <= 70 && request.resource.data.reward.giftProductImageUrl is string && request.resource.data.reward.giftProductImageUrl.size() <= 500 && request.resource.data.reward.giftProductPrice is number && request.resource.data.reward.giftProductPrice >= 0 && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.reward.giftProductId)) && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.reward.giftProductId)).data.name == request.resource.data.reward.giftProductName && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.reward.giftProductId)).data.available == true))
         && request.resource.data.rewardType == (request.resource.data.reward.keys().hasAny(['type']) ? request.resource.data.reward.type : 'free_gift')
         && request.resource.data.rewardValue == (request.resource.data.reward.keys().hasAny(['value']) ? request.resource.data.reward.value : 0)
         && (request.resource.data.rewardType != 'discount_percent' || request.resource.data.rewardValue <= 100)
