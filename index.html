@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#123d32"><meta name="description" content="DARNA MALL — Le marché tunisien près de vous."><meta property="og:title" content="DARNA MALL — Le marché près de vous"><meta property="og:description" content="Découvrez les boutiques, créations et produits des entrepreneurs tunisiens."><meta property="og:image" content="https://darnamall.github.io/-darna-mall/Logodanrnamall.webp"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./Icondarnamall-192.png"><link rel="apple-touch-icon" href="./Icondarnamall-192.png"><link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=darna-awards-guide-20261219-1"><title>DARNA MALL — Le marché près de vous</title>
+<link rel="stylesheet" href="./styles.css?v=darna-arabic-default-20261219-1"><title>DARNA MALL — Le marché près de vous</title>
 </head>
 <body>
 <section id="launchGate" class="launch-gate" hidden aria-label="DARNA MALL — ouverture officielle">
@@ -51,6 +51,7 @@
 <header class="topbar">
   <button id="menuBtn" class="icon-btn menu-trigger settings-trigger" type="button" aria-label="Menu" aria-controls="sideDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="brand" href="#" aria-label="DARNA MALL"><img src="./Logodanrnamall.webp" alt="DARNA MALL"></a>
+  <button id="languageToggle" class="language-toggle" type="button" aria-label="التبديل إلى الفرنسية">FR</button>
   <button id="awardsQuickBtn" class="header-awards" type="button" aria-label="DARNA AWARDS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7-3h6"/></svg><span>Awards</span></button>
   <button id="accountQuickBtn" class="icon-btn account-trigger" type="button" aria-label="Mon compte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.7-3.5 3.1-5.2 7-5.2s6.3 1.7 7 5.2"/></svg></button>
 </header>
@@ -64,22 +65,22 @@
   <section class="section-block marketplace-feature-section season-zone" aria-label="Zone fêtes et saisons">
     <div class="zone-frame season-frame">
       <div class="zone-decoration season-decoration" aria-hidden="true"><span>✦</span><span>❄</span><span>✧</span><span>✦</span></div>
-      <div class="zone-heading"><div><p class="eyebrow">CÉLÉBRONS ENSEMBLE</p><h2>Zone fêtes et saisons</h2><p class="zone-subtitle">Les idées et créations pour la saison</p></div><span class="zone-emblem" aria-hidden="true">✦</span></div>
+      <div class="zone-heading"><div><p class="eyebrow" data-i18n="seasonEyebrow">لنحتفل معاً</p><h2 data-i18n="seasonTitle">الأعياد والمواسم</h2><p class="zone-subtitle" data-i18n="seasonCopy">أفكار وإبداعات تناسب كل موسم</p></div><span class="zone-emblem" aria-hidden="true">✦</span></div>
       <div class="zone-product-rail" id="fetesProducts" aria-label="Produits fêtes et saisons"></div>
-      <p class="zone-empty" id="fetesEmpty">Les produits de la saison apparaîtront ici.</p>
+      <p class="zone-empty" id="fetesEmpty" data-i18n="seasonEmpty">ستظهر هنا منتجات الموسم.</p>
     </div>
   </section>
 
   <section class="section-block marketplace-feature-section promo-zone" aria-label="Zone promo">
     <div class="zone-frame promo-frame">
       <div class="zone-decoration promo-decoration" aria-hidden="true"><span>%</span><span>✦</span><span>−</span></div>
-      <div class="zone-heading"><div><p class="eyebrow">OFFRES À NE PAS RATER</p><h2>Zone promo</h2><p class="zone-subtitle">Les bonnes affaires du moment</p></div><span class="zone-emblem" aria-hidden="true">%</span></div>
+      <div class="zone-heading"><div><p class="eyebrow" data-i18n="promoEyebrow">عروض لا تفوّت</p><h2 data-i18n="promoTitle">قسم العروض</h2><p class="zone-subtitle" data-i18n="promoCopy">أفضل العروض الحالية</p></div><span class="zone-emblem" aria-hidden="true">%</span></div>
       <div class="zone-product-rail" id="promoProducts" aria-label="Produits en promotion"></div>
-      <p class="zone-empty" id="promoEmpty">Les offres promotionnelles apparaîtront ici.</p>
+      <p class="zone-empty" id="promoEmpty" data-i18n="promoEmpty">ستظهر العروض هنا.</p>
     </div>
   </section>
 
-  <section id="expressHome" class="section-block express-home-section" aria-label="DARNA EXPRESS"><div class="express-loading">DARNA EXPRESS · Recherche des projets…</div></section>
+  <section id="expressHome" class="section-block express-home-section" aria-label="DARNA EXPRESS"><div class="express-loading" data-i18n="expressLoading">دارنا إكسبرس · جارٍ البحث عن المشاريع…</div></section>
   <input id="searchInput" type="search" hidden aria-hidden="true" tabindex="-1">
 
   
@@ -91,7 +92,7 @@
 
   <section class="seller-banner"><div><p class="eyebrow" data-i18n="sellerEyebrow">VOUS AVEZ UN PROJET ?</p><h2 data-i18n="sellerTitle">Votre boutique mérite<br>sa place ici.</h2><p data-i18n="sellerCopy">Présentez vos produits et trouvez vos clients.</p><button type="button" id="sellerBtn" data-i18n="openShop">Ouvrir mon profil <span>↗</span></button></div><div class="banner-art">✳</div></section>
 </main>
-<nav class="bottom-nav"><button class="nav-item" id="chatNav" type="button" aria-label="Chat"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><small data-i18n="chat">Chat</small></button><button class="nav-item" id="liveNav" type="button" aria-label="Live"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="m10 10 5 2.5-5 2.5z"/><path d="M7 3h10"/></svg></span><small>Live</small></button><button class="add-button" id="addBtn" type="button" aria-label="Ajouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="nav-item" id="profileNav" type="button" aria-label="My Profile"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.2 7-5.2s6.3 1.7 7 5.2"/></svg></span><small>My Profile</small></button><button class="nav-item" id="loyaltyNav" type="button" aria-label="Fidélité"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9L12 2.8Z"/></svg></span><small>Fidélité</small></button></nav>
+<nav class="bottom-nav"><button class="nav-item" id="chatNav" type="button" aria-label="Chat"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg></span><small data-i18n="chat">Chat</small></button><button class="nav-item" id="liveNav" type="button" aria-label="Live"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="m10 10 5 2.5-5 2.5z"/><path d="M7 3h10"/></svg></span><small data-i18n="live">مباشر</small></button><button class="add-button" id="addBtn" type="button" aria-label="Ajouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="nav-item" id="profileNav" type="button" aria-label="My Profile"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.2 7-5.2s6.3 1.7 7 5.2"/></svg></span><small data-i18n="myProfile">ملفي الشخصي</small></button><button class="nav-item" id="loyaltyNav" type="button" aria-label="Fidélité"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9L12 2.8Z"/></svg></span><small data-i18n="loyalty">الوفاء</small></button></nav>
 <footer class="site-footer"><span>© 2026 DARNA MALL</span><span data-i18n="footer">Le marché près de vous</span></footer>
 </div>
 <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
@@ -105,7 +106,7 @@
   <p class="drawer-caption" data-i18n="drawerYourSpace">VOTRE ESPACE</p>
   <button class="drawer-link" data-page="account" type="button"><span>♙</span><span data-i18n="account">Mon compte</span><b>›</b></button>
   <button class="drawer-link" data-page="orders" type="button"><span>▤</span><span data-i18n="drawerOrders">Mes commandes</span><b>›</b></button>
-  <button class="drawer-link" data-page="shop" type="button"><span>♙</span><span>My Profile</span><b>›</b></button>
+  <button class="drawer-link" data-page="shop" type="button"><span>♙</span><span data-i18n="myProfile">ملفي الشخصي</span><b>›</b></button>
   <button class="drawer-link" data-page="chat" type="button"><span>✉</span><span data-i18n="chat">Chat</span><b>›</b></button>
   <p class="drawer-caption" data-i18n="drawerInformation">INFORMATIONS & PARAMÈTRES</p>
   <button class="drawer-link" data-page="about" type="button"><span>ⓘ</span><span data-i18n="about">À propos de l’application</span><b>›</b></button>
@@ -115,7 +116,7 @@
   <button class="drawer-link" data-page="support" type="button"><span>✦</span><span data-i18n="support">Support technique</span><b>›</b></button>
   <button class="drawer-link" data-page="settings" type="button"><span>⚙</span><span data-i18n="appSettings">Paramètres de l’application</span><b>›</b></button>
   <button class="drawer-link" data-page="notifications" type="button"><span>♧</span><span data-i18n="notificationSettings">Paramètres des notifications</span><b>›</b></button>
-  <p class="drawer-caption" data-i18n="drawerSocial">NOS RÉSEAUX</p>
+  <p class="drawer-caption" data-i18n="drawerSocial">حساباتنا</p>
   <a class="drawer-link" href="https://www.facebook.com/profile.php?id=61597127279097" target="_blank" rel="noopener noreferrer"><span>f</span><span>Facebook DARNA MALL</span><b>↗</b></a>
   <a class="drawer-link" href="https://www.instagram.com/darna.mall/" target="_blank" rel="noopener noreferrer"><span>◎</span><span>Instagram DARNA MALL</span><b>↗</b></a>
   <button id="drawerTheme" class="drawer-link" type="button"><span>☾</span><span data-i18n="darkMode">Mode sombre</span><b class="drawer-switch" id="themeState">OFF</b></button>
