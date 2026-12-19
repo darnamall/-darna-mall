@@ -215,7 +215,7 @@ async function reviewLoyaltyRedemption(redemptionId,status){
  const batch=writeBatch(db);
  batch.update(ref,{status,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid});
  if(status==="approved"){
-  const txSnap=await getDocs(query(collection(db,"loyaltyTransactions"),where("customerUid","==",item.customerUid),where("storeId","==",item.storeId)));
+  const txSnap=await getDocs(query(collection(db,"loyaltyTransactions"),where("customerUid","==",item.customerUid),where("storeId","==",item.storeId),where("storeUid","==",currentUser.uid)));
   const balance=txSnap.docs.reduce((sum,d)=>sum+Number(d.data().points||0),0);
   if(balance<Number(item.points||0))throw new Error("loyalty-insufficient-points");
   const txId=String(redemptionId)+"_redeem",txRef=doc(db,"loyaltyTransactions",txId);
