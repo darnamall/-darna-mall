@@ -1,9 +1,9 @@
 {
   "name": "DARNA MALL",
   "short_name": "DARNA",
-  "description": "Le marché tunisien près de vous",
-  "lang": "fr",
-  "dir": "ltr",
+  "description": "السوق التونسي قريب منك",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
