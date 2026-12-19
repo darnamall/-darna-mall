@@ -2046,3 +2046,19 @@ body.dark-mode .promo-frame .zone-empty{border-color:#d4b17b66}
 .guided-tour-skip{display:block;margin:14px auto 0;padding:8px 16px;border:0;background:transparent;color:var(--muted,#7b8981);font:inherit;font-size:12px}
 body.rtl .guided-tour{direction:rtl}
 @media(max-width:620px){.guided-tour{padding-top:6px}.guided-tour-icon{width:68px;height:68px}.guided-tour h2{font-size:20px}.guided-tour-copy{font-size:14px;min-height:110px}}
+
+/* DARNA MALL · PWA installation prompt */
+.pwa-install-banner{position:fixed;z-index:80;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(560px,calc(100% - 24px));padding:12px 14px;border:1px solid rgba(185,148,75,.42);border-radius:18px;background:linear-gradient(135deg,#123d32,#1b5947);color:#fff;box-shadow:0 14px 38px rgba(5,28,21,.28);direction:inherit}
+.pwa-install-banner[hidden]{display:none!important}
+.pwa-install-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.pwa-install-brand img{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:11px;background:#fff;padding:3px}
+.pwa-install-brand div{display:grid;gap:3px;min-width:0}
+.pwa-install-brand strong{font-size:13px;font-weight:800;color:#fff}
+.pwa-install-brand small{font-size:10px;line-height:1.45;color:rgba(255,255,255,.78)}
+.pwa-install-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.pwa-install-actions button{border:0;border-radius:10px;font:inherit;cursor:pointer}
+#pwaInstallAction{padding:10px 13px;background:linear-gradient(135deg,#e7cf91,#c59b4c);color:#18382e;font-size:11px;font-weight:900;white-space:nowrap}
+.pwa-install-later{width:28px;height:28px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1}
+.pwa-install-help{position:absolute;left:0;right:0;top:calc(100% + 7px);margin:0;padding:12px 14px;border:1px solid rgba(185,148,75,.4);border-radius:13px;background:#fff;color:#25463a;box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:12px;line-height:1.8;direction:inherit}
+body.dark-mode .pwa-install-help{background:#1d2b26;color:#f2f5ef}
+@media(max-width:390px){.pwa-install-banner{padding:10px;gap:7px}.pwa-install-brand img{width:36px;height:36px;flex-basis:36px}.pwa-install-brand strong{font-size:11px}.pwa-install-brand small{font-size:9px}#pwaInstallAction{padding:9px 10px;font-size:10px}}
