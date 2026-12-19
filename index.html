@@ -113,6 +113,7 @@
   <button class="drawer-link" data-page="privacy" type="button"><span>⌑</span><span data-i18n="privacy">Politique de confidentialité</span><b>›</b></button>
   <button class="drawer-link" data-page="terms" type="button"><span>§</span><span data-i18n="terms">Conditions d’utilisation</span><b>›</b></button>
   <button class="drawer-link" data-page="contact" type="button"><span>✉</span><span data-i18n="contact">Contact</span><b>›</b></button>
+  <button class="drawer-link" id="drawerInstallApp" type="button"><span>⬇</span><span>Installer DARNA MALL / تثبيت التطبيق</span><b>›</b></button>
   <button class="drawer-link" id="drawerTutorial" type="button"><span>✦</span><span>Visite guidée / الدليل التعليمي</span><b>›</b></button>
   <button class="drawer-link" data-page="support" type="button"><span>✦</span><span data-i18n="support">Support technique</span><b>›</b></button>
   <button class="drawer-link" data-page="settings" type="button"><span>⚙</span><span data-i18n="appSettings">Paramètres de l’application</span><b>›</b></button>
@@ -141,5 +142,62 @@ document.getElementById('liveNav')?.addEventListener('click',function(event){
  }
 },true);
 </script>
-<!-- DARNA LIVE click fallback -->
+<script>
+(function(){
+ const app=document.getElementById('app');
+ if(!app)return;
+ let deferredInstallPrompt=null;
+ let detailsOpen=false;
+ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+ const ar=()=>document.documentElement.lang==='ar';
+ const copy={
+  ar:{title:'ثبّت دارنا مول على هاتفك',sub:'خلي دارنا مول ديما قريب منك، وافتحه مباشرة من الشاشة الرئيسية.',install:'تثبيت التطبيق',how:'طريقة التثبيت',close:'لاحقاً',ios:'اضغط على زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية».',android:'اضغط «تثبيت التطبيق» للموافقة. إذا لم يظهر الزر، افتح قائمة المتصفح ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',desktop:'استعمل رمز التثبيت في شريط العنوان، أو افتح قائمة المتصفح واختر «تثبيت DARNA MALL».',menu:'تثبيت DARNA MALL'},
+  fr:{title:'Installez DARNA MALL',sub:'Gardez DARNA MALL à portée de main et ouvrez-le depuis votre écran d’accueil.',install:'Installer l’application',how:'Comment installer',close:'Plus tard',ios:'Dans Safari, touchez le bouton Partager puis « Sur l’écran d’accueil ».',android:'Touchez « Installer l’application ». Si le bouton n’apparaît pas, ouvrez le menu ⋮ du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',desktop:'Utilisez l’icône d’installation dans la barre d’adresse ou le menu du navigateur.' ,menu:'Installer DARNA MALL'}
+ };
+ const banner=document.createElement('section');
+ banner.id='pwaInstallBanner';banner.className='pwa-install-banner';banner.hidden=true;
+ banner.setAttribute('aria-label','Installer DARNA MALL');
+ banner.innerHTML='<div class="pwa-install-brand"><img src="./Icondarnamall-192.png" alt=""><div><strong id="pwaInstallTitle"></strong><small id="pwaInstallSubtitle"></small></div></div><div class="pwa-install-actions"><button id="pwaInstallAction" type="button"></button><button id="pwaInstallLater" class="pwa-install-later" type="button" aria-label="Close">×</button></div><p id="pwaInstallHelp" class="pwa-install-help" hidden></p>';
+ app.appendChild(banner);
+ const $=id=>document.getElementById(id);
+ function render(){
+  const t=copy[ar()?'ar':'fr'];
+  $('pwaInstallTitle').textContent=t.title;$('pwaInstallSubtitle').textContent=t.sub;
+  $('pwaInstallAction').textContent=deferredInstallPrompt?t.install:t.how;
+  $('pwaInstallLater').setAttribute('aria-label',t.close);
+  $('pwaInstallHelp').textContent=isIOS()?t.ios:((/android/i.test(navigator.userAgent))?t.android:t.desktop);
+  $('drawerInstallApp')?.querySelector('span:nth-child(2)')?.replaceChildren(document.createTextNode(t.menu));
+ }
+ function show(){
+  if(isInstalled()||sessionStorage.getItem('darna-pwa-install-dismissed')==='1'||app.hidden)return;
+  render();banner.hidden=false;
+ }
+ function hide(){banner.hidden=true;$('pwaInstallHelp').hidden=true;detailsOpen=false}
+ function openInstructions(){detailsOpen=!detailsOpen;$('pwaInstallHelp').hidden=!detailsOpen}
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;render();show()});
+ window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;hide();sessionStorage.removeItem('darna-pwa-install-dismissed')});
+ $('pwaInstallAction').addEventListener('click',async()=>{
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+   try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted')hide();else render()}
+   catch(error){console.warn('PWA install prompt:',error);render();openInstructions()}
+  }else openInstructions();
+ });
+ $('pwaInstallLater').addEventListener('click',()=>{sessionStorage.setItem('darna-pwa-install-dismissed','1');hide()});
+ $('drawerInstallApp')?.addEventListener('click',()=>{
+  document.getElementById('sideDrawer')?.classList.remove('open');
+  document.getElementById('drawerBackdrop')?.setAttribute('hidden','');
+  if(isInstalled())return;
+  show();openInstructions();banner.scrollIntoView?.({behavior:'smooth',block:'nearest'});
+ });
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isInstalled())show()});
+ window.matchMedia('(display-mode: standalone)').addEventListener?.('change',()=>{if(isInstalled())hide();else show()});
+ render();
+ if(!isInstalled()){
+  const reveal=()=>{if(!app.hidden)show();else requestAnimationFrame(reveal)};
+  requestAnimationFrame(reveal);
+ }
+})();
+</script>\n<!-- DARNA LIVE click fallback -->
 </body></html>
