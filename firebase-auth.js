@@ -183,7 +183,10 @@ async function createLoyaltyRedemption(storeId,rewardTitle,points){
  if(!programSnap.exists())throw new Error("loyalty-program-not-found");
  const program=programSnap.data();
  if(program.enabled!==true||program.adminEnabled!==true)throw new Error("loyalty-program-disabled");
- if(!(Array.isArray(program.rewards)?program.rewards:[]).some(x=>String(x.title||"")===title&&Number(x.points)===amount))throw new Error("loyalty-reward-not-found");
+ const reward=(Array.isArray(program.rewards)?program.rewards:[]).find(x=>String(x.title||"")===title&&Number(x.points)===amount);
+ if(!reward)throw new Error("loyalty-reward-not-found");
+ const rewardType=["discount_fixed","discount_percent","free_delivery","free_gift"].includes(reward.type)?reward.type:"free_gift";
+ const rewardValue=Math.max(0,Math.min(1000,Number(reward.value)||0));
  const txSnap=await getDocs(query(collection(db,"loyaltyTransactions"),where("customerUid","==",currentUser.uid),where("storeId","==",String(storeId))));
  const balance=txSnap.docs.reduce((sum,d)=>sum+Number(d.data().points||0),0);
  if(balance<amount)throw new Error("loyalty-insufficient-points");
@@ -191,8 +194,13 @@ async function createLoyaltyRedemption(storeId,rewardTitle,points){
  if(!storeSnap.exists())throw new Error("store-not-found");
  const store=storeSnap.data(),storeUid=String(store.ownerUid||storeId);
  if(storeUid===currentUser.uid)throw new Error("own-store");
- const ref=await addDoc(collection(db,"loyaltyRedemptions"),{storeId:String(storeId),storeUid,customerUid:currentUser.uid,customerName:String(currentUser.displayName||currentUser.email||"Client").slice(0,80),rewardTitle:title,points:amount,status:"pending",createdAt:serverTimestamp()});
+ const ref=await addDoc(collection(db,"loyaltyRedemptions"),{storeId:String(storeId),storeUid,customerUid:currentUser.uid,customerName:String(currentUser.displayName||currentUser.email||"Client").slice(0,80),rewardTitle:title,points:amount,reward:{title:String(reward.title),points:amount,description:String(reward.description||""),type:rewardType,value:rewardValue},rewardType,rewardValue,status:"pending",createdAt:serverTimestamp()});
  return ref.id;
+}
+async function listAvailableLoyaltyCoupons(storeId){
+ if(!currentUser)throw new Error("auth-required");
+ const snap=await getDocs(query(collection(db,"loyaltyRedemptions"),where("customerUid","==",currentUser.uid),where("storeId","==",String(storeId))));
+ return snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="approved"&&x.couponStatus==="available");
 }
 async function listStoreLoyaltyRedemptions(storeId){
  if(!(await ownsStore(storeId)))throw new Error("permission-denied");
@@ -213,7 +221,7 @@ async function reviewLoyaltyRedemption(redemptionId,status){
   if(!(Array.isArray(programSnap.data().rewards)?programSnap.data().rewards:[]).some(x=>String(x.title||"")===String(item.rewardTitle||"")&&Number(x.points)===Number(item.points)))throw new Error("loyalty-reward-not-found");
  }
  const batch=writeBatch(db);
- batch.update(ref,{status,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid});
+ batch.update(ref,{status,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid,...(status==="approved"?{couponStatus:"available",rewardType:item.rewardType||item.reward?.type||"free_gift",rewardValue:Number(item.rewardValue??item.reward?.value)||0}:{})});
  if(status==="approved"){
   const txSnap=await getDocs(query(collection(db,"loyaltyTransactions"),where("customerUid","==",item.customerUid),where("storeId","==",item.storeId),where("storeUid","==",currentUser.uid)));
   const balance=txSnap.docs.reduce((sum,d)=>sum+Number(d.data().points||0),0);
@@ -228,7 +236,33 @@ async function reviewLoyaltyRedemption(redemptionId,status){
 async function listActiveLoyaltyPrograms(){const snap=await getDocs(query(collection(db,"loyaltyPrograms"),where("enabled","==",true),where("adminEnabled","==",true)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.enabled===true&&x.adminEnabled!==false)}
 async function getMyLoyaltyProgram(){if(!currentUser)throw new Error("auth-required");const store=await getMyStore();if(!store)return null;const snap=await getDoc(doc(db,"loyaltyPrograms",store.id));return snap.exists()?{id:snap.id,...snap.data()}:null}
 async function saveMyLoyaltyProgram(input){if(!currentUser)throw new Error("auth-required");const store=await getMyStore();if(!store)throw new Error("store-not-found");const pointsPerTnd=Number(input.pointsPerTnd),minimumOrder=Number(input.minimumOrder);if(!Number.isFinite(pointsPerTnd)||pointsPerTnd<0||pointsPerTnd>100||!Number.isFinite(minimumOrder)||minimumOrder<0||minimumOrder>10000)throw new Error("invalid-loyalty-settings");const rewards=(Array.isArray(input.rewards)?input.rewards:[]).map(x=>({title:String(x.title||"").trim().slice(0,70),points:Math.floor(Number(x.points)||0),description:String(x.description||"").trim().slice(0,180),type:["discount_fixed","discount_percent","free_delivery","free_gift"].includes(x.type)?x.type:"free_gift",value:Math.max(0,Math.min(1000,Number(x.value)||0))})).filter(x=>x.title&&x.points>0&&x.points<=100000).slice(0,20);const ref=doc(db,"loyaltyPrograms",store.id),previous=await getDoc(ref),data={storeId:store.id,storeUid:currentUser.uid,storeName:String(store.store||store.storeName||"").slice(0,70),enabled:input.enabled===true,pointsPerTnd,minimumOrder,rewards,updatedAt:serverTimestamp(),updatedBy:currentUser.uid};if(!previous.exists())Object.assign(data,{adminEnabled:true,adminNote:"",createdAt:serverTimestamp()});await setDoc(ref,data,{merge:true});return{id:store.id,...data}}
-async function createOrder(order){if(!currentUser)throw new Error("auth-required");const storeSnap=await getDoc(doc(db,"stores",String(order.storeId)));if(!storeSnap.exists()||storeSnap.data().published!==true)throw new Error("store-unavailable");const sellerUid=String(storeSnap.data().ownerUid||order.storeId);if(sellerUid===currentUser.uid)throw new Error("own-store");const ref=await addDoc(collection(db,"orders"),{...order,sellerUid,customerUid:currentUser.uid,status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});await notifySafely("order-created",{orderId:ref.id});return ref.id}
+async function createOrder(order){
+ if(!currentUser)throw new Error("auth-required");
+ const storeId=String(order.storeId),storeSnap=await getDoc(doc(db,"stores",storeId));
+ if(!storeSnap.exists()||storeSnap.data().published!==true)throw new Error("store-unavailable");
+ const sellerUid=String(storeSnap.data().ownerUid||storeId);
+ if(sellerUid===currentUser.uid)throw new Error("own-store");
+ const orderRef=doc(collection(db,"orders")),batch=writeBatch(db);
+ const payload={...order,sellerUid,customerUid:currentUser.uid,status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+ if(order.loyaltyRedemptionId){
+  const redemptionRef=doc(db,"loyaltyRedemptions",String(order.loyaltyRedemptionId)),redemptionSnap=await getDoc(redemptionRef);
+  if(!redemptionSnap.exists())throw new Error("loyalty-coupon-not-found");
+  const coupon=redemptionSnap.data();
+  if(coupon.customerUid!==currentUser.uid||coupon.storeId!==storeId||coupon.status!=="approved"||coupon.couponStatus!=="available")throw new Error("loyalty-coupon-unavailable");
+  const type=coupon.rewardType||"free_gift",value=Number(coupon.rewardValue)||0,sub=Number(order.subtotal),fee=Number(order.deliveryFee||0);
+  const expectedDiscount=type==="discount_fixed"?Math.min(sub,value):type==="discount_percent"?Math.min(sub,Number((sub*value/100).toFixed(3))):0;
+  const expectedDeliveryDiscount=type==="free_delivery"&&order.deliveryMethod==="delivery"?fee:0;
+  const discount=Number(Number(order.loyaltyDiscount||0).toFixed(3)),deliveryDiscount=Number(Number(order.loyaltyDeliveryDiscount||0).toFixed(3));
+  const expectedTotal=Number((sub-expectedDiscount+fee-expectedDeliveryDiscount).toFixed(3));
+  if(discount!==Number(expectedDiscount.toFixed(3))||deliveryDiscount!==Number(expectedDeliveryDiscount.toFixed(3))||Number(Number(order.total).toFixed(3))!==expectedTotal)throw new Error("loyalty-coupon-total-mismatch");
+  payload.loyaltyRewardType=type;payload.loyaltyRedemptionId=String(order.loyaltyRedemptionId);payload.loyaltyDiscount=discount;payload.loyaltyDeliveryDiscount=deliveryDiscount;
+  batch.update(redemptionRef,{couponStatus:"used",usedOrderId:orderRef.id,usedAt:serverTimestamp()});
+ }else if(Number(order.loyaltyDiscount||0)!==0||Number(order.loyaltyDeliveryDiscount||0)!==0)throw new Error("loyalty-coupon-required");
+ batch.set(orderRef,payload);
+ await batch.commit();
+ await notifySafely("order-created",{orderId:orderRef.id});
+ return orderRef.id;
+}
 async function listCustomerOrders(){if(!currentUser)throw new Error("auth-required");const snap=await getDocs(query(collection(db,"orders"),where("customerUid","==",currentUser.uid)));return snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))}
 async function listStoreOrders(storeId){if(!(await ownsStore(storeId)))throw new Error("permission-denied");const snap=await getDocs(query(collection(db,"orders"),where("sellerUid","==",currentUser.uid)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(order=>order.storeId===String(storeId)).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))}
 function listenStoreOrders(storeId,callback,onError){if(!currentUser)throw new Error("auth-required");return onSnapshot(query(collection(db,"orders"),where("sellerUid","==",currentUser.uid)),snap=>callback(snap.docs.map(d=>({id:d.id,...d.data()})).filter(order=>order.storeId===String(storeId)).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))),onError)}
@@ -314,4 +348,4 @@ async function saveUserProfile(profile){
  await setDoc(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL,coverURL,username:String(profile.username??previous.username??"").replace(/^@/,"").slice(0,24),bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
  return data
 }
-window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,getPublicProfile,getPublicStore,listOwnerStores,getFollowStats,isFollowingOwner,followOwner,unfollowOwner,reportStore,saveStore, getMyStore,deleteMyStore,listMyLoyaltyTransactions,createLoyaltyRedemption,listStoreLoyaltyRedemptions,reviewLoyaltyRedemption,listActiveLoyaltyPrograms,getMyLoyaltyProgram,saveMyLoyaltyProgram,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listMonthlyAwards,hasSeenWeeklyAwardCeremony,markWeeklyAwardCeremonySeen,listStoreRatings,saveStoreRating,createOrder,createPriceOffer,listStorePriceOffers,listCustomerPriceOffers,respondPriceOffer,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
+window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,getPublicProfile,getPublicStore,listOwnerStores,getFollowStats,isFollowingOwner,followOwner,unfollowOwner,reportStore,saveStore, getMyStore,deleteMyStore,listMyLoyaltyTransactions,createLoyaltyRedemption,listAvailableLoyaltyCoupons,listStoreLoyaltyRedemptions,reviewLoyaltyRedemption,listActiveLoyaltyPrograms,getMyLoyaltyProgram,saveMyLoyaltyProgram,listPublicStores,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listFeaturedProducts,listMonthlyAwards,hasSeenWeeklyAwardCeremony,markWeeklyAwardCeremonySeen,listStoreRatings,saveStoreRating,createOrder,createPriceOffer,listStorePriceOffers,listCustomerPriceOffers,respondPriceOffer,listCustomerOrders,listStoreOrders,listenStoreOrders,updateOrderStatus,getOrCreateConversation,listMyConversations,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
