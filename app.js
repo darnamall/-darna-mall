@@ -707,12 +707,17 @@ async function openLoyaltyPage(){
  showView('<p class="eyebrow">DARNA MALL · FIDÉLITÉ</p><h2 id="viewTitle">'+(lang==='ar'?'الوفاء والمكافآت':'Fidélité & récompenses')+'</h2><p class="view-subtitle">'+(lang==='ar'?'جارٍ تحميل برامج المتاجر المشاركة…':'Chargement des programmes des boutiques…')+'</p>');
  try{
   if(!auth?.listActiveLoyaltyPrograms)throw new Error("loyalty-service-not-ready");
-  const programs=await auth.listActiveLoyaltyPrograms(),user=auth.getUser?.(),transactions=user?await auth.listMyLoyaltyTransactions():[];
+  const programs=await auth.listActiveLoyaltyPrograms(),user=auth.getUser?.();
+  let transactions=[];
+  if(user&&auth.listMyLoyaltyTransactions){try{transactions=await auth.listMyLoyaltyTransactions()}catch(error){console.error('DARNA loyalty transactions:',error)}}
   const pointsByStore=new Map();transactions.forEach(x=>pointsByStore.set(x.storeId,(pointsByStore.get(x.storeId)||0)+Number(x.points||0)));
   const totalPoints=transactions.reduce((sum,x)=>sum+Number(x.points||0),0);
   const historyHTML=transactions.slice(0,20).map(x=>'<li><strong>'+safeText(x.description||x.type||"Loyalty")+'</strong><span>'+(Number(x.points)>0?"+":"")+Number(x.points)+' pts</span></li>').join("");
   let ownStore=null,ownProgram=null;
-  if(user){ownStore=await auth.getMyStore?.();if(ownStore)ownProgram=await auth.getMyLoyaltyProgram?.()}
+  if(user){
+   try{ownStore=await auth.getMyStore?.()}catch(error){console.error('DARNA loyalty own store:',error)}
+   if(ownStore&&auth.getMyLoyaltyProgram){try{ownProgram=await auth.getMyLoyaltyProgram()}catch(error){console.error('DARNA loyalty own program:',error)}}
+  }
   const rewardsHTML=(p,balance)=>(Array.isArray(p.rewards)?p.rewards:[]).map(r=>'<li><strong>'+safeText(r.title)+'</strong><span>'+Number(r.points||0)+' '+(lang==='ar'?'نقطة':'points')+'</span>'+(r.description?'<small>'+safeText(r.description)+'</small>':'')+(user?'<button type="button" class="secondary-action loyalty-redeem-btn" data-store="'+safeText(p.storeId||p.id)+'" data-title="'+safeText(r.title)+'" data-points="'+Number(r.points||0)+'" '+(balance<Number(r.points||0)?'disabled':'')+'>'+(lang==='ar'?'طلب المكافأة':'Demander')+'</button>':'')+'</li>').join('');
   const cards=programs.map(p=>{const balance=Number(pointsByStore.get(p.storeId||p.id)||0);return '<article class="loyalty-card"><div class="loyalty-card-mark">✦</div><div class="loyalty-card-main"><span class="loyalty-kicker">'+(lang==='ar'?'متجر مشارك':'BOUTIQUE PARTICIPANTE')+'</span><h3>'+safeText(p.storeName||p.storeId)+'</h3><p>'+(lang==='ar'?'تجمع ':'Cumulez ')+Number(p.pointsPerTnd||0)+' '+(lang==='ar'?'نقطة لكل دينار':'point(s) par TND')+(Number(p.minimumOrder||0)>0?' · '+(lang==='ar'?'الحد الأدنى ':'Minimum ')+Number(p.minimumOrder).toFixed(3)+' TND':'')+'</p><strong class="loyalty-balance">'+balance+' '+(lang==='ar'?'نقطة في رصيدك':'points dans votre solde')+'</strong>'+(rewardsHTML(p,balance)?'<ul class="loyalty-rewards">'+rewardsHTML(p,balance)+'</ul>':'<small>'+(lang==='ar'?'لم يضف المتجر مكافآت بعد.':'Aucune récompense ajoutée pour le moment.')+'</small>')+'</div></article>'}).join('');
   let ownerForm='';
@@ -731,8 +736,9 @@ async function openLoyaltyPage(){
   }));
   if(ownStore&&auth.listStoreLoyaltyRedemptions){
    const queue=$('#loyaltyRedemptionQueue');
-   const requests=await auth.listStoreLoyaltyRedemptions(ownStore.id);
-   queue.innerHTML=requests.map(x=>'<div class="loyalty-redemption-row"><strong>'+safeText(x.rewardTitle)+'</strong><span>'+Number(x.points)+' pts · '+safeText(x.customerName||'Client')+'</span>'+(x.status==='pending'?'<button class="secondary-action loyalty-review-btn" data-id="'+safeText(x.id)+'" data-status="approved">Approuver</button><button class="secondary-action loyalty-review-btn" data-id="'+safeText(x.id)+'" data-status="rejected">Refuser</button>':'<small>'+safeText(x.status)+'</small>')+'</div>').join('')||'<p class="settings-hint">Aucune demande.</p>';
+   let requests=[];
+   try{requests=await auth.listStoreLoyaltyRedemptions(ownStore.id)}catch(error){console.error('DARNA loyalty redemption queue:',error);queue.innerHTML='<p class="settings-hint">'+(lang==='ar'?'تعذر تحميل طلبات المكافآت حالياً.':'Impossible de charger les demandes pour le moment.')+'</p>'}
+   if(requests.length||!queue.innerHTML)queue.innerHTML=requests.map(x=>'<div class="loyalty-redemption-row"><strong>'+safeText(x.rewardTitle)+'</strong><span>'+Number(x.points)+' pts · '+safeText(x.customerName||'Client')+'</span>'+(x.status==='pending'?'<button class="secondary-action loyalty-review-btn" data-id="'+safeText(x.id)+'" data-status="approved">Approuver</button><button class="secondary-action loyalty-review-btn" data-id="'+safeText(x.id)+'" data-status="rejected">Refuser</button>':'<small>'+safeText(x.status)+'</small>')+'</div>').join('')||'<p class="settings-hint">Aucune demande.</p>';
    queue.querySelectorAll('.loyalty-review-btn').forEach(button=>button.addEventListener('click',async function(){
     button.disabled=true;
     try{await auth.reviewLoyaltyRedemption(button.dataset.id,button.dataset.status);notice(lang==='ar'?'تمت معالجة الطلب.':'Demande traitée.');await openLoyaltyPage()}
