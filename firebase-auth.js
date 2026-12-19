@@ -154,14 +154,14 @@ async function listMonthlyAwards(){
  return valid.filter(a=>a&&a.products.length).sort((a,b)=>String(b.awardWeek||"").localeCompare(String(a.awardWeek||"")));
 }
 async function hasSeenWeeklyAwardCeremony(week){
- const key="darna-award-ceremony:"+(currentUser?.uid||"guest")+":"+String(week||"");
- if(currentUser){try{const snap=await getDoc(doc(db,"awardCeremonyViews",currentUser.uid+"_"+String(week||"")));if(snap.exists())return true}catch(e){console.warn("Weekly ceremony server check unavailable; using device fallback",e)}}
+ const key="darna-award-ceremony-v2:"+(currentUser?.uid||"guest")+":"+String(week||"");
+ if(currentUser){try{const snap=await getDoc(doc(db,"awardCeremonyViews",currentUser.uid+"_"+String(week||"")+"_v2"));if(snap.exists())return true}catch(e){console.warn("Weekly ceremony server check unavailable; using device fallback",e)}}
  try{return localStorage.getItem(key)==="1"}catch(_){return false}
 }
 async function markWeeklyAwardCeremonySeen(week){
  const clean=String(week||"");if(!/^\d{4}-W\d{2}$/.test(clean))throw new Error("invalid-award-week");
- const key="darna-award-ceremony:"+(currentUser?.uid||"guest")+":"+clean;
- if(currentUser){try{const ref=doc(db,"awardCeremonyViews",currentUser.uid+"_"+clean),snap=await getDoc(ref);if(!snap.exists())await setDoc(ref,{uid:currentUser.uid,week:clean,seenAt:serverTimestamp()});return true}catch(e){console.warn("Weekly ceremony server mark unavailable; using device fallback",e)}}
+ const key="darna-award-ceremony-v2:"+(currentUser?.uid||"guest")+":"+clean;
+ if(currentUser){try{const ref=doc(db,"awardCeremonyViews",currentUser.uid+"_"+clean+"_v2"),snap=await getDoc(ref);if(!snap.exists())await setDoc(ref,{uid:currentUser.uid,week:clean,seenAt:serverTimestamp()});return true}catch(e){console.warn("Weekly ceremony server mark unavailable; using device fallback",e)}}
  try{localStorage.setItem(key,"1")}catch(_){}return true
 }
 
