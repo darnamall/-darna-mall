@@ -395,13 +395,8 @@ service cloud.firestore {
 
     // Monthly store award: public visitors can read only the currently active award window.
     match /monthlyAwards/{awardId} {
-      allow get, list: if isAdmin() || (
-        resource.data.status == 'active'
-        && resource.data.startsAt is timestamp
-        && resource.data.expiresAt is timestamp
-        && resource.data.startsAt <= request.time
-        && resource.data.expiresAt > request.time
-      );
+      // Public clients query active awards; the app checks the display window locally.
+      allow get, list: if isAdmin() || resource.data.status == 'active';
       allow create: if isAdmin()
         && request.resource.data.keys().hasOnly(['awardMonth','storeId','storeName','storeCity','storeImageUrl','productIds','status','startsAt','expiresAt','createdAt','updatedAt','decidedBy'])
         && request.resource.data.awardMonth is string
