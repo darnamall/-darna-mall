@@ -1961,3 +1961,6 @@ body.dark-mode .promo-frame .zone-empty{border-color:#d4b17b66}
 .awards-guide-note{margin-top:15px;padding:13px;border-radius:13px;background:#d4b66c18;color:#f6e4ae;font-size:12px;line-height:1.8}
 .awards-guide-foot{margin:14px 0 0;color:#f0d58d;font-size:13px;font-weight:800;line-height:1.8}
 @media(min-width:640px){.awards-guide-backdrop{align-items:center}.awards-guide-modal{border-radius:24px}}
+
+/* Persistent Arabic/French language switch */
+.language-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;min-width:42px;height:40px;padding:0 9px;border:1px solid #c9ad70;border-radius:13px;background:linear-gradient(145deg,#fffaf0,#ead9b4);color:#174536;font-size:12px;font-weight:900;letter-spacing:.04em;box-shadow:0 5px 14px #163b260b;cursor:pointer;transition:transform .2s,box-shadow .2s}.language-toggle:active{transform:scale(.94)}body.dark-mode .language-toggle{background:#3b3325;border-color:#806a43;color:#f2dfb4}@media(max-width:390px){.language-toggle{flex-basis:36px;min-width:36px;height:36px;padding:0 6px;font-size:11px}}
