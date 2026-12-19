@@ -594,7 +594,36 @@ service cloud.firestore {
           && request.resource.data.adminUpdatedBy == request.auth.uid);
       allow delete: if isAdmin() || (signedIn() && isStoreOwner(storeId));
     }
-    // Points are issued only in the same atomic write that completes a real order.
+    match /loyaltyRedemptions/{redemptionId} {
+      allow get, list: if isAdmin() || hasStaffPermission('loyalty')
+        || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.storeUid == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['storeId','storeUid','customerUid','customerName','rewardTitle','points','status','createdAt'])
+        && request.resource.data.storeId is string && request.resource.data.storeUid is string
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 80
+        && request.resource.data.rewardTitle is string && request.resource.data.rewardTitle.size() > 0 && request.resource.data.rewardTitle.size() <= 70
+        && request.resource.data.points is int && request.resource.data.points > 0 && request.resource.data.points <= 100000
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
+        && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid == request.resource.data.storeUid
+        && request.resource.data.storeUid != request.auth.uid
+        && exists(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId))
+        && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.enabled == true
+        && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.adminEnabled == true;
+      allow update: if signedIn()
+        && isStoreOwner(resource.data.storeId)
+        && resource.data.storeUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy'])
+        && request.resource.data.status in ['approved','rejected']
+        && request.resource.data.reviewedAt is timestamp
+        && request.resource.data.reviewedBy == request.auth.uid
+        && (request.resource.data.status == 'rejected'
+          || existsAfter(/databases/$(database)/documents/loyaltyTransactions/$(redemptionId + '_redeem')));
+      allow delete: if false;
+    }
+    // A point deduction is coupled atomically to an approved redemption.
     match /loyaltyTransactions/{transactionId} {
       allow get: if isAdmin() || hasStaffPermission('loyalty')
         || (signedIn() && !exists(/databases/$(database)/documents/loyaltyTransactions/$(transactionId)))
@@ -602,24 +631,39 @@ service cloud.firestore {
       allow list: if isAdmin() || hasStaffPermission('loyalty')
         || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.storeUid == request.auth.uid));
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['storeId','storeUid','customerUid','orderId','points','type','description','createdAt','createdBy'])
-        && request.resource.data.type == 'earn'
-        && request.resource.data.points is int && request.resource.data.points > 0 && request.resource.data.points <= 100000
-        && request.resource.data.orderId is string
-        && transactionId == request.resource.data.orderId + '_earn'
-        && !exists(/databases/$(database)/documents/loyaltyTransactions/$(transactionId))
-        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.status == 'completed'
-        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.sellerUid == request.auth.uid
-        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.customerUid == request.resource.data.customerUid
-        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.storeId == request.resource.data.storeId
-        && request.resource.data.storeUid == request.auth.uid
-        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.keys().hasOnly(['storeId','storeUid','customerUid','orderId','redemptionId','points','type','description','createdAt','createdBy'])
+        && request.resource.data.points is int
         && request.resource.data.createdAt is timestamp
-        && exists(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId))
-        && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.enabled == true
-        && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.adminEnabled == true
-        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.total >= get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.minimumOrder
-        && request.resource.data.points <= getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.total * get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.pointsPerTnd;
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.storeUid == request.auth.uid
+        && (
+          (request.resource.data.type == 'earn'
+            && request.resource.data.points > 0 && request.resource.data.points <= 100000
+            && request.resource.data.orderId is string
+            && transactionId == request.resource.data.orderId + '_earn'
+            && !exists(/databases/$(database)/documents/loyaltyTransactions/$(transactionId))
+            && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.status == 'completed'
+            && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.sellerUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.customerUid == request.resource.data.customerUid
+            && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.storeId == request.resource.data.storeId
+            && exists(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId))
+            && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.enabled == true
+            && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.adminEnabled == true
+            && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.total >= get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.minimumOrder
+            && request.resource.data.points <= getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.total * get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.pointsPerTnd)
+          ||
+          (request.resource.data.type == 'redeem'
+            && request.resource.data.points < 0 && request.resource.data.points >= -100000
+            && request.resource.data.redemptionId is string
+            && transactionId == request.resource.data.redemptionId + '_redeem'
+            && !exists(/databases/$(database)/documents/loyaltyTransactions/$(transactionId))
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(request.resource.data.redemptionId)).data.status == 'approved'
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(request.resource.data.redemptionId)).data.storeId == request.resource.data.storeId
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(request.resource.data.redemptionId)).data.storeUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(request.resource.data.redemptionId)).data.customerUid == request.resource.data.customerUid
+            && -request.resource.data.points == getAfter(/databases/$(database)/documents/loyaltyRedemptions/$(request.resource.data.redemptionId)).data.points
+            && isStoreOwner(request.resource.data.storeId))
+        );
       allow update, delete: if false;
     }
     match /orders/{orderId} {
