@@ -207,6 +207,11 @@ async function reviewLoyaltyRedemption(redemptionId,status){
  const item=snap.data();
  if(!(await ownsStore(item.storeId))||item.storeUid!==currentUser.uid)throw new Error("permission-denied");
  if(item.status!=="pending")throw new Error("redemption-already-reviewed");
+ const programSnap=await getDoc(doc(db,"loyaltyPrograms",String(item.storeId)));
+ if(status==="approved"){
+  if(!programSnap.exists()||programSnap.data().enabled!==true||programSnap.data().adminEnabled!==true)throw new Error("loyalty-program-disabled");
+  if(!(Array.isArray(programSnap.data().rewards)?programSnap.data().rewards:[]).some(x=>String(x.title||"")===String(item.rewardTitle||"")&&Number(x.points)===Number(item.points)))throw new Error("loyalty-reward-not-found");
+ }
  const batch=writeBatch(db);
  batch.update(ref,{status,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid});
  if(status==="approved"){
