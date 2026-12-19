@@ -173,7 +173,7 @@ function openCart(name){
 }
 let featuredIndex=0,featuredTimer=null;
 let awardCeremonyRunning=false;
-function awardWeekNow(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Tunis",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),o=Object.fromEntries(p.map(x=>[x.type,x.value])),d=new Date(Date.UTC(+o.year,+o.month-1,+o.day));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)+3);const y=d.getUTCFullYear(),j=new Date(Date.UTC(y,0,4)),w=1+Math.round(((d-j)/86400000-((j.getUTCDay()+6)%7)+3)/7);return y+"-W"+String(w).padStart(2,"0")}
+function awardWeekNow(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Tunis",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),o=Object.fromEntries(p.map(x=>[x.type,x.value])),d=new Date(Date.UTC(+o.year,+o.month-1,+o.day)),jan4=new Date(Date.UTC(d.getUTCFullYear(),0,4)),monday= new Date(jan4);monday.setUTCDate(jan4.getUTCDate()-((jan4.getUTCDay()+6)%7));return d.getUTCFullYear()+"-W"+String(1+Math.floor((d-monday)/604800000)).padStart(2,"0")}
 async function showWeeklyAwardCeremony(award){
  const api=window.DarnaAuth;if(awardCeremonyRunning||!api?.hasSeenWeeklyAwardCeremony||!api?.markWeeklyAwardCeremonySeen||award.status!=="active"||award.awardWeek!==awardWeekNow()||award.ceremonyEnabled===false)return;
  try{if(await api.hasSeenWeeklyAwardCeremony(award.awardWeek))return}catch(e){console.warn("Award ceremony check:",e);return}
