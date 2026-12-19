@@ -593,6 +593,31 @@ service cloud.firestore {
           && request.resource.data.adminUpdatedBy == request.auth.uid);
       allow delete: if isAdmin() || (signedIn() && isStoreOwner(storeId));
     }
+    // Points are issued only in the same atomic write that completes a real order.
+    match /loyaltyTransactions/{transactionId} {
+      allow get, list: if isAdmin() || hasStaffPermission('loyalty')
+        || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.storeUid == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['storeId','storeUid','customerUid','orderId','points','type','description','createdAt','createdBy'])
+        && request.resource.data.type == 'earn'
+        && request.resource.data.points is int && request.resource.data.points > 0 && request.resource.data.points <= 100000
+        && request.resource.data.orderId is string
+        && transactionId == request.resource.data.orderId + '_earn'
+        && !exists(/databases/$(database)/documents/loyaltyTransactions/$(transactionId))
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.status == 'completed'
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.sellerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.customerUid == request.resource.data.customerUid
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.storeId == request.resource.data.storeId
+        && request.resource.data.storeUid == request.auth.uid
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt is timestamp
+        && exists(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId))
+        && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.enabled == true
+        && get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.adminEnabled == true
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.total >= get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.minimumOrder
+        && request.resource.data.points <= getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.total * get(/databases/$(database)/documents/loyaltyPrograms/$(request.resource.data.storeId)).data.pointsPerTnd;
+      allow update, delete: if false;
+    }
     match /orders/{orderId} {
       allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
         && validOrder(request.resource.data) && conversationExists(request.resource.data.storeId);
