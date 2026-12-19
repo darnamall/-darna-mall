@@ -394,17 +394,494 @@ service cloud.firestore {
     }
 
     // Monthly store award: public visitors can read only the currently active award window.
-    match /monthlyAwards/{awardId} {
+    match /awardCeremonyViews/{viewId} {
+      allow get: if signedIn() && viewId.matches('^' + request.auth.uid + '_.*
       // Public clients query active awards; the app checks the display window locally.
       allow get, list: if isAdmin() || resource.data.status == 'active';
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['awardWeek','storeId','storeName','storeCity','storeImageUrl','productIds','status','startsAt','expiresAt','createdAt','updatedAt','decidedBy'])
+        && request.resource.data.keys().hasOnly(['awardWeek','storeId','storeName','storeCity','storeImageUrl','productIds','candidateStoreIds','ceremonyEnabled','status','startsAt','expiresAt','createdAt','updatedAt','decidedBy'])
         && request.resource.data.awardWeek is string
         && request.resource.data.storeId is string && request.resource.data.storeId.size() > 0
         && request.resource.data.storeName is string && request.resource.data.storeName.size() > 0 && request.resource.data.storeName.size() <= 70
         && request.resource.data.storeCity is string && request.resource.data.storeCity.size() <= 50
         && request.resource.data.storeImageUrl is string
         && request.resource.data.productIds is list && request.resource.data.productIds.size() >= 1 && request.resource.data.productIds.size() <= 8
+        && (!request.resource.data.keys().hasAny(['candidateStoreIds']) || (request.resource.data.candidateStoreIds is list && request.resource.data.candidateStoreIds.size() >= 1 && request.resource.data.candidateStoreIds.size() <= 12 && request.resource.data.candidateStoreIds.hasAll([request.resource.data.storeId])))
+        && (!request.resource.data.keys().hasAny(['ceremonyEnabled']) || request.resource.data.ceremonyEnabled is bool)
+        && request.resource.data.status == 'active'
+        && request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.resource.data.startsAt
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
+        && request.resource.data.decidedBy == request.auth.uid
+        && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status == 'archived'
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+
+    match /featured/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['sellerUid','storeId','storeName','storeCity','productId','productName','price','discountPrice','imageUrl','category','status','createdAt','updatedAt'])
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.storeId is string
+        && isStoreOwner(request.resource.data.storeId)
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+        && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+        && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.storeCity is string && request.resource.data.storeCity.size() <= 50
+        && request.resource.data.price is number && request.resource.data.price > 0
+        && (!request.resource.data.keys().hasAny(['discountPrice']) || request.resource.data.discountPrice == null || (request.resource.data.discountPrice is number && request.resource.data.discountPrice > 0))
+        && request.resource.data.imageUrl is string
+        && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        && request.resource.data.category is string && request.resource.data.category.size() <= 30
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+      allow read: if isAdmin() || hasStaffPermission('featured') || (signedIn() && resource.data.sellerUid == request.auth.uid) || resource.data.status == 'approved';
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
+        && request.resource.data.status in ['approved','rejected']
+        && (request.resource.data.status != 'approved' || (request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.resource.data.startsAt))
+        && request.resource.data.decidedAt is timestamp
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid && isStoreOwner(resource.data.storeId));
+    }
+    match /priceOffers/{offerId} {
+      function validPriceOfferCreate() {
+        return request.resource.data.keys().hasOnly(['storeId','sellerUid','customerUid','storeName','customerName','productId','productName','imageUrl','originalPrice','offerPrice','status','lastOfferBy','negotiationCount','createdAt','updatedAt'])
+          && request.resource.data.storeId is string && request.resource.data.storeId.size() > 0
+          && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
+          && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid == request.resource.data.sellerUid
+          && request.resource.data.customerUid == request.auth.uid && request.resource.data.customerUid != request.resource.data.sellerUid
+          && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+          && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 80
+          && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+          && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
+          && request.resource.data.imageUrl is string && request.resource.data.imageUrl.size() <= 500
+          && request.resource.data.originalPrice is number && request.resource.data.originalPrice > 0
+          && request.resource.data.offerPrice is number && request.resource.data.offerPrice > 0 && request.resource.data.offerPrice < request.resource.data.originalPrice
+          && request.resource.data.status == 'pending' && request.resource.data.lastOfferBy == 'customer'
+          && request.resource.data.negotiationCount == 1
+          && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
+          && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
+          && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+          && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId))
+          && (!get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.keys().hasAny(['available']) || get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.available == true);
+      }
+      allow create: if signedIn() && validPriceOfferCreate();
+      allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin());
+      allow update: if signedIn()
+        && (resource.data.sellerUid == request.auth.uid || resource.data.customerUid == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','offerPrice','counterPrice','agreedPrice','lastOfferBy','negotiationCount','decidedBy','updatedAt'])
+        && request.resource.data.updatedAt is timestamp
+        && (
+          (resource.data.sellerUid == request.auth.uid && resource.data.status == 'pending' && resource.data.lastOfferBy == 'customer'
+            && ((request.resource.data.status == 'accepted' && request.resource.data.agreedPrice == resource.data.offerPrice && request.resource.data.decidedBy == 'seller')
+              || (request.resource.data.status == 'rejected' && request.resource.data.decidedBy == 'seller')
+              || (request.resource.data.status == 'countered' && request.resource.data.lastOfferBy == 'seller'
+                && request.resource.data.counterPrice is number && request.resource.data.counterPrice > 0 && request.resource.data.counterPrice < resource.data.originalPrice
+                && request.resource.data.negotiationCount == resource.data.negotiationCount + 1)))
+          || (resource.data.customerUid == request.auth.uid && resource.data.status == 'countered' && resource.data.lastOfferBy == 'seller'
+            && ((request.resource.data.status == 'accepted' && request.resource.data.agreedPrice == resource.data.counterPrice && request.resource.data.decidedBy == 'customer')
+              || (request.resource.data.status == 'rejected' && request.resource.data.decidedBy == 'customer')
+              || (request.resource.data.status == 'pending' && request.resource.data.lastOfferBy == 'customer'
+                && request.resource.data.offerPrice is number && request.resource.data.offerPrice > 0 && request.resource.data.offerPrice < resource.data.originalPrice
+                && request.resource.data.negotiationCount == resource.data.negotiationCount + 1)))
+        );
+      allow delete: if false;
+    }
+    match /orders/{orderId} {
+      allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
+        && validOrder(request.resource.data) && conversationExists(request.resource.data.storeId);
+      allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin() || hasStaffPermission('orders'));
+      allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['confirmed','rejected','preparing','ready','completed']
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+    match /conversations/{conversationId} {
+      allow create: if signedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.sellerUid == get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid
+        && request.resource.data.customerUid != request.resource.data.sellerUid
+        && conversationId == request.resource.data.storeId + '_' + request.resource.data.customerUid
+        && request.resource.data.storeId is string && request.resource.data.storeId.size() <= 128
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.sellerName is string && request.resource.data.sellerName.size() <= 80
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 80
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+        && request.resource.data.updatedAt is timestamp
+        && conversationExists(request.resource.data.storeId);
+      // A customer must be allowed to check whether their deterministic conversation
+      // document exists before creating it. Existing conversations remain participant-only.
+      allow get: if signedIn() && (
+        (!exists(/databases/$(database)/documents/conversations/$(conversationId))
+          && conversationId.matches('.*_' + request.auth.uid))
+        || resource.data.customerUid == request.auth.uid
+        || resource.data.sellerUid == request.auth.uid
+        || isAdmin()
+      );
+      allow list: if signedIn() && (
+        resource.data.customerUid == request.auth.uid
+        || resource.data.sellerUid == request.auth.uid
+        || isAdmin()
+      );
+      allow update: if isConversationParticipant(conversationId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt'])
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow read: if signedIn() &&
+          (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+           get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid || isAdmin());
+        allow create: if signedIn()
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
+          && (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+              get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid);
+        allow update, delete: if false;
+      }
+    }
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['storeId','storeName','reporterUid','reason','details','createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.storeId is string && request.resource.data.storeId.size() <= 128
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin() || hasStaffPermission('reports');
+      allow update, delete: if false;
+    }
+    // DARNA AI support conversations: private to the customer and active administrators.
+    match /supportChats/{userUid} {
+      allow read: if signedIn() && (request.auth.uid == userUid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == userUid
+        && request.resource.data.keys().hasOnly(['uid','userRole','status','aiMode','lastMessage','createdAt','updatedAt'])
+        && request.resource.data.uid == userUid
+        && request.resource.data.userRole in ['customer','seller']
+        && request.resource.data.status == 'active'
+        && request.resource.data.aiMode == 'ai'
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if (isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt','aiMode'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiMode']) || request.resource.data.aiMode in ['ai','human']))
+        || (signedIn() && request.auth.uid == userUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt','aiMode'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiMode']) || (!resource.data.keys().hasAny(['aiMode']) && request.resource.data.aiMode == 'ai'))
+          && request.resource.data.status in ['active','awaiting_admin','in_progress','waiting_user']
+          && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+          && request.resource.data.updatedAt is timestamp);
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow read: if signedIn() && (request.auth.uid == userUid || isAdmin());
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['senderUid','senderRole','senderName','text','createdAt','escalationRequested','category','summary','priority'])
+          && request.resource.data.senderUid is string
+          && request.resource.data.senderRole in ['user','assistant','admin']
+          && request.resource.data.senderName is string && request.resource.data.senderName.size() <= 80
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1800
+          && request.resource.data.createdAt is timestamp
+          && ((request.auth.uid == userUid && request.resource.data.senderRole == 'user' && request.resource.data.senderUid == request.auth.uid)
+            || (request.auth.uid == userUid && request.resource.data.senderRole == 'assistant' && request.resource.data.senderUid == 'darna-ai'
+              && (!get(/databases/$(database)/documents/supportChats/$(userUid)).data.keys().hasAny(['aiMode']) || get(/databases/$(database)/documents/supportChats/$(userUid)).data.aiMode != 'human'))
+            || (isAdmin() && request.resource.data.senderRole == 'admin' && request.resource.data.senderUid == request.auth.uid))
+          && (!request.resource.data.keys().hasAny(['escalationRequested']) || request.resource.data.escalationRequested is bool)
+          && (!request.resource.data.keys().hasAny(['category']) || (request.resource.data.category is string && request.resource.data.category.size() <= 40))
+          && (!request.resource.data.keys().hasAny(['summary']) || (request.resource.data.summary is string && request.resource.data.summary.size() <= 240))
+          && (!request.resource.data.keys().hasAny(['priority']) || request.resource.data.priority in ['low','normal','high']);
+        allow update, delete: if false;
+      }
+    }
+    match /supportTickets/{ticketId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','chatId','userRole','category','summary','priority','status','consent','consentAt','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.chatId == request.auth.uid
+        && request.resource.data.userRole in ['customer','seller']
+        && request.resource.data.category is string && request.resource.data.category.size() <= 40
+        && request.resource.data.summary is string && request.resource.data.summary.size() > 0 && request.resource.data.summary.size() <= 240
+        && request.resource.data.priority in ['low','normal','high']
+        && request.resource.data.status == 'open'
+        && request.resource.data.consent == true
+        && request.resource.data.consentAt is timestamp
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && exists(/databases/$(database)/documents/supportChats/$(request.auth.uid));
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','assignedTo','adminNote','updatedAt','resolvedAt'])
+        && request.resource.data.status in ['open','in_progress','waiting_user','resolved','closed']
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+  }
+});
+      allow list: if false;
+      allow create: if signedIn()
+        && viewId == request.auth.uid + '_' + request.resource.data.week
+        && request.resource.data.keys().hasOnly(['uid','week','seenAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.week is string
+        && request.resource.data.week.matches('^[0-9]{4}-W[0-9]{2}
+      // Public clients query active awards; the app checks the display window locally.
+      allow get, list: if isAdmin() || resource.data.status == 'active';
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['awardWeek','storeId','storeName','storeCity','storeImageUrl','productIds','candidateStoreIds','ceremonyEnabled','status','startsAt','expiresAt','createdAt','updatedAt','decidedBy'])
+        && request.resource.data.awardWeek is string
+        && request.resource.data.storeId is string && request.resource.data.storeId.size() > 0
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() > 0 && request.resource.data.storeName.size() <= 70
+        && request.resource.data.storeCity is string && request.resource.data.storeCity.size() <= 50
+        && request.resource.data.storeImageUrl is string
+        && request.resource.data.productIds is list && request.resource.data.productIds.size() >= 1 && request.resource.data.productIds.size() <= 8
+        && (!request.resource.data.keys().hasAny(['candidateStoreIds']) || (request.resource.data.candidateStoreIds is list && request.resource.data.candidateStoreIds.size() >= 1 && request.resource.data.candidateStoreIds.size() <= 12 && request.resource.data.candidateStoreIds.hasAll([request.resource.data.storeId])))
+        && (!request.resource.data.keys().hasAny(['ceremonyEnabled']) || request.resource.data.ceremonyEnabled is bool)
+        && request.resource.data.status == 'active'
+        && request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.resource.data.startsAt
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
+        && request.resource.data.decidedBy == request.auth.uid
+        && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status == 'archived'
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+
+    match /featured/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['sellerUid','storeId','storeName','storeCity','productId','productName','price','discountPrice','imageUrl','category','status','createdAt','updatedAt'])
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.storeId is string
+        && isStoreOwner(request.resource.data.storeId)
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+        && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+        && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.storeCity is string && request.resource.data.storeCity.size() <= 50
+        && request.resource.data.price is number && request.resource.data.price > 0
+        && (!request.resource.data.keys().hasAny(['discountPrice']) || request.resource.data.discountPrice == null || (request.resource.data.discountPrice is number && request.resource.data.discountPrice > 0))
+        && request.resource.data.imageUrl is string
+        && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        && request.resource.data.category is string && request.resource.data.category.size() <= 30
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+      allow read: if isAdmin() || hasStaffPermission('featured') || (signedIn() && resource.data.sellerUid == request.auth.uid) || resource.data.status == 'approved';
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
+        && request.resource.data.status in ['approved','rejected']
+        && (request.resource.data.status != 'approved' || (request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.resource.data.startsAt))
+        && request.resource.data.decidedAt is timestamp
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid && isStoreOwner(resource.data.storeId));
+    }
+    match /priceOffers/{offerId} {
+      function validPriceOfferCreate() {
+        return request.resource.data.keys().hasOnly(['storeId','sellerUid','customerUid','storeName','customerName','productId','productName','imageUrl','originalPrice','offerPrice','status','lastOfferBy','negotiationCount','createdAt','updatedAt'])
+          && request.resource.data.storeId is string && request.resource.data.storeId.size() > 0
+          && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
+          && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid == request.resource.data.sellerUid
+          && request.resource.data.customerUid == request.auth.uid && request.resource.data.customerUid != request.resource.data.sellerUid
+          && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+          && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 80
+          && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+          && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
+          && request.resource.data.imageUrl is string && request.resource.data.imageUrl.size() <= 500
+          && request.resource.data.originalPrice is number && request.resource.data.originalPrice > 0
+          && request.resource.data.offerPrice is number && request.resource.data.offerPrice > 0 && request.resource.data.offerPrice < request.resource.data.originalPrice
+          && request.resource.data.status == 'pending' && request.resource.data.lastOfferBy == 'customer'
+          && request.resource.data.negotiationCount == 1
+          && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
+          && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
+          && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+          && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId))
+          && (!get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.keys().hasAny(['available']) || get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.available == true);
+      }
+      allow create: if signedIn() && validPriceOfferCreate();
+      allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin());
+      allow update: if signedIn()
+        && (resource.data.sellerUid == request.auth.uid || resource.data.customerUid == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','offerPrice','counterPrice','agreedPrice','lastOfferBy','negotiationCount','decidedBy','updatedAt'])
+        && request.resource.data.updatedAt is timestamp
+        && (
+          (resource.data.sellerUid == request.auth.uid && resource.data.status == 'pending' && resource.data.lastOfferBy == 'customer'
+            && ((request.resource.data.status == 'accepted' && request.resource.data.agreedPrice == resource.data.offerPrice && request.resource.data.decidedBy == 'seller')
+              || (request.resource.data.status == 'rejected' && request.resource.data.decidedBy == 'seller')
+              || (request.resource.data.status == 'countered' && request.resource.data.lastOfferBy == 'seller'
+                && request.resource.data.counterPrice is number && request.resource.data.counterPrice > 0 && request.resource.data.counterPrice < resource.data.originalPrice
+                && request.resource.data.negotiationCount == resource.data.negotiationCount + 1)))
+          || (resource.data.customerUid == request.auth.uid && resource.data.status == 'countered' && resource.data.lastOfferBy == 'seller'
+            && ((request.resource.data.status == 'accepted' && request.resource.data.agreedPrice == resource.data.counterPrice && request.resource.data.decidedBy == 'customer')
+              || (request.resource.data.status == 'rejected' && request.resource.data.decidedBy == 'customer')
+              || (request.resource.data.status == 'pending' && request.resource.data.lastOfferBy == 'customer'
+                && request.resource.data.offerPrice is number && request.resource.data.offerPrice > 0 && request.resource.data.offerPrice < resource.data.originalPrice
+                && request.resource.data.negotiationCount == resource.data.negotiationCount + 1)))
+        );
+      allow delete: if false;
+    }
+    match /orders/{orderId} {
+      allow create: if signedIn() && request.resource.data.storeId != request.auth.uid
+        && validOrder(request.resource.data) && conversationExists(request.resource.data.storeId);
+      allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid || isAdmin() || hasStaffPermission('orders'));
+      allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['confirmed','rejected','preparing','ready','completed']
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+    match /conversations/{conversationId} {
+      allow create: if signedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.sellerUid == get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid
+        && request.resource.data.customerUid != request.resource.data.sellerUid
+        && conversationId == request.resource.data.storeId + '_' + request.resource.data.customerUid
+        && request.resource.data.storeId is string && request.resource.data.storeId.size() <= 128
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.sellerName is string && request.resource.data.sellerName.size() <= 80
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 80
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+        && request.resource.data.updatedAt is timestamp
+        && conversationExists(request.resource.data.storeId);
+      // A customer must be allowed to check whether their deterministic conversation
+      // document exists before creating it. Existing conversations remain participant-only.
+      allow get: if signedIn() && (
+        (!exists(/databases/$(database)/documents/conversations/$(conversationId))
+          && conversationId.matches('.*_' + request.auth.uid))
+        || resource.data.customerUid == request.auth.uid
+        || resource.data.sellerUid == request.auth.uid
+        || isAdmin()
+      );
+      allow list: if signedIn() && (
+        resource.data.customerUid == request.auth.uid
+        || resource.data.sellerUid == request.auth.uid
+        || isAdmin()
+      );
+      allow update: if isConversationParticipant(conversationId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt'])
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow read: if signedIn() &&
+          (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+           get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid || isAdmin());
+        allow create: if signedIn()
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
+          && (get(/databases/$(database)/documents/conversations/$(conversationId)).data.customerUid == request.auth.uid ||
+              get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid);
+        allow update, delete: if false;
+      }
+    }
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['storeId','storeName','reporterUid','reason','details','createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.storeId is string && request.resource.data.storeId.size() <= 128
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin() || hasStaffPermission('reports');
+      allow update, delete: if false;
+    }
+    // DARNA AI support conversations: private to the customer and active administrators.
+    match /supportChats/{userUid} {
+      allow read: if signedIn() && (request.auth.uid == userUid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == userUid
+        && request.resource.data.keys().hasOnly(['uid','userRole','status','aiMode','lastMessage','createdAt','updatedAt'])
+        && request.resource.data.uid == userUid
+        && request.resource.data.userRole in ['customer','seller']
+        && request.resource.data.status == 'active'
+        && request.resource.data.aiMode == 'ai'
+        && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if (isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt','aiMode'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiMode']) || request.resource.data.aiMode in ['ai','human']))
+        || (signedIn() && request.auth.uid == userUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastMessage','updatedAt','aiMode'])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiMode']) || (!resource.data.keys().hasAny(['aiMode']) && request.resource.data.aiMode == 'ai'))
+          && request.resource.data.status in ['active','awaiting_admin','in_progress','waiting_user']
+          && request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120
+          && request.resource.data.updatedAt is timestamp);
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow read: if signedIn() && (request.auth.uid == userUid || isAdmin());
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['senderUid','senderRole','senderName','text','createdAt','escalationRequested','category','summary','priority'])
+          && request.resource.data.senderUid is string
+          && request.resource.data.senderRole in ['user','assistant','admin']
+          && request.resource.data.senderName is string && request.resource.data.senderName.size() <= 80
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1800
+          && request.resource.data.createdAt is timestamp
+          && ((request.auth.uid == userUid && request.resource.data.senderRole == 'user' && request.resource.data.senderUid == request.auth.uid)
+            || (request.auth.uid == userUid && request.resource.data.senderRole == 'assistant' && request.resource.data.senderUid == 'darna-ai'
+              && (!get(/databases/$(database)/documents/supportChats/$(userUid)).data.keys().hasAny(['aiMode']) || get(/databases/$(database)/documents/supportChats/$(userUid)).data.aiMode != 'human'))
+            || (isAdmin() && request.resource.data.senderRole == 'admin' && request.resource.data.senderUid == request.auth.uid))
+          && (!request.resource.data.keys().hasAny(['escalationRequested']) || request.resource.data.escalationRequested is bool)
+          && (!request.resource.data.keys().hasAny(['category']) || (request.resource.data.category is string && request.resource.data.category.size() <= 40))
+          && (!request.resource.data.keys().hasAny(['summary']) || (request.resource.data.summary is string && request.resource.data.summary.size() <= 240))
+          && (!request.resource.data.keys().hasAny(['priority']) || request.resource.data.priority in ['low','normal','high']);
+        allow update, delete: if false;
+      }
+    }
+    match /supportTickets/{ticketId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','chatId','userRole','category','summary','priority','status','consent','consentAt','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.chatId == request.auth.uid
+        && request.resource.data.userRole in ['customer','seller']
+        && request.resource.data.category is string && request.resource.data.category.size() <= 40
+        && request.resource.data.summary is string && request.resource.data.summary.size() > 0 && request.resource.data.summary.size() <= 240
+        && request.resource.data.priority in ['low','normal','high']
+        && request.resource.data.status == 'open'
+        && request.resource.data.consent == true
+        && request.resource.data.consentAt is timestamp
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && exists(/databases/$(database)/documents/supportChats/$(request.auth.uid));
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','assignedTo','adminNote','updatedAt','resolvedAt'])
+        && request.resource.data.status in ['open','in_progress','waiting_user','resolved','closed']
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+  }
+})
+        && request.resource.data.seenAt is timestamp;
+      allow update, delete: if false;
+    }
+
+    match /monthlyAwards/{awardId} {
+      // Public clients query active awards; the app checks the display window locally.
+      allow get, list: if isAdmin() || resource.data.status == 'active';
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['awardWeek','storeId','storeName','storeCity','storeImageUrl','productIds','candidateStoreIds','ceremonyEnabled','status','startsAt','expiresAt','createdAt','updatedAt','decidedBy'])
+        && request.resource.data.awardWeek is string
+        && request.resource.data.storeId is string && request.resource.data.storeId.size() > 0
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() > 0 && request.resource.data.storeName.size() <= 70
+        && request.resource.data.storeCity is string && request.resource.data.storeCity.size() <= 50
+        && request.resource.data.storeImageUrl is string
+        && request.resource.data.productIds is list && request.resource.data.productIds.size() >= 1 && request.resource.data.productIds.size() <= 8
+        && (!request.resource.data.keys().hasAny(['candidateStoreIds']) || (request.resource.data.candidateStoreIds is list && request.resource.data.candidateStoreIds.size() >= 1 && request.resource.data.candidateStoreIds.size() <= 12 && request.resource.data.candidateStoreIds.hasAll([request.resource.data.storeId])))
+        && (!request.resource.data.keys().hasAny(['ceremonyEnabled']) || request.resource.data.ceremonyEnabled is bool)
         && request.resource.data.status == 'active'
         && request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.resource.data.startsAt
