@@ -565,7 +565,8 @@ service cloud.firestore {
     }
     // DARNA FIDELITE: each store owns its optional loyalty program.
     match /loyaltyPrograms/{storeId} {
-      allow get, list: if isAdmin() || hasStaffPermission('loyalty') || resource.data.enabled == true;
+      allow get: if isAdmin() || hasStaffPermission('loyalty') || isStoreOwner(storeId) || !exists(/databases/$(database)/documents/loyaltyPrograms/$(storeId)) || resource.data.enabled == true;
+      allow list: if isAdmin() || hasStaffPermission('loyalty') || resource.data.enabled == true;
       allow create: if signedIn() && isStoreOwner(storeId)
         && request.resource.data.keys().hasOnly(['storeId','storeUid','storeName','enabled','pointsPerTnd','minimumOrder','rewards','adminEnabled','adminNote','createdAt','updatedAt','updatedBy'])
         && request.resource.data.storeId == storeId
@@ -595,7 +596,10 @@ service cloud.firestore {
     }
     // Points are issued only in the same atomic write that completes a real order.
     match /loyaltyTransactions/{transactionId} {
-      allow get, list: if isAdmin() || hasStaffPermission('loyalty')
+      allow get: if isAdmin() || hasStaffPermission('loyalty')
+        || (signedIn() && !exists(/databases/$(database)/documents/loyaltyTransactions/$(transactionId)))
+        || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.storeUid == request.auth.uid));
+      allow list: if isAdmin() || hasStaffPermission('loyalty')
         || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.storeUid == request.auth.uid));
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['storeId','storeUid','customerUid','orderId','points','type','description','createdAt','createdBy'])
