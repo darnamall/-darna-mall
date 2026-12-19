@@ -135,9 +135,9 @@ async function removeProduct(storeId,id){if(!(await ownsStore(storeId)))throw ne
 async function listMyFeaturedRequests(){if(!currentUser)throw new Error("auth-required");const snap=await getDocs(query(collection(db,"featured"),where("sellerUid","==",currentUser.uid)));return snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))}
 async function requestFeaturedProduct(store,product){if(!(await ownsStore(store.id)))throw new Error("permission-denied");if(!store.published)throw new Error("store-not-published");if(product.available===false)throw new Error("product-unavailable");const existing=await listMyFeaturedRequests();if(existing.some(r=>r.storeId===store.id&&r.productId===product.id&&["pending","approved"].includes(r.status)&&(!r.expiresAt||r.expiresAt.toMillis?.()>Date.now())))throw new Error("featured-request-exists");const ref=await addDoc(collection(db,"featured"),{sellerUid:currentUser.uid,storeId:store.id,storeName:String(store.store||"").slice(0,70),storeCity:String(store.city||"").slice(0,50),productId:String(product.id),productName:String(product.name||"").slice(0,70),price:Number(product.price||0),discountPrice:product.discountPrice??null,imageUrl:String(product.imageUrl||""),category:String(product.category||store.category||"").slice(0,30),status:"pending",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});return ref.id}
 async function listMonthlyAwards(){
- const now=new Date();
- const snap=await getDocs(query(collection(db,"monthlyAwards"),where("status","==","active"),where("startsAt","<=",now),where("expiresAt",">",now)));
- const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+ const now=Date.now();
+ const snap=await getDocs(query(collection(db,"monthlyAwards"),where("status","==","active")));
+ const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>{const start=a.startsAt?.toMillis?.()??(a.startsAt instanceof Date?a.startsAt.getTime():NaN);const end=a.expiresAt?.toMillis?.()??(a.expiresAt instanceof Date?a.expiresAt.getTime():NaN);return Number.isFinite(start)&&Number.isFinite(end)&&start<=now&&end>now;});
  const valid=await Promise.all(rows.map(async award=>{
   try{
    const storeSnap=await getDoc(doc(db,"stores",String(award.storeId)));
