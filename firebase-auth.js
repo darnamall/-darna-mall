@@ -137,7 +137,7 @@ async function requestFeaturedProduct(store,product){if(!(await ownsStore(store.
 async function listMonthlyAwards(){
  const now=Date.now();
  const snap=await getDocs(query(collection(db,"monthlyAwards"),where("status","==","active")));
- const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>{const start=a.startsAt?.toMillis?.()??(a.startsAt instanceof Date?a.startsAt.getTime():NaN);const end=a.expiresAt?.toMillis?.()??(a.expiresAt instanceof Date?a.expiresAt.getTime():NaN);return Number.isFinite(start)&&Number.isFinite(end)&&start<=now&&end>now;});
+ const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>!!a.awardWeek).filter(a=>{const start=a.startsAt?.toMillis?.()??(a.startsAt instanceof Date?a.startsAt.getTime():NaN);const end=a.expiresAt?.toMillis?.()??(a.expiresAt instanceof Date?a.expiresAt.getTime():NaN);return Number.isFinite(start)&&Number.isFinite(end)&&start<=now&&end>now;});
  const valid=await Promise.all(rows.map(async award=>{
   try{
    const storeSnap=await getDoc(doc(db,"stores",String(award.storeId)));
@@ -149,7 +149,7 @@ async function listMonthlyAwards(){
    return {...award,store,products:products.filter(Boolean)};
   }catch(error){console.error("DARNA monthly award validation failed:",award.id,error);throw new Error("award "+award.id+": "+(error?.code||error?.message||"validation-failed"))}
  }));
- return valid.filter(a=>a&&a.products.length).sort((a,b)=>String(b.awardMonth||"").localeCompare(String(a.awardMonth||"")));
+ return valid.filter(a=>a&&a.products.length).sort((a,b)=>String(b.awardWeek||"").localeCompare(String(a.awardWeek||"")));
 }
 async function listFeaturedProducts(){const snap=await getDocs(query(collection(db,"featured"),where("status","==","approved")));const now=Date.now();const approved=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.expiresAt?.toMillis?.()>now&&r.startsAt?.toMillis?.()<=now);const checked=await Promise.all(approved.map(async r=>{try{const productSnap=await getDoc(doc(db,"stores",r.storeId,"products",r.productId));if(!productSnap.exists())return null;const product=productSnap.data();if(product.available===false)return null;return {...r,productName:product.name||r.productName,price:Number(product.price??r.price??0),discountPrice:product.discountPrice??null,imageUrl:product.imageUrl||r.imageUrl||"",category:product.category||r.category||""}}catch(error){console.warn("Featured product validation:",r.id,error);return null}}));return checked.filter(Boolean).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)).slice(0,5)}
 
