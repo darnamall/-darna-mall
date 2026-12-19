@@ -675,8 +675,8 @@ service cloud.firestore {
         && request.resource.data.reviewedBy == request.auth.uid
         && (request.resource.data.status == 'rejected'
           || (request.resource.data.couponStatus == 'available'
-            && request.resource.data.rewardType == resource.data.rewardType
-            && request.resource.data.rewardValue == resource.data.rewardValue
+            && request.resource.data.rewardType == (resource.data.keys().hasAny(['rewardType']) ? resource.data.rewardType : 'free_gift')
+            && request.resource.data.rewardValue == (resource.data.keys().hasAny(['rewardValue']) ? resource.data.rewardValue : 0)
             && existsAfter(/databases/$(database)/documents/loyaltyTransactions/$(redemptionId + '_redeem'))))
       ) || (
         signedIn()
