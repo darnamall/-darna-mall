@@ -1945,3 +1945,19 @@ body.dark-mode .promo-frame .zone-empty{border-color:#d4b17b66}
 
 /* DARNA AWARDS — monthly winning store */
 .monthly-award-host{margin:14px 0 18px}.monthly-award-card{padding:16px;border:1px solid #c9a85a88;border-radius:20px;background:linear-gradient(135deg,#073f33,#0b5946 58%,#173f34);color:#fff;box-shadow:0 14px 34px #0a38251c;overflow:hidden}.monthly-award-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#f0d58d;font-size:12px;font-weight:900;letter-spacing:.08em}.monthly-award-heading small{font-size:11px;opacity:.85}.monthly-award-store{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0}.monthly-award-store-identity{display:flex;align-items:center;gap:12px;min-width:0}.monthly-award-store-identity img,.monthly-award-store-placeholder{width:54px;height:54px;flex:0 0 54px;border-radius:15px;object-fit:cover;border:1px solid #e2c77b88}.monthly-award-store-placeholder{display:grid;place-items:center;background:#d6b65d22;color:#f0d58d;font-size:25px}.monthly-award-store h2{margin:0;font-size:19px;color:#fff}.monthly-award-store p{margin:4px 0 0;color:#d9e7df;font-size:12px}.monthly-award-visit{border:1px solid #e1c477;border-radius:999px;padding:9px 13px;background:#e0c477;color:#173a2d;font-weight:800;white-space:nowrap}.monthly-award-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.monthly-award-product{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px solid #ffffff28;border-radius:13px;background:#ffffff12;color:#fff;text-align:start}.monthly-award-product img,.monthly-award-product-placeholder{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;background:#ffffff18}.monthly-award-product-placeholder{display:grid;place-items:center;color:#f0d58d;font-size:25px}.monthly-award-product strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.monthly-award-product b{font-size:11px;color:#f0d58d}@media(max-width:600px){.monthly-award-card{padding:12px;border-radius:16px}.monthly-award-heading{font-size:10px}.monthly-award-store h2{font-size:16px}.monthly-award-visit{font-size:10px;padding:8px 10px}.monthly-award-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* DARNA AWARDS guide */
+.awards-guide-open{overflow:hidden}
+.awards-guide-backdrop{position:fixed;z-index:10050;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:#06130fbd;backdrop-filter:blur(7px);overscroll-behavior:contain}
+.awards-guide-modal{position:relative;width:min(100%,620px);max-height:min(88dvh,820px);overflow:auto;padding:25px 20px 22px;border:1px solid #c9a65a66;border-radius:24px 24px 18px 18px;background:linear-gradient(145deg,#153d30,#0c251e);color:#f8f7ef;box-shadow:0 24px 80px #0009}
+.awards-guide-close{position:sticky;float:right;top:0;width:36px;height:36px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff15;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.awards-guide-kicker{color:#e2c77f;font-size:12px;font-weight:900;letter-spacing:2px}
+.awards-guide-modal h2{margin:8px 0;color:#f0d58d;font-size:25px}
+.awards-guide-intro{color:#f5ecd2;line-height:1.8}
+.awards-guide-section{margin-top:15px;padding:14px;border:1px solid #ffffff20;border-radius:15px;background:#ffffff0b}
+.awards-guide-section h3{margin:0 0 8px;color:#f0d58d;font-size:15px}
+.awards-guide-section p,.awards-guide-section li{font-size:13px;line-height:1.85;color:#f5f5ee}
+.awards-guide-section ul{margin:0;padding-inline-start:21px}
+.awards-guide-note{margin-top:15px;padding:13px;border-radius:13px;background:#d4b66c18;color:#f6e4ae;font-size:12px;line-height:1.8}
+.awards-guide-foot{margin:14px 0 0;color:#f0d58d;font-size:13px;font-weight:800;line-height:1.8}
+@media(min-width:640px){.awards-guide-backdrop{align-items:center}.awards-guide-modal{border-radius:24px}}
