@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ar=()=>localStorage.getItem("darna-lang")==="ar";
+const ar=()=>(localStorage.getItem("darna-lang")||"ar")==="ar";
 function openLayer(content){const host=$("#viewContent"),layer=$("#viewLayer");if(!host||!layer)return;host.innerHTML=content;layer.hidden=false;document.body.classList.add("view-open")}
 function askLogin(){const b=$("#accountQuickBtn");if(b)b.click()}
 async function showProfile(uid){
