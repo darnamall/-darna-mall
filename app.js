@@ -36,7 +36,12 @@ function requireLogin(action){
   $('#googleSignIn').addEventListener('click',async()=>{const b=$('#googleSignIn');b.disabled=true;try{await auth.signIn()}catch(e){notice(e.message||(lang==='ar'?'فشل تسجيل الدخول باستخدام Google':'Échec de la connexion Google'));b.disabled=false}});
  }).catch(error=>{console.error('DARNA auth readiness:',error);notice(lang==='ar'?'تعذر التحقق من تسجيل الدخول. أعد المحاولة.':'Impossible de vérifier la connexion. Réessayez.')});
 }
-window.addEventListener('darna-auth-changed',e=>{if(e.detail?.user&&pendingProtectedAction){const action=pendingProtectedAction;pendingProtectedAction=null;closeView();action()}});
+window.addEventListener('darna-auth-changed',e=>{
+ if(e.detail?.user){
+  maybeQueueWelcomeTour(e.detail.user);
+  if(pendingProtectedAction){const action=pendingProtectedAction;pendingProtectedAction=null;closeView();action()}
+ }
+});
 let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
 // DARNA MALL temporary pre-launch gate — official opening: 24 Dec 2026, 20:00 Tunisia.
 const splash=$('#splash'),app=$('#app'),launchGate=$('#launchGate');
@@ -94,7 +99,54 @@ function getCarts(){try{return JSON.parse(localStorage.getItem(cartKey)||'{}')}c
 function saveCarts(c){localStorage.setItem(cartKey,JSON.stringify(c))}
 function showView(content){$('#viewContent').innerHTML=content;$('#viewLayer').hidden=false;document.body.classList.add('view-open')}
 function showSellerView(content){document.body.classList.add('seller-fullscreen');showView(content)}
-function closeView(){const returnToSeller=sellerSubView;sellerSubView=false;stopChatListener();$('#viewLayer').hidden=true;$('#viewContent').innerHTML='';document.body.classList.remove('view-open','seller-fullscreen');if(returnToSeller&&window.DarnaAuth?.getUser())openSellerSpaceAuthenticated()}
+let guidedTourActive=false,guidedTourUserId='';
+let pendingWelcomeTourUser=null;
+const guidedTourRolloutAt=Date.parse('2026-12-19T13:00:00+01:00');
+const guidedTourSeenKey=uid=>'darna-guided-tour-v1-'+String(uid||'guest');
+const guidedTourSteps=[
+ {icon:'⌕',titleAr:'اكتشف المتاجر والمنتجات',titleFr:'Découvrez les boutiques et produits',bodyAr:'تصفّح المتاجر التونسية، اكتشف الأقسام والعروض والمواسم، واستعمل البحث للوصول بسرعة لما تحب.',bodyFr:'Parcourez les boutiques tunisiennes, découvrez les catégories, promotions et saisons, puis utilisez la recherche pour trouver ce que vous aimez.'},
+ {icon:'⌂',titleAr:'ادخل إلى أي متجر',titleFr:'Entrez dans une boutique',bodyAr:'اضغط على بطاقة المتجر لمشاهدة معلوماته ومنتجاته، والتعرّف على صاحبه ومتابعته.',bodyFr:'Ouvrez une boutique pour voir ses informations et ses produits, découvrir son propriétaire et le suivre.'},
+ {icon:'🛒',titleAr:'اشترِ بسهولة',titleFr:'Commandez facilement',bodyAr:'اختر المنتج واتبع خطوات الطلب. يمكنك جمع عدة منتجات في سلة المتجر نفسه، ثم تأكيد معلومات التوصيل.',bodyFr:'Choisissez un produit et suivez les étapes de commande. Vous pouvez regrouper plusieurs produits d’une même boutique dans le panier.'},
+ {icon:'✉',titleAr:'تواصل وتابع طلباتك',titleFr:'Échangez et suivez vos commandes',bodyAr:'استعمل الدردشة للتواصل مع أصحاب المشاريع، وتابع حالة طلباتك من ملفك الشخصي.',bodyFr:'Utilisez le chat pour contacter les vendeurs et suivez vos commandes depuis votre profil.'},
+ {icon:'◉',titleAr:'عِش تجربة دارنا',titleFr:'Vivez l’expérience DARNA',bodyAr:'اكتشف البث المباشر وتفاعل مع أصحاب المتاجر، واجمع نقاط الوفاء واستبدلها بمكافآت لدى المتجر نفسه.',bodyFr:'Découvrez les lives, échangez avec les boutiques, gagnez des points de fidélité et échangez-les contre des récompenses dans la même boutique.'},
+ {icon:'✦',titleAr:'عندك مشروع؟ افتح متجرك',titleFr:'Vous avez un projet ? Ouvrez votre boutique',bodyAr:'من «ملفي الشخصي» أنشئ متجرك، أضف منتجاتك، ثم تابع الطلبات وأدر نشاطك من لوحة متجرك.',bodyFr:'Depuis « Mon profil », créez votre boutique, ajoutez vos produits et gérez vos commandes depuis votre espace vendeur.'}
+];
+function renderGuidedTourStep(index){
+ const step=guidedTourSteps[index],ar=lang==='ar',last=index===guidedTourSteps.length-1;
+ const dots=guidedTourSteps.map((_,i)=>'<span class="guided-tour-dot '+(i===index?'active':'')+'"></span>').join('');
+ $('#viewContent').innerHTML='<div class="guided-tour"><p class="eyebrow">DARNA MALL · '+(ar?'دليل البداية':'GUIDE DE DÉMARRAGE')+'</p><div class="guided-tour-progress"><span>'+(index+1)+' / '+guidedTourSteps.length+'</span><div>'+dots+'</div></div><div class="guided-tour-icon">'+step.icon+'</div><h2 id="viewTitle">'+(ar?step.titleAr:step.titleFr)+'</h2><p class="guided-tour-copy">'+(ar?step.bodyAr:step.bodyFr)+'</p><div class="guided-tour-actions">'+(index?'<button class="secondary-action" id="tourPrev" type="button">'+(ar?'السابق':'Précédent')+'</button>':'')+'<button class="primary-action" id="tourNext" type="button">'+(last?(ar?'ابدأ الاستكشاف':'Commencer'):(ar?'التالي':'Suivant'))+'</button></div><button class="guided-tour-skip" id="tourSkip" type="button">'+(ar?'تخطي الجولة':'Passer le tutoriel')+'</button></div>';
+ $('#tourNext').addEventListener('click',()=>{if(last){closeView();return}renderGuidedTourStep(index+1)});
+ $('#tourPrev')?.addEventListener('click',()=>renderGuidedTourStep(index-1));
+ $('#tourSkip').addEventListener('click',closeView);
+}
+function openGuidedTour(){
+ guidedTourActive=true;guidedTourUserId=window.DarnaAuth?.getUser()?.uid||'guest';
+ renderGuidedTourStep(0);$('#viewLayer').hidden=false;document.body.classList.add('view-open');
+}
+function maybeQueueWelcomeTour(user){
+ if(!user?.uid)return;
+ const createdAt=Date.parse(user.metadata?.creationTime||'');
+ if(!Number.isFinite(createdAt)||createdAt<guidedTourRolloutAt)return;
+ if(localStorage.getItem(guidedTourSeenKey(user.uid))==='1')return;
+ pendingWelcomeTourUser=user;
+ tryShowPendingWelcomeTour();
+}
+function tryShowPendingWelcomeTour(){
+ if(!pendingWelcomeTourUser||!$('#viewLayer').hidden)return;
+ if($('#app').hidden)return;
+ const user=pendingWelcomeTourUser;
+ setTimeout(()=>{
+  if(pendingWelcomeTourUser?.uid!==user.uid||!$('#viewLayer').hidden)return;
+  pendingWelcomeTourUser=null;guidedTourActive=true;guidedTourUserId=user.uid;renderGuidedTourStep(0);$('#viewLayer').hidden=false;document.body.classList.add('view-open');
+ },450);
+}
+function closeView(){
+ const returnToSeller=sellerSubView;sellerSubView=false;stopChatListener();
+ if(guidedTourActive){localStorage.setItem(guidedTourSeenKey(guidedTourUserId),'1');guidedTourActive=false;guidedTourUserId=''}
+ $('#viewLayer').hidden=true;$('#viewContent').innerHTML='';document.body.classList.remove('view-open','seller-fullscreen');
+ if(returnToSeller&&window.DarnaAuth?.getUser())openSellerSpaceAuthenticated();
+ tryShowPendingWelcomeTour();
+}
 $('#viewClose').addEventListener('click',closeView);
 $('#viewLayer').addEventListener('click',e=>{if(e.target===$('#viewLayer'))closeView()});
 function money(n){return n.toFixed(3).replace('.',',')}
@@ -814,6 +866,7 @@ function openDarnaLivePage(){if(window.DarnaLive?.openPage){window.DarnaLive.ope
 $('#liveNav').addEventListener('click',openDarnaLivePage);
 $('#loyaltyNav').addEventListener('click',openLoyaltyPage);
 $('#drawerClose').addEventListener('click',closeDrawer);drawerBackdrop.addEventListener('click',closeDrawer);
+$('#drawerTutorial')?.addEventListener('click',()=>{closeDrawer();openGuidedTour()});
 $('#drawerLogout').addEventListener('click',async()=>{const auth=window.DarnaAuth;if(!auth?.getUser()){closeDrawer();requireLogin(openAccountPage);return}const button=$('#drawerLogout');button.disabled=true;try{await auth.signOut();closeDrawer();notice(lang==='ar'?'تم تسجيل الخروج':'Vous êtes déconnecté.')}catch(error){notice((lang==='ar'?'تعذر تسجيل الخروج: ':'Impossible de se déconnecter : ')+(error.message||''))}finally{button.disabled=false}});
 const darkKey='darna-dark-mode';
 function setDark(on){document.body.classList.toggle('dark-mode',on);localStorage.setItem(darkKey,on?'1':'0');$('#themeState').textContent=on?'ON':'OFF';document.querySelector('meta[name="theme-color"]').content=on?'#101a17':'#123d32'}
