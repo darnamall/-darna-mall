@@ -141,13 +141,13 @@ async function listMonthlyAwards(){
  const valid=await Promise.all(rows.map(async award=>{
   try{
    const storeSnap=await getDoc(doc(db,"stores",String(award.storeId)));
-   if(!storeSnap.exists())return null;
+   if(!storeSnap.exists()){console.warn("DARNA monthly award skipped: store document missing",award.id,award.storeId);return null;}
    const store={id:storeSnap.id,...storeSnap.data()};
-   if(store.published!==true)return null;
+   if(store.published!==true){console.warn("DARNA monthly award skipped: store is not published",award.id,award.storeId,store.published);return null;}
    const ids=Array.isArray(award.productIds)?award.productIds.slice(0,8):[];
-   const products=await Promise.all(ids.map(async id=>{const p=await getDoc(doc(db,"stores",store.id,"products",String(id)));return p.exists()&&p.data().available!==false?{id:p.id,...p.data()}:null}));
+   const products=await Promise.all(ids.map(async id=>{const p=await getDoc(doc(db,"stores",store.id,"products",String(id)));if(!p.exists()){console.warn("DARNA monthly award product missing",award.id,id);return null;}if(p.data().available===false){console.warn("DARNA monthly award product unavailable",award.id,id);return null;}return {id:p.id,...p.data()}}));
    return {...award,store,products:products.filter(Boolean)};
-  }catch(error){console.warn("DARNA monthly award validation:",award.id,error);return null}
+  }catch(error){console.error("DARNA monthly award validation failed:",award.id,error);throw new Error("award "+award.id+": "+(error?.code||error?.message||"validation-failed"))}
  }));
  return valid.filter(a=>a&&a.products.length).sort((a,b)=>String(b.awardMonth||"").localeCompare(String(a.awardMonth||"")));
 }
