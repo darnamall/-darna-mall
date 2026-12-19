@@ -170,6 +170,18 @@ function openCart(name){
  $$('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
 }
 let featuredIndex=0,featuredTimer=null;
+async function renderMonthlyAward(){
+ const host=$("#monthlyAward");if(!host||!window.DarnaAuth?.listMonthlyAwards)return;
+ try{
+  const awards=await window.DarnaAuth.listMonthlyAwards();
+  if(!awards.length){host.innerHTML="";host.hidden=true;return}
+  host.hidden=false;
+  const award=awards[0],store=award.store||{},products=award.products||[];
+  host.innerHTML='<section class="monthly-award-card"><div class="monthly-award-heading"><span>🏆 '+(lang==="ar"?"أفضل متجر في الشهر":"MEILLEURE BOUTIQUE DU MOIS")+'</span><small>'+safeText(award.awardMonth||"")+'</small></div><div class="monthly-award-store"><div class="monthly-award-store-identity">'+(store.imageUrl?'<img src="'+safeText(store.imageUrl)+'" alt="">':'<span class="monthly-award-store-placeholder">✦</span>')+'<div><h2>'+safeText(store.store||award.storeName||"DARNA MALL")+'</h2><p>'+safeText(store.city||award.storeCity||"")+'</p></div></div><button type="button" class="monthly-award-visit" data-award-store>'+ (lang==="ar"?"زيارة المتجر":"Visiter la boutique") +' ↗</button></div><div class="monthly-award-products">'+products.map(p=>'<button type="button" class="monthly-award-product" data-award-product="'+safeText(p.id)+'">'+(p.imageUrl?'<img src="'+safeText(p.imageUrl)+'" alt="">':'<span class="monthly-award-product-placeholder">✦</span>')+'<strong>'+safeText(p.name||"")+'</strong><b>'+money(Number(p.discountPrice||p.price||0))+' TND</b></button>').join("")+'</div></section>';
+  host.querySelector("[data-award-store]")?.addEventListener("click",()=>openStore(award.storeId));
+  host.querySelectorAll("[data-award-product]").forEach(b=>b.addEventListener("click",()=>openProduct(award.storeId,b.dataset.awardProduct)));
+ }catch(error){console.warn("DARNA monthly award:",error);host.hidden=true}
+}
 async function renderFeaturedCarousel(){
  const host=$('#featuredCarousel');if(!host||!window.DarnaAuth?.listFeaturedProducts)return;
  if(featuredTimer){clearInterval(featuredTimer);featuredTimer=null}
@@ -267,6 +279,7 @@ async function renderMarketplace(){
   if(!productsHost.children.length){productsHost.innerHTML='<p class="empty-state">'+(lang==='ar'?'لا توجد منتجات منشورة بعد.':'Aucun produit publié pour le moment.')+'</p>'}
   renderExpressHome();
   await renderFeaturedCarousel();
+  await renderMonthlyAward();
  }catch(error){console.error('Marketplace loading:',error);notice(lang==='ar'?'تعذر تحميل المتاجر حالياً.':'Impossible de charger les boutiques pour le moment.')}
 }
 window.addEventListener('darna-auth-changed',()=>renderMarketplace());
