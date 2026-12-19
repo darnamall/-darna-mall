@@ -194,7 +194,7 @@ async function createLoyaltyRedemption(storeId,rewardTitle,points){
  if(!storeSnap.exists())throw new Error("store-not-found");
  const store=storeSnap.data(),storeUid=String(store.ownerUid||storeId);
  if(storeUid===currentUser.uid)throw new Error("own-store");
- const ref=await addDoc(collection(db,"loyaltyRedemptions"),{storeId:String(storeId),storeUid,customerUid:currentUser.uid,customerName:String(currentUser.displayName||currentUser.email||"Client").slice(0,80),rewardTitle:title,points:amount,reward:{title:String(reward.title),points:amount,description:String(reward.description||""),type:rewardType,value:rewardValue},rewardType,rewardValue,status:"pending",createdAt:serverTimestamp()});
+ const ref=await addDoc(collection(db,"loyaltyRedemptions"),{storeId:String(storeId),storeUid,customerUid:currentUser.uid,customerName:String(currentUser.displayName||currentUser.email||"Client").slice(0,80),rewardTitle:title,points:amount,reward:{...reward},rewardType,rewardValue,status:"pending",createdAt:serverTimestamp()});
  return ref.id;
 }
 async function listAvailableLoyaltyCoupons(storeId){
