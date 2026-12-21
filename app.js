@@ -223,7 +223,7 @@ function openCart(name){
  if(rows)$('#checkoutOrder').addEventListener('click',()=>requireLogin(()=>openCheckout(name)));
  $$('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{const c=getCarts();c[name]=c[name]||{};const i=btn.dataset.index;c[name][i]=Math.max(0,(c[name][i]||0)+Number(btn.dataset.qty));if(!c[name][i])delete c[name][i];saveCarts(c);openCart(name)}));
 }
-let featuredIndex=0,featuredTimer=null;
+let featuredIndex=0,featuredTimer=null,featuredUnsubscribe=null;
 let awardCeremonyRunning=false;
 function awardWeekNow(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Tunis",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),o=Object.fromEntries(p.map(x=>[x.type,x.value])),d=new Date(Date.UTC(+o.year,+o.month-1,+o.day)),jan4=new Date(Date.UTC(d.getUTCFullYear(),0,4)),monday= new Date(jan4);monday.setUTCDate(jan4.getUTCDate()-((jan4.getUTCDay()+6)%7));return d.getUTCFullYear()+"-W"+String(1+Math.floor((d-monday)/604800000)).padStart(2,"0")}
 async function showWeeklyAwardCeremony(award){
@@ -263,33 +263,31 @@ async function renderMonthlyAward(){
   host.querySelectorAll("[data-award-product]").forEach(b=>b.addEventListener("click",()=>openProduct(award.storeId,b.dataset.awardProduct)));
  }catch(error){console.error("DARNA monthly award display failed:",error);host.hidden=false;host.innerHTML='<div class="monthly-award-card"><div class="monthly-award-heading"><span>🏆 DARNA AWARDS</span></div><p style="margin:12px 0;color:#fff">تعذر تحميل جائزة الأسبوع حالياً.</p><small style="color:#f0d58d;direction:ltr;display:block;overflow-wrap:anywhere">' + safeText(error?.code||error?.message||"unknown-error") + '</small></div>'}
 }
-async function renderFeaturedCarousel(){
- const host=$('#featuredCarousel');if(!host||!window.DarnaAuth?.listFeaturedProducts)return;
+function renderFeaturedCarousel(itemsOverride){
+ const host=$('#featuredCarousel');if(!host||!window.DarnaAuth?.listenFeaturedProducts)return;
+ if(!Array.isArray(itemsOverride)){
+  if(!featuredUnsubscribe)featuredUnsubscribe=window.DarnaAuth.listenFeaturedProducts(items=>renderFeaturedCarousel(items),error=>console.warn('À LA UNE live updates:',error));
+  return;
+ }
+ const items=itemsOverride.filter(item=>publicStores[item.storeId]?.published===true);
  if(featuredTimer){clearInterval(featuredTimer);featuredTimer=null}
- try{
-  const items=(await window.DarnaAuth.listFeaturedProducts()).filter(item=>publicStores[item.storeId]?.published===true);
-  if(!items.length){host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'ستظهر هنا المنتجات المختارة بعد موافقة الإدارة.':'Les produits sélectionnés apparaîtront ici après validation.')+'</p>';return}
-  featuredIndex=Math.min(featuredIndex,items.length-1);
-  const show=index=>{
-   featuredIndex=(index+items.length)%items.length;
-   const item=items[featuredIndex],store=publicStores[item.storeId]||{},price=Number(item.discountPrice||item.price||0);
-   const oldPrice=item.discountPrice&&Number(item.price)>price?'<del>'+money(Number(item.price))+' TND</del> ':'';
-   host.innerHTML='<article class="featured-slide" aria-live="polite"><img class="featured-slide-image" src="'+safeText(item.imageUrl||'')+'" alt="'+safeText(item.productName)+'"><div class="featured-slide-copy"><span class="featured-pill">✦ À LA UNE</span><h3>'+safeText(item.productName)+'</h3><p>'+safeText(item.storeName||store.store||'')+' · '+safeText(item.storeCity||store.city||'')+'</p><strong>'+oldPrice+money(price)+' TND</strong><button class="primary-action" type="button" data-featured-open>'+(lang==='ar'?'اكتشف المنتج':'Découvrir le produit')+' ↗</button></div></article><div class="featured-controls"><button class="featured-arrow" type="button" data-featured-prev aria-label="'+(lang==='ar'?'السابق':'Précédent')+'">‹</button><div class="featured-dots">'+items.map((_,i)=>'<button type="button" class="featured-dot '+(i===featuredIndex?'active':'')+'" data-featured-index="'+i+'" aria-label="'+(lang==='ar'?'العنصر ':'Élément ')+(i+1)+'" aria-current="'+(i===featuredIndex?'true':'false')+'"></button>').join('')+'</div><span>'+(featuredIndex+1)+' / '+items.length+'</span><button class="featured-arrow" type="button" data-featured-next aria-label="'+(lang==='ar'?'التالي':'Suivant')+'">›</button></div>';
-   host.querySelector('[data-featured-open]')?.addEventListener('click',()=>{if(storeProducts[item.storeId]?.some(p=>p.id===item.productId))openProduct(item.storeId,item.productId);else openStore(item.storeId)});
-   host.querySelector('[data-featured-prev]')?.addEventListener('click',()=>show(featuredIndex-1));
-   host.querySelector('[data-featured-next]')?.addEventListener('click',()=>show(featuredIndex+1));
-   host.querySelectorAll('[data-featured-index]').forEach(button=>button.addEventListener('click',()=>show(Number(button.dataset.featuredIndex))));
-  };
-  show(featuredIndex);
-  const stop=()=>{if(featuredTimer){clearInterval(featuredTimer);featuredTimer=null}};
-  const start=()=>{stop();if(items.length>1&&!document.hidden)featuredTimer=setInterval(()=>show(featuredIndex+1),5000)};
-  host.onpointerenter=stop;host.onpointerleave=start;
-  host.onfocusin=stop;host.onfocusout=start;
-  host.ontouchstart=stop;host.ontouchend=()=>setTimeout(start,1800);
-  start();
- }catch(error){console.warn('À LA UNE:',error);host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'تعذر تحميل المنتجات المميزة حالياً.':'Impossible de charger la sélection pour le moment.')+'</p>'}
+ if(!items.length){host.innerHTML='<p class="featured-empty">'+(lang==='ar'?'ستظهر هنا المنتجات المختارة بعد موافقة الإدارة.':'Les produits sélectionnés apparaîtront ici après validation.')+'</p>';return}
+ featuredIndex=Math.min(featuredIndex,items.length-1);
+ const show=index=>{
+  featuredIndex=(index+items.length)%items.length;
+  const item=items[featuredIndex],store=publicStores[item.storeId]||{},price=Number(item.discountPrice||item.price||0);
+  const oldPrice=item.discountPrice&&Number(item.price)>price?'<del>'+money(Number(item.price))+' TND</del> ':'';
+  host.innerHTML='<article class="featured-slide" aria-live="polite"><img class="featured-slide-image" src="'+safeText(item.imageUrl||'')+'" alt="'+safeText(item.productName)+'"><div class="featured-slide-copy"><span class="featured-pill">✦ À LA UNE</span><h3>'+safeText(item.productName)+'</h3><p>'+safeText(item.storeName||store.store||'')+' · '+safeText(item.storeCity||store.city||'')+'</p><strong>'+oldPrice+money(price)+' TND</strong><button class="primary-action" type="button" data-featured-open>'+(lang==='ar'?'اكتشف المنتج':'Découvrir le produit')+' ↗</button></div></article><div class="featured-controls"><button class="featured-arrow" type="button" data-featured-prev aria-label="'+(lang==='ar'?'السابق':'Précédent')+'">‹</button><div class="featured-dots">'+items.map((_,i)=>'<button type="button" class="featured-dot '+(i===featuredIndex?'active':'')+'" data-featured-index="'+i+'" aria-label="'+(lang==='ar'?'العنصر ':'Élément ')+(i+1)+'" aria-current="'+(i===featuredIndex?'true':'false')+'"></button>').join('')+'</div><span>'+(featuredIndex+1)+' / '+items.length+'</span><button class="featured-arrow" type="button" data-featured-next aria-label="'+(lang==='ar'?'التالي':'Suivant')+'">›</button></div>';
+  host.querySelector('[data-featured-open]')?.addEventListener('click',()=>{if(storeProducts[item.storeId]?.some(p=>p.id===item.productId))openProduct(item.storeId,item.productId);else openStore(item.storeId)});
+  host.querySelector('[data-featured-prev]')?.addEventListener('click',()=>show(featuredIndex-1));
+  host.querySelector('[data-featured-next]')?.addEventListener('click',()=>show(featuredIndex+1));
+  host.querySelectorAll('[data-featured-index]').forEach(button=>button.addEventListener('click',()=>show(Number(button.dataset.featuredIndex))));
+ };
+ show(featuredIndex);
+ const stop=()=>{if(featuredTimer){clearInterval(featuredTimer);featuredTimer=null}};
+ const start=()=>{stop();if(items.length>1&&!document.hidden)featuredTimer=setInterval(()=>show(featuredIndex+1),5000)};
+ host.onpointerenter=stop;host.onpointerleave=start;host.onfocusin=stop;host.onfocusout=start;host.ontouchstart=stop;host.ontouchend=()=>setTimeout(start,1800);start();
 }
-
 function renderExpressHome(){
  const auth=window.DarnaAuth;
  const render=()=>{
