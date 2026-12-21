@@ -542,7 +542,7 @@ service cloud.firestore {
 
     match /featured/{requestId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['sellerUid','storeId','storeName','storeCity','productId','productName','price','discountPrice','imageUrl','category','status','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['sellerUid','storeId','storeName','storeCity','productId','productName','price','discountPrice','imageUrl','category','packageDays','packageAmount','paymentMethod','paymentReference','paymentProofUrl','paymentStatus','status','createdAt','updatedAt'])
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.storeId is string
         && isStoreOwner(request.resource.data.storeId)
@@ -556,12 +556,19 @@ service cloud.firestore {
         && request.resource.data.imageUrl is string
         && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
         && request.resource.data.category is string && request.resource.data.category.size() <= 30
+        && request.resource.data.packageDays in [1,3,7]
+        && request.resource.data.packageAmount == (request.resource.data.packageDays == 1 ? 2 : request.resource.data.packageDays == 3 ? 5 : 10)
+        && request.resource.data.paymentMethod in ['D17','Flouci']
+        && request.resource.data.paymentReference is string && request.resource.data.paymentReference.size() > 0 && request.resource.data.paymentReference.size() <= 100
+        && request.resource.data.paymentProofUrl is string && request.resource.data.paymentProofUrl.matches('https://res[.]cloudinary[.]com/.*')
+        && request.resource.data.paymentStatus == 'submitted'
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
       allow read: if isAdmin() || hasStaffPermission('featured') || (signedIn() && resource.data.sellerUid == request.auth.uid) || resource.data.status == 'approved';
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
         && request.resource.data.status in ['approved','rejected']
+        && (request.resource.data.status != 'approved' || request.resource.data.paymentStatus == 'verified')
         && (request.resource.data.status != 'approved' || (request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.resource.data.startsAt))
         && request.resource.data.decidedAt is timestamp
         && request.resource.data.decidedBy == request.auth.uid
