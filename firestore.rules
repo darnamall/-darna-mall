@@ -566,7 +566,7 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
       allow read: if isAdmin() || hasStaffPermission('featured') || (signedIn() && resource.data.sellerUid == request.auth.uid) || resource.data.status == 'approved';
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','paymentProofUrl','paymentReference','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
         && request.resource.data.status in ['approved','rejected']
         && (request.resource.data.status != 'approved' || request.resource.data.paymentStatus == 'verified')
         && (request.resource.data.status != 'approved' || (request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.resource.data.startsAt))
