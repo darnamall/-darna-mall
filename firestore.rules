@@ -565,14 +565,20 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
       allow read: if isAdmin() || hasStaffPermission('featured') || (signedIn() && resource.data.sellerUid == request.auth.uid) || resource.data.status == 'approved';
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','paymentProofUrl','paymentReference','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
-        && request.resource.data.status in ['approved','rejected']
-        && (request.resource.data.status != 'approved' || request.resource.data.paymentStatus == 'verified')
-        && (request.resource.data.status != 'approved' || (request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.resource.data.startsAt))
-        && request.resource.data.decidedAt is timestamp
-        && request.resource.data.decidedBy == request.auth.uid
-        && request.resource.data.updatedAt is timestamp;
+      allow update: if isAdmin() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','paymentProofUrl','paymentReference','startsAt','expiresAt','decidedAt','decidedBy','updatedAt'])
+          && request.resource.data.status in ['approved','rejected']
+          && (request.resource.data.status != 'approved' || request.resource.data.paymentStatus == 'verified')
+          && (request.resource.data.status != 'approved' || (request.resource.data.startsAt is timestamp && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.resource.data.startsAt))
+          && request.resource.data.decidedAt is timestamp
+          && request.resource.data.decidedBy == request.auth.uid
+          && request.resource.data.updatedAt is timestamp)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qualifiedSaleOrderIds','saleReviewUpdatedAt','saleReviewUpdatedBy'])
+          && request.resource.data.qualifiedSaleOrderIds is list
+          && request.resource.data.qualifiedSaleOrderIds.size() <= 500
+          && request.resource.data.saleReviewUpdatedAt is timestamp
+          && request.resource.data.saleReviewUpdatedBy == request.auth.uid)
+      );
       allow delete: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid && isStoreOwner(resource.data.storeId));
     }
 
