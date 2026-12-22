@@ -575,6 +575,43 @@ service cloud.firestore {
         && request.resource.data.updatedAt is timestamp;
       allow delete: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid && isStoreOwner(resource.data.storeId));
     }
+
+    match /officialPromotionRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['sellerUid','storeId','storeName','storeCity','productId','productName','price','discountPrice','imageUrl','category','promotionType','amount','paymentMethod','paymentReference','paymentProofUrl','sourceVideoUrl','paymentStatus','status','createdAt','updatedAt'])
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.storeId is string && isStoreOwner(request.resource.data.storeId)
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+        && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+        && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId))
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.available != false
+        && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
+        && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
+        && request.resource.data.storeCity is string && request.resource.data.storeCity.size() <= 50
+        && request.resource.data.price is number && request.resource.data.price > 0
+        && (!request.resource.data.keys().hasAny(['discountPrice']) || request.resource.data.discountPrice == null || (request.resource.data.discountPrice is number && request.resource.data.discountPrice > 0))
+        && request.resource.data.imageUrl is string && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        && request.resource.data.category is string && request.resource.data.category.size() <= 30
+        && request.resource.data.promotionType in ['image','video']
+        && request.resource.data.amount == (request.resource.data.promotionType == 'image' ? 5 : 10)
+        && request.resource.data.paymentMethod in ['D17','Flouci']
+        && request.resource.data.paymentReference is string && request.resource.data.paymentReference.size() > 0 && request.resource.data.paymentReference.size() <= 100
+        && request.resource.data.paymentProofUrl is string && request.resource.data.paymentProofUrl.matches('https://res[.]cloudinary[.]com/.*')
+        && request.resource.data.sourceVideoUrl is string
+        && (request.resource.data.promotionType != 'video' || request.resource.data.sourceVideoUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        && request.resource.data.paymentStatus == 'submitted'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+      allow read: if isAdmin() || hasStaffPermission('socialPromotion') || (signedIn() && resource.data.sellerUid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','paymentStatus','paymentVerifiedAt','paymentVerifiedBy','readyAt','readyBy','postUrl','publishedAt','publishedBy','updatedAt'])
+        && request.resource.data.status in ['in_design','ready_to_publish','published','rejected']
+        && (request.resource.data.status != 'in_design' || request.resource.data.paymentStatus == 'verified')
+        && (request.resource.data.status != 'published' || (request.resource.data.postUrl is string && request.resource.data.postUrl.matches('https://.*')))
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+
     match /priceOffers/{offerId} {
       function validPriceOfferCreate() {
         return request.resource.data.keys().hasOnly(['storeId','sellerUid','customerUid','storeName','customerName','productId','productName','imageUrl','originalPrice','offerPrice','status','lastOfferBy','negotiationCount','createdAt','updatedAt'])
