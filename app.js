@@ -432,8 +432,8 @@ async function openSellerSpaceAuthenticated(selectedStoreId=null,createNew=false
  }
  document.querySelectorAll('#sellerProductList [data-promote-product]').forEach(b=>b.addEventListener('click',()=>openProductPromotion(storeId,b.dataset.promoteProduct)));
  document.querySelectorAll('#sellerProductList [data-edit-product]').forEach(b=>b.addEventListener('click',()=>openSellerProductForm(products.find(p=>p.id===b.dataset.editProduct))));
- $('#sellerProductList [data-featured-request]').forEach(b=>b.addEventListener('click',()=>{const product=products.find(p=>p.id===b.dataset.featuredRequest);if(product)openFeaturedPurchase(storeId,product,profile)}));
-  $('#sellerProductList [data-official-promotion]').forEach(b=>b.addEventListener('click',()=>{const product=products.find(p=>p.id===b.dataset.officialPromotion);if(product)openOfficialPromotionPurchase(storeId,product,profile)}));
+ $$('#sellerProductList [data-featured-request]').forEach(b=>b.addEventListener('click',()=>{const product=products.find(p=>p.id===b.dataset.featuredRequest);if(product)openFeaturedPurchase(storeId,product,profile)}));
+  $$('#sellerProductList [data-official-promotion]').forEach(b=>b.addEventListener('click',()=>{const product=products.find(p=>p.id===b.dataset.officialPromotion);if(product)openOfficialPromotionPurchase(storeId,product,profile)}));
  $$('#sellerProductList [data-delete-product]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm(lang==='ar'?'هل تريد حذف هذا المنتج؟':'Supprimer ce produit ?'))return;try{await window.DarnaAuth.removeProduct(storeId,b.dataset.deleteProduct);notice(lang==='ar'?'تم حذف المنتج.':'Produit supprimé.');openSellerSpaceAuthenticated(storeId);renderMarketplace()}catch(error){notice(error.message||(lang==='ar'?'تعذر حذف المنتج':'Échec de la suppression'))}}));
 }
 
