@@ -15,15 +15,15 @@
     <p class="launch-kicker">BIENTÔT CHEZ VOUS</p>
     <h1>DARNA MALL</h1>
     <p class="launch-tagline">إنت عليك المشروع، وإحنا المحل متاعك</p>
-    <p class="launch-message">نحضّروا في دارنا مول باش نفتحوا أبوابنا للجميع</p>
-    <p class="launch-date">24 ديسمبر 2026 · الساعة 20:00</p>
+    <p id="launchMessage" class="launch-message">نحضّروا في دارنا مول باش نفتحوا أبوابنا للجميع</p>
+    <p class="launch-date">26 ديسمبر 2026 · الساعة 20:00</p>
     <div class="launch-countdown" aria-live="off">
       <div><strong id="launchDays">00</strong><span>يوم</span></div>
       <div><strong id="launchHours">00</strong><span>ساعة</span></div>
       <div><strong id="launchMinutes">00</strong><span>دقيقة</span></div>
       <div><strong id="launchSeconds">00</strong><span>ثانية</span></div>
     </div>
-    <p class="launch-footnote">نلتقاو قريب… دارنا داركم 💚</p>
+    <p id="launchFootnote" class="launch-footnote">نلتقاو قريب… دارنا داركم 💚</p>
   </div>
   <div id="launchSecretPanel" class="launch-secret-panel" hidden>
     <button id="launchSecretClose" class="launch-secret-close" type="button" aria-label="إغلاق">×</button>
@@ -129,7 +129,7 @@
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <script>if("serviceWorker" in navigator){window.darnaServiceWorkerReady=navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>{console.warn("DARNA service worker registration:",error);return null})}</script>
 <script type="module" src="./firebase-auth.js?v=darna-official-promotion-20261222-1"></script>
-<script src="./app.js?v=darna-official-promotion-20261222-1"></script>
+<script src="./app.js?v=darna-launch-domain-gate-20261224-1"></script>
 <script src="./profile-follow.js?v=darna-arabic-default-20261219-1"></script>
 <script src="./live.js?v=darna-arabic-default-20261219-1"></script>
 <script>
