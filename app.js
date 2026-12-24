@@ -323,8 +323,9 @@ function renderExpressHome(){
   $('#expressClear').addEventListener('click',()=>{input.value='';region.value='';selected='all';$('#expressCategories').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.expressCategory==='all'));draw();input.focus()});
   draw();
  };
- if(!Object.keys(publicStores).length&&auth?.listPublicStores){const host=$('#expressHome');if(host)host.innerHTML='<div class="express-loading">'+(lang==='ar'?'جاري اكتشاف المشاريع…':'Recherche des projets…')+'</div>';renderMarketplace().then(render).catch(error=>{console.error('DARNA EXPRESS:',error);const host=$('#expressHome');if(host)host.innerHTML='<p class="express-empty">'+(lang==='ar'?'تعذر تحميل المشاريع حالياً.':'Impossible de charger les projets pour le moment.')+'</p>'})}
- else render();
+ // DARNA EXPRESS is rendered from the home marketplace. Calling renderMarketplace()
+ // here would recurse because renderMarketplace() calls renderExpressHome() on completion.
+ render();
 }
 function openExpressExplorer(){const section=$('#expressHome'),scroller=$('#app');if(!section||!scroller)return;const sectionTop=section.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop;scroller.scrollTo({top:Math.max(0,sectionTop),behavior:'auto'});}
 function createMarketplaceProductCard(storeId,p,store,category){
