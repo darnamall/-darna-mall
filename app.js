@@ -65,7 +65,7 @@ function updateLaunchCountdown(){
  }
 }
 let launchTicker=null;
-if(localStorage.getItem(testAccessKey)==='1'||Date.now()>=launchTime){showAppAfterLaunch()}
+if(localStorage.getItem(testAccessKey)==='1'){showAppAfterLaunch()}
 else{
  splash?.remove();app.hidden=true;launchGate.hidden=false;
  updateLaunchCountdown();launchTicker=setInterval(updateLaunchCountdown,1000);
