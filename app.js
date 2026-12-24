@@ -43,9 +43,10 @@ window.addEventListener('darna-auth-changed',e=>{
  }
 });
 let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
-// DARNA MALL temporary pre-launch gate — official opening: 24 Dec 2026, 20:00 Tunisia.
+// DARNA MALL pre-launch gate — target: 26 Dec 2026, 20:00 Tunisia.
+// Keep public access closed after the countdown until the official domain is ready.
 const splash=$('#splash'),app=$('#app'),launchGate=$('#launchGate');
-const launchTime=Date.UTC(2026,11,24,19,0,0); // 20:00 in Tunisia (UTC+1)
+const launchTime=Date.UTC(2026,11,26,19,0,0); // 20:00 in Tunisia (UTC+1)
 const testAccessKey='darna-launch-test-access';
 function showAppAfterLaunch(){if(launchGate)launchGate.hidden=true;splash?.remove();app.hidden=false}
 function updateLaunchCountdown(){
@@ -55,7 +56,13 @@ function updateLaunchCountdown(){
  $('#launchHours').textContent=String(hours).padStart(2,'0');
  $('#launchMinutes').textContent=String(minutes).padStart(2,'0');
  $('#launchSeconds').textContent=String(seconds).padStart(2,'0');
- if(remaining<=0){clearInterval(launchTicker);showAppAfterLaunch()}
+ if(remaining<=0){
+  clearInterval(launchTicker);
+  const message=$('#launchMessage');
+  if(message)message.textContent='وصل موعدنا! نكملوا فتح الأبواب بعد جاهزية الدومين الرسمي.';
+  const footnote=$('#launchFootnote');
+  if(footnote)footnote.textContent='قريباً على darnamall.tn 💚';
+ }
 }
 let launchTicker=null;
 if(localStorage.getItem(testAccessKey)==='1'||Date.now()>=launchTime){showAppAfterLaunch()}
