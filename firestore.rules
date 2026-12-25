@@ -161,7 +161,7 @@ service cloud.firestore {
         );
     }
         match /adminSettings/{settingId} {
-          allow get: if canReadAdminSetting(settingId);
+          allow get: if settingId == 'festivals' || canReadAdminSetting(settingId);
           allow list: if isAdmin();
           allow create, update: if canReadAdminSetting(settingId)
             && request.resource.data.updatedAt is timestamp
