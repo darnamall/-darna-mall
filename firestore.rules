@@ -160,8 +160,19 @@ service cloud.firestore {
           || get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerUid == request.auth.uid
         );
     }
+        match /publicSettings/{settingId} {
+          allow get: if settingId == 'festivals';
+          allow list: if false;
+          allow create, update: if settingId == 'festivals'
+            && canReadAdminSetting('festivals')
+            && request.resource.data.keys().hasOnly(['occasions','autoActivate','updatedAt'])
+            && request.resource.data.occasions is list
+            && request.resource.data.autoActivate is bool
+            && request.resource.data.updatedAt is timestamp;
+          allow delete: if isAdmin();
+        }
         match /adminSettings/{settingId} {
-          allow get: if settingId == 'festivals' || canReadAdminSetting(settingId);
+          allow get: if canReadAdminSetting(settingId);
           allow list: if isAdmin();
           allow create, update: if canReadAdminSetting(settingId)
             && request.resource.data.updatedAt is timestamp
