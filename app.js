@@ -355,7 +355,30 @@ function renderSeasonSchedule(settings){
  const heading=section.querySelector('[data-i18n="seasonTitle"]'),copy=section.querySelector('.zone-subtitle');
  let badge=section.querySelector('.season-active-events');
  if(!badge){badge=document.createElement('div');badge.className='season-active-events';const zoneHeading=section.querySelector('.zone-heading');if(zoneHeading)zoneHeading.insertAdjacentElement('afterend',badge)}
- section.dataset.seasonTheme=active[0]?.theme||'emerald';
+ const lead=active[0]||null;
+ const eventText=[lead?.name,lead?.category,lead?.theme].filter(Boolean).join(' ').toLocaleLowerCase();
+ const isNewYear=!!lead&&(/new.?year|nouvel.?an|bonne.?ann[eé]e|رأس.?السنة|راس.?السنة|السنة.?الجديدة/.test(eventText));
+ section.dataset.seasonTheme=lead?.theme||'emerald';
+ section.dataset.seasonEvent=isNewYear?'new-year':'general';
+ section.classList.toggle('season-new-year',isNewYear);
+ const frame=section.querySelector('.season-frame');
+ if(frame){
+  let festive=frame.querySelector('.season-festive-layer');
+  if(isNewYear&&!festive){
+   festive=document.createElement('div');festive.className='season-festive-layer';festive.setAttribute('aria-hidden','true');
+   festive.innerHTML='<div class="ny-ribbon ny-ribbon-left"></div><div class="ny-ribbon ny-ribbon-right"></div><div class="ny-light-string"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="ny-hanging ny-hanging-left">✦</span><span class="ny-hanging ny-hanging-right">❋</span><span class="ny-clock">12:00</span><span class="ny-firework ny-firework-one">✳</span><span class="ny-firework ny-firework-two">✴</span><span class="ny-confetti ny-confetti-one">✦　·　✧　·　✦</span><span class="ny-confetti ny-confetti-two">·　✧　·　✦　·</span>';
+   frame.insertBefore(festive,frame.firstChild);
+  }else if(!isNewYear&&festive){festive.remove()}
+  if(isNewYear){
+   section.classList.remove('season-in-view');
+   if(window.__darnaSeasonObserver)window.__darnaSeasonObserver.disconnect();
+   if('IntersectionObserver' in window){
+    window.__darnaSeasonObserver=new IntersectionObserver(entries=>entries.forEach(entry=>section.classList.toggle('season-in-view',entry.isIntersecting)),{threshold:.12});
+    window.__darnaSeasonObserver.observe(section);
+   }else section.classList.add('season-in-view');
+   if(!section.dataset.nyEntrancePlayed){section.dataset.nyEntrancePlayed='1';section.classList.add('season-entrance');setTimeout(()=>section.classList.remove('season-entrance'),1300)}
+  }else{section.classList.remove('season-in-view','season-entrance')}
+ }
  if(active.length){
   if(heading)heading.textContent=active.length===1?active[0].name:(lang==='ar'?'مناسباتنا الحالية':'Nos fêtes du moment');
   if(copy)copy.textContent=active.map(x=>x.name).join(' · ');
