@@ -2075,3 +2075,46 @@ body.dark-mode .pwa-install-help{background:#1d2b26;color:#f2f5ef}
 .season-active-events{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.season-active-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(198,164,90,.42);border-radius:999px;background:rgba(198,164,90,.12);color:var(--gold,#c6a45a);font-size:11px;font-weight:800}.season-active-chip i{width:7px;height:7px;border-radius:50%;background:#37a879;box-shadow:0 0 0 4px rgba(55,168,121,.13)}.season-is-active .season-frame{border-color:rgba(198,164,90,.55);box-shadow:0 16px 45px rgba(8,53,42,.12)}
 
 .season-zone[data-season-theme="gold"] .season-frame{background:linear-gradient(135deg,rgba(198,164,90,.13),rgba(255,255,255,.96))}.season-zone[data-season-theme="rose"] .season-frame{background:linear-gradient(135deg,rgba(201,112,139,.13),rgba(255,255,255,.96))}.season-zone[data-season-theme="sky"] .season-frame{background:linear-gradient(135deg,rgba(89,160,193,.13),rgba(255,255,255,.96))}
+
+
+/* DARNA MALL · New Year celebration frame — scoped to the seasonal zone only */
+.season-zone.season-new-year .season-frame{
+ position:relative;border:1px solid #e6c46e;
+ background:radial-gradient(ellipse at 50% -15%,rgba(255,211,115,.22),transparent 48%),linear-gradient(145deg,#071f19 0%,#0d3829 48%,#250f13 100%);
+ box-shadow:0 18px 42px rgba(12,35,25,.22),inset 0 0 0 3px rgba(231,194,103,.16),inset 0 0 0 7px rgba(255,255,255,.035);
+}
+.season-zone.season-new-year .season-frame:before,.season-zone.season-new-year .season-frame:after{content:"";position:absolute;inset:7px;border:1px solid rgba(238,202,119,.42);border-radius:19px;pointer-events:none;z-index:1}
+.season-zone.season-new-year .season-frame:after{inset:12px;border-color:rgba(255,255,255,.10)}
+.season-festive-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.ny-ribbon{position:absolute;top:-13px;width:28px;height:100px;border-radius:0 0 18px 18px;background:linear-gradient(90deg,#7b1019,#f04a3b 42%,#9b111c 76%,#f8b84c);box-shadow:0 3px 9px #0005}
+.ny-ribbon:after{content:"";position:absolute;top:74px;left:0;width:28px;height:34px;background:linear-gradient(90deg,#b77c2a,#ffe4a0,#a86c1d);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.ny-ribbon-left{left:13px;transform:rotate(13deg);transform-origin:top center;animation:nyRibbonSway 4s ease-in-out infinite}
+.ny-ribbon-right{right:13px;transform:rotate(-13deg);transform-origin:top center;animation:nyRibbonSway 4.7s ease-in-out infinite reverse}
+.ny-light-string{position:absolute;top:0;left:8%;right:8%;height:30px;border-top:2px solid rgba(226,194,126,.65);border-radius:50% 50% 0 0;transform:translateY(4px)}
+.ny-light-string i{position:absolute;top:-3px;width:7px;height:10px;border-radius:50% 50% 45% 45%;background:#ffe9a4;box-shadow:0 0 7px 3px #ffd66b99,0 0 16px #ffc85a88;animation:nyBulb 1.6s ease-in-out infinite}
+.ny-light-string i:nth-child(1){left:2%}.ny-light-string i:nth-child(2){left:12%;animation-delay:.2s}.ny-light-string i:nth-child(3){left:22%;animation-delay:.4s}.ny-light-string i:nth-child(4){left:32%;animation-delay:.6s}.ny-light-string i:nth-child(5){left:42%;animation-delay:.8s}.ny-light-string i:nth-child(6){left:52%;animation-delay:1s}.ny-light-string i:nth-child(7){left:62%;animation-delay:1.2s}.ny-light-string i:nth-child(8){left:72%;animation-delay:1.4s}.ny-light-string i:nth-child(9){left:82%;animation-delay:1.6s}.ny-light-string i:nth-child(10){left:92%;animation-delay:1.8s}.ny-light-string i:nth-child(11){left:100%;animation-delay:2s}
+.ny-hanging{position:absolute;top:28px;color:#f6d88d;font-size:22px;text-shadow:0 0 12px #f6c45d;transform-origin:top center;animation:nySwing 3.8s ease-in-out infinite}
+.ny-hanging-left{left:19%;}.ny-hanging-right{right:19%;animation-delay:-1.7s;color:#fff0c2}
+.ny-clock{position:absolute;top:48px;right:22px;width:48px;height:48px;display:grid;place-items:center;border:2px solid #e9c36e;border-radius:50%;background:radial-gradient(circle,#24160f,#080e0b);color:#ffe7a6;font-size:10px;font-weight:900;letter-spacing:.04em;box-shadow:0 0 0 4px #e6c36e20,0 0 18px #e8b95b66}
+.ny-firework{position:absolute;color:#ffd982;font-size:38px;line-height:1;text-shadow:0 0 10px #ffdb82,0 0 22px #ffb43c;animation:nyFirework 2.8s ease-in-out infinite}
+.ny-firework-one{top:58px;left:30%;}.ny-firework-two{top:88px;right:30%;font-size:28px;color:#ff7962;animation-delay:1.4s}
+.ny-confetti{position:absolute;color:#ffd98a;font-size:12px;letter-spacing:8px;white-space:nowrap;opacity:.75;animation:nyFall 7s linear infinite}
+.ny-confetti-one{top:45px;left:7%;}.ny-confetti-two{top:65px;right:7%;animation-delay:-3.5s;color:#ff9a75}
+.season-zone.season-new-year .zone-heading,.season-zone.season-new-year .season-active-events,.season-zone.season-new-year .zone-product-rail,.season-zone.season-new-year .zone-empty{position:relative;z-index:2}
+.season-zone.season-new-year .zone-heading{padding:15px 42px 0}
+.season-zone.season-new-year .zone-heading .eyebrow{color:#f4d58e}
+.season-zone.season-new-year .zone-heading h2{color:#fff4d9;text-shadow:0 2px 16px #f2c66b44}
+.season-zone.season-new-year .zone-subtitle{color:#f4e8cf}
+.season-zone.season-new-year .zone-emblem{color:#ffdf8f;border-color:#eac66e;background:#ffffff12}
+.season-zone.season-new-year .season-active-chip{color:#ffe4a4;border-color:#e8c36c88;background:#e9bd5720}
+.season-zone.season-new-year .zone-product-rail>.product-card{border:1px solid #e5c77b;box-shadow:0 8px 22px #0004}
+.season-zone.season-entrance .season-frame{animation:nyEntrance 1.15s cubic-bezier(.2,.8,.2,1) both}
+.season-zone:not(.season-in-view) .season-festive-layer *{animation-play-state:paused!important}
+@keyframes nyRibbonSway{0%,100%{rotate:-3deg}50%{rotate:4deg}}
+@keyframes nySwing{0%,100%{rotate:-9deg}50%{rotate:9deg}}
+@keyframes nyBulb{0%,100%{opacity:.5;filter:brightness(.8)}50%{opacity:1;filter:brightness(1.5)}}
+@keyframes nyFirework{0%,100%{opacity:.35;scale:.65;rotate:-10deg}50%{opacity:1;scale:1.15;rotate:12deg}}
+@keyframes nyFall{0%{translate:0 -12px;opacity:0}20%{opacity:.8}100%{translate:0 125px;opacity:0}}
+@keyframes nyEntrance{0%{opacity:.55;transform:translateY(18px) scale(.985);filter:brightness(.75)}65%{opacity:1;transform:translateY(-3px) scale(1.006);filter:brightness(1.18)}100%{transform:none;filter:none}}
+@media(max-width:620px){.season-zone.season-new-year .zone-heading{padding:17px 29px 0}.ny-clock{top:42px;right:17px;width:40px;height:40px;font-size:9px}.ny-ribbon{width:21px;height:78px}.ny-ribbon:after{top:59px;width:21px;height:28px}.ny-firework-one{left:24%;top:57px}.ny-firework-two{right:23%;top:83px}}
+@media(prefers-reduced-motion:reduce){.season-zone.season-new-year .season-frame,.season-zone.season-new-year .season-festive-layer *{animation:none!important;transition:none!important}.season-zone.season-new-year .ny-firework{opacity:.65}}
