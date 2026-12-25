@@ -347,6 +347,11 @@ function renderSeasonSchedule(settings){
   const start=festivalDateValue(item.startAt||item.start,false),end=festivalDateValue(item.endAt||item.end,true);
   return Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<=end;
  });
+ if(window.__darnaFestivalTimer)clearTimeout(window.__darnaFestivalTimer);
+ if(settings?.autoActivate!==false){
+  const boundaries=items.filter(item=>item.enabled!==false).flatMap(item=>{const start=festivalDateValue(item.startAt||item.start,false),end=festivalDateValue(item.endAt||item.end,true);return [start,end+1].filter(time=>Number.isFinite(time)&&time>now)});
+  if(boundaries.length){const next=Math.min(...boundaries);window.__darnaFestivalTimer=setTimeout(()=>renderMarketplace(),Math.min(Math.max(1000,next-now+250),2147483647))}
+ }
  const heading=section.querySelector('[data-i18n="seasonTitle"]'),copy=section.querySelector('.zone-subtitle');
  let badge=section.querySelector('.season-active-events');
  if(!badge){badge=document.createElement('div');badge.className='season-active-events';const zoneHeading=section.querySelector('.zone-heading');if(zoneHeading)zoneHeading.insertAdjacentElement('afterend',badge)}
