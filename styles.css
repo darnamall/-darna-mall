@@ -2073,3 +2073,5 @@ body.dark-mode .pwa-install-help{background:#1d2b26;color:#f2f5ef}
 
 /* DARNA MALL — live seasonal schedule */
 .season-active-events{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.season-active-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(198,164,90,.42);border-radius:999px;background:rgba(198,164,90,.12);color:var(--gold,#c6a45a);font-size:11px;font-weight:800}.season-active-chip i{width:7px;height:7px;border-radius:50%;background:#37a879;box-shadow:0 0 0 4px rgba(55,168,121,.13)}.season-is-active .season-frame{border-color:rgba(198,164,90,.55);box-shadow:0 16px 45px rgba(8,53,42,.12)}
+
+.season-zone[data-season-theme="gold"] .season-frame{background:linear-gradient(135deg,rgba(198,164,90,.13),rgba(255,255,255,.96))}.season-zone[data-season-theme="rose"] .season-frame{background:linear-gradient(135deg,rgba(201,112,139,.13),rgba(255,255,255,.96))}.season-zone[data-season-theme="sky"] .season-frame{background:linear-gradient(135deg,rgba(89,160,193,.13),rgba(255,255,255,.96))}
