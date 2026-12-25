@@ -357,26 +357,53 @@ function renderSeasonSchedule(settings){
  if(!badge){badge=document.createElement('div');badge.className='season-active-events';const zoneHeading=section.querySelector('.zone-heading');if(zoneHeading)zoneHeading.insertAdjacentElement('afterend',badge)}
  const lead=active[0]||null;
  const eventText=[lead?.name,lead?.category,lead?.theme].filter(Boolean).join(' ').toLocaleLowerCase();
- const isNewYear=!!lead&&(/new.?year|nouvel.?an|bonne.?ann[eé]e|رأس.?السنة|راس.?السنة|السنة.?الجديدة/.test(eventText));
+ const category=String(lead?.category||'').toLowerCase();
+ const name=String(lead?.name||'').toLocaleLowerCase();
+ const match=(pattern)=>pattern.test(eventText);
+ let eventType='other';
+ if(category==='new-year'||match(/new.?year|nouvel.?an|bonne.?ann[eé]e|رأس.?السنة|راس.?السنة|السنة.?الجديدة/))eventType='new-year';
+ else if(category==='ramadan'||match(/ramadan|رمضان/))eventType='ramadan';
+ else if(category==='eid-fitr'||match(/a[iï]d.?el.?fitr|عيد.?الفطر/))eventType='eid-fitr';
+ else if(category==='eid-adha'||match(/a[iï]d.?el.?adha|عيد.?الأضحى|عيد.?الاضحى/))eventType='eid-adha';
+ else if(category==='mothers-day'||match(/mother.?s.?day|f[eê]te.?des.?m[eè]res|عيد.?الأم/))eventType='mothers-day';
+ else if(match(/mawlid|mouled|المولد|عصيدة.?الزقوقو/))eventType='mawlid';
+ else if(match(/back.?to.?school|rentr[eé]e|school|العودة.?المدرسية|المدرسة/))eventType='school';
+ else if(match(/summer|[eé]t[eé]|الصيف/))eventType='summer';
+ else if(category==='wedding'||match(/wedding|mariage|عرس|زفاف/))eventType='wedding';
+ else if(category==='birthday'||match(/birthday|anniversaire|عيد.?ميلاد/))eventType='birthday';
+ else if(category==='graduation'||match(/graduation|dipl[oô]me|تخرّج|تخرج/))eventType='graduation';
  section.dataset.seasonTheme=lead?.theme||'emerald';
- section.dataset.seasonEvent=isNewYear?'new-year':'general';
- section.classList.toggle('season-new-year',isNewYear);
+ section.dataset.seasonEvent=eventType;
+ section.classList.toggle('season-new-year',eventType==='new-year');
+ section.classList.toggle('season-themed',!!lead);
  const frame=section.querySelector('.season-frame');
  if(frame){
   let festive=frame.querySelector('.season-festive-layer');
-  if(isNewYear&&!festive){
-   festive=document.createElement('div');festive.className='season-festive-layer';festive.setAttribute('aria-hidden','true');
-   festive.innerHTML='<div class="ny-ribbon ny-ribbon-left"></div><div class="ny-ribbon ny-ribbon-right"></div><div class="ny-light-string"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="ny-hanging ny-hanging-left">✦</span><span class="ny-hanging ny-hanging-right">❋</span><span class="ny-clock">12:00</span><span class="ny-firework ny-firework-one">✳</span><span class="ny-firework ny-firework-two">✴</span><span class="ny-confetti ny-confetti-one">✦　·　✧　·　✦</span><span class="ny-confetti ny-confetti-two">·　✧　·　✦　·</span>';
-   frame.insertBefore(festive,frame.firstChild);
-  }else if(!isNewYear&&festive){festive.remove()}
-  if(isNewYear){
+  const ornaments={
+   'new-year':'<span class="sf-clock">12:00</span><span class="sf-symbol sf-one">✳</span><span class="sf-symbol sf-two">✴</span><span class="sf-fall">✦　·　✧　·　✦</span><span class="sf-fall sf-fall-two">·　✧　·　✦</span>',
+   'ramadan':'<span class="sf-moon">☾</span><span class="sf-lantern sf-one">🪔</span><span class="sf-lantern sf-two">🪔</span><span class="sf-stars">✦　✧　✦　✧　✦</span>',
+   'eid-fitr':'<span class="sf-moon">☾</span><span class="sf-balloons">🎈　🎈</span><span class="sf-sweets">🍬　🍪　🍬</span><span class="sf-stars">✦　✧　✦</span>',
+   'eid-adha':'<span class="sf-moon">☾</span><span class="sf-sheep">🐑</span><span class="sf-pattern">✧　❈　✧　❈</span>',
+   'mawlid':'<span class="sf-bowl">🥣</span><span class="sf-candles">🕯　🕯</span><span class="sf-stars">✦　✧　✦</span>',
+   'school':'<span class="sf-school">🎒　✏️　📚</span><span class="sf-school-fall">✎　▤　✦</span>',
+   'summer':'<span class="sf-sun">☀</span><span class="sf-waves">〰　〰　〰</span><span class="sf-beach">🌊　☼</span>',
+   'mothers-day':'<span class="sf-flowers">🌸　🌷　🌸</span><span class="sf-hearts">♥　♡　♥</span>',
+   'wedding':'<span class="sf-rings">♕　❀　♕</span><span class="sf-hearts">♡　♥　♡</span>',
+   'birthday':'<span class="sf-cake">🎂</span><span class="sf-balloons">🎈　🎈</span><span class="sf-fall">✦　·　✧　·</span>',
+   'graduation':'<span class="sf-cap">🎓</span><span class="sf-stars">✦　✧　✦　✧</span>',
+   'other':'<span class="sf-balloons">🎈　🎈</span><span class="sf-fall">✦　·　✧　·　✦</span><span class="sf-stars">✧　✦　✧</span>'
+  };
+  const layerMarkup='<div class="sf-ribbon sf-ribbon-left"></div><div class="sf-ribbon sf-ribbon-right"></div><div class="sf-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="sf-hanging sf-hanging-left">✦</span><span class="sf-hanging sf-hanging-right">❋</span>'+(ornaments[eventType]||ornaments.other);
+  if(lead){
+   if(!festive){festive=document.createElement('div');festive.className='season-festive-layer';festive.setAttribute('aria-hidden','true');frame.insertBefore(festive,frame.firstChild)}
+   festive.dataset.event=eventType;festive.innerHTML=layerMarkup;
+  }else if(festive){festive.remove()}
+  if(lead){
    section.classList.remove('season-in-view');
    if(window.__darnaSeasonObserver)window.__darnaSeasonObserver.disconnect();
-   if('IntersectionObserver' in window){
-    window.__darnaSeasonObserver=new IntersectionObserver(entries=>entries.forEach(entry=>section.classList.toggle('season-in-view',entry.isIntersecting)),{threshold:.12});
-    window.__darnaSeasonObserver.observe(section);
-   }else section.classList.add('season-in-view');
-   if(!section.dataset.nyEntrancePlayed){section.dataset.nyEntrancePlayed='1';section.classList.add('season-entrance');setTimeout(()=>section.classList.remove('season-entrance'),1300)}
+   if('IntersectionObserver' in window){window.__darnaSeasonObserver=new IntersectionObserver(entries=>entries.forEach(entry=>section.classList.toggle('season-in-view',entry.isIntersecting)),{threshold:.12});window.__darnaSeasonObserver.observe(section)}
+   else section.classList.add('season-in-view');
+   if(!section.dataset.seasonEntrancePlayed){section.dataset.seasonEntrancePlayed='1';section.classList.add('season-entrance');setTimeout(()=>section.classList.remove('season-entrance'),1300)}
   }else{section.classList.remove('season-in-view','season-entrance')}
  }
  if(active.length){
