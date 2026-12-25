@@ -333,10 +333,40 @@ function createMarketplaceProductCard(storeId,p,store,category){
  product.innerHTML='<div class="product-photo">'+(p.imageUrl?'<img src="'+safeText(p.imageUrl)+'" alt="'+safeText(p.name)+'" style="width:100%;height:100%;object-fit:cover">':'<span class="photo-symbol">✳</span>')+(productPromoLabel(p)?'<span class="product-tag">'+safeText(productPromoLabel(p))+'</span>':'')+'</div><div class="product-info">'+(productEventLabel(p)?'<p class="product-event-label">'+safeText(productEventLabel(p))+'</p>':'')+'<p class="product-place">'+safeText(store.city||'')+' · <button class="text-link" data-store-link="'+safeText(storeId)+'" type="button">'+safeText(store.store)+'</button></p><h3>'+safeText(p.name)+'</h3><div class="product-bottom"><strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+'</del> ':'')+money(Number(p.discountPrice||p.price))+' <small>TND</small></strong><span>'+(p.deliveryAvailable?'Livraison':'Retrait')+'</span></div></div>';
  product.addEventListener('click',e=>{if(e.target.closest('[data-store-link]'))return;openProduct(storeId,p.id,true)});product.querySelector('[data-store-link]').addEventListener('click',e=>{e.stopPropagation();openStore(storeId)});return product;
 }
+function festivalDateValue(value,isEnd=false){
+ if(!value)return NaN;
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value)))return new Date(String(value)+(isEnd?'T23:59:59.999':'T00:00:00')).getTime();
+ const time=Date.parse(value);return Number.isFinite(time)?time:NaN;
+}
+function renderSeasonSchedule(settings){
+ const section=$('.season-zone');if(!section)return [];
+ const now=Date.now(),items=Array.isArray(settings?.occasions)?settings.occasions:[];
+ const active=items.filter(item=>{
+  if(item.enabled===false)return false;
+  if(settings?.autoActivate===false)return true;
+  const start=festivalDateValue(item.startAt||item.start,false),end=festivalDateValue(item.endAt||item.end,true);
+  return Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<=end;
+ });
+ const heading=section.querySelector('[data-i18n="seasonTitle"]'),copy=section.querySelector('.zone-subtitle');
+ let badge=section.querySelector('.season-active-events');
+ if(!badge){badge=document.createElement('div');badge.className='season-active-events';const zoneHeading=section.querySelector('.zone-heading');if(zoneHeading)zoneHeading.insertAdjacentElement('afterend',badge)}
+ if(active.length){
+  if(heading)heading.textContent=active.length===1?active[0].name:(lang==='ar'?'مناسباتنا الحالية':'Nos fêtes du moment');
+  if(copy)copy.textContent=active.map(x=>x.name).join(' · ');
+  badge.innerHTML=active.map(x=>'<span class="season-active-chip"><i></i>'+safeText(x.name)+'</span>').join('');
+  section.classList.add('season-is-active');
+ }else{
+  if(heading)heading.textContent=lang==='ar'?'الأعياد والمواسم':'Fêtes & occasions';
+  if(copy)copy.textContent=lang==='ar'?'أفكار وإبداعات تناسب كل موسم':'Des idées et créations pour chaque saison';
+  badge.innerHTML='';
+  section.classList.remove('season-is-active');
+ }
+ return active;
+}
 async function renderMarketplace(){
  try{
   const auth=window.DarnaAuth;if(!auth?.listPublicStores)return;
-  const stores=await auth.listPublicStores();const productsHost=$('#productGrid'),storesHost=$('#stores');
+  const [stores,festivalSettings]=await Promise.all([auth.listPublicStores(),auth.getFestivalSettings?auth.getFestivalSettings().catch(error=>{console.warn('Festival schedule:',error);return null}):Promise.resolve(null)]);renderSeasonSchedule(festivalSettings);const productsHost=$('#productGrid'),storesHost=$('#stores');
   productsHost.innerHTML='';storesHost.innerHTML='';
   const fetesHost=$('#fetesProducts'),promoHost=$('#promoProducts');
   if(fetesHost)fetesHost.innerHTML='';if(promoHost)promoHost.innerHTML='';
