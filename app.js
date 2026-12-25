@@ -335,7 +335,7 @@ function createMarketplaceProductCard(storeId,p,store,category){
 }
 function festivalDateValue(value,isEnd=false){
  if(!value)return NaN;
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value)))return new Date(String(value)+(isEnd?'T23:59:59.999':'T00:00:00')).getTime();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(String(value)))return new Date(String(value)+(isEnd?'T23:59:59.999':'T00:00:00')).getTime();
  const time=Date.parse(value);return Number.isFinite(time)?time:NaN;
 }
 function renderSeasonSchedule(settings){
