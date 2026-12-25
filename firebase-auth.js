@@ -131,7 +131,7 @@ async function setLiveCommentsEnabled(storeId,sessionId,enabled){
  return enabled===true;
 }
 async function listPublicStores(){const snap=await getDocs(query(collection(db,"stores"),where("published","==",true)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.published===true)}
-async function getFestivalSettings(){const snap=await getDoc(doc(db,"adminSettings","festivals"));return snap.exists()?snap.data():{occasions:[],autoActivate:true}}
+async function getFestivalSettings(){const snap=await getDoc(doc(db,"publicSettings","festivals"));return snap.exists()?snap.data():{occasions:[],autoActivate:true}}
 async function listProducts(storeId){const snap=await getDocs(collection(db,"stores",storeId,"products"));return snap.docs.map(d=>({id:d.id,...d.data()}))}
 async function saveProduct(storeId,product,id){if(!(await ownsStore(storeId)))throw new Error("permission-denied");const ref=id?doc(db,"stores",storeId,"products",id):doc(collection(db,"stores",storeId,"products"));const data={...product,updatedAt:serverTimestamp()};if(!id)data.createdAt=serverTimestamp();await setDoc(ref,data,{merge:true});return ref.id}
 async function removeProduct(storeId,id){if(!(await ownsStore(storeId)))throw new Error("permission-denied");const requests=await getDocs(query(collection(db,"featured"),where("sellerUid","==",currentUser.uid)));const featured=requests.docs.filter(item=>item.data().storeId===String(storeId)&&item.data().productId===String(id));for(const item of featured)await deleteDoc(item.ref);await deleteDoc(doc(db,"stores",storeId,"products",id))}
