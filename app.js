@@ -350,6 +350,7 @@ function renderSeasonSchedule(settings){
  const heading=section.querySelector('[data-i18n="seasonTitle"]'),copy=section.querySelector('.zone-subtitle');
  let badge=section.querySelector('.season-active-events');
  if(!badge){badge=document.createElement('div');badge.className='season-active-events';const zoneHeading=section.querySelector('.zone-heading');if(zoneHeading)zoneHeading.insertAdjacentElement('afterend',badge)}
+ section.dataset.seasonTheme=active[0]?.theme||'emerald';
  if(active.length){
   if(heading)heading.textContent=active.length===1?active[0].name:(lang==='ar'?'مناسباتنا الحالية':'Nos fêtes du moment');
   if(copy)copy.textContent=active.map(x=>x.name).join(' · ');
@@ -366,7 +367,7 @@ function renderSeasonSchedule(settings){
 async function renderMarketplace(){
  try{
   const auth=window.DarnaAuth;if(!auth?.listPublicStores)return;
-  const [stores,festivalSettings]=await Promise.all([auth.listPublicStores(),auth.getFestivalSettings?auth.getFestivalSettings().catch(error=>{console.warn('Festival schedule:',error);return null}):Promise.resolve(null)]);renderSeasonSchedule(festivalSettings);const productsHost=$('#productGrid'),storesHost=$('#stores');
+  const [stores,festivalSettings]=await Promise.all([auth.listPublicStores(),auth.getFestivalSettings?auth.getFestivalSettings().catch(error=>{console.warn('Festival schedule:',error);return null}):Promise.resolve(null)]);const activeFestivals=renderSeasonSchedule(festivalSettings);const productsHost=$('#productGrid'),storesHost=$('#stores');
   productsHost.innerHTML='';storesHost.innerHTML='';
   const fetesHost=$('#fetesProducts'),promoHost=$('#promoProducts');
   if(fetesHost)fetesHost.innerHTML='';if(promoHost)promoHost.innerHTML='';
@@ -381,7 +382,7 @@ async function renderMarketplace(){
    for(const p of storeProducts[store.id]){
     if(p.available===false)continue;
     const isPromo=(Number(p.discountPrice)>0&&Number(p.discountPrice)<Number(p.price))||(p.promoType==='bundle'&&Number(p.packPrice)>0);
-    const isFetes=p.marketplaceSection==='fetes'||(p.eventCategory&&p.eventCategory!=='none');
+    const isFetes=activeFestivals.length?(activeFestivals.some(event=>event.category&&event.category!=='other'&&p.eventCategory===event.category)||activeFestivals.some(event=>(!event.category||event.category==='other')&&p.eventCategory==='other'&&String(p.eventName||'').trim().toLocaleLowerCase()===String(event.name||'').trim().toLocaleLowerCase())):(p.marketplaceSection==='fetes'||(p.eventCategory&&p.eventCategory!=='none'));
     if(isFetes&&fetesHost)fetesHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));
     if(isPromo&&promoHost)promoHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));
     if(displayedProducts<HOME_PRODUCT_LIMIT){productsHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));displayedProducts++}
