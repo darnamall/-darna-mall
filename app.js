@@ -380,7 +380,7 @@ function renderSeasonSchedule(settings){
  if(frame){
   let festive=frame.querySelector('.season-festive-layer');
   const ornaments={
-   'new-year':'<span class="sf-clock">12:00</span><span class="sf-symbol sf-one">✳</span><span class="sf-symbol sf-two">✴</span><span class="sf-fall">✦　·　✧　·　✦</span><span class="sf-fall sf-fall-two">·　✧　·　✦</span>',
+   'new-year':'<span class="sf-clock ny-clock">12:00</span><span class="sf-symbol ny-firework ny-firework-one">✳</span><span class="sf-symbol ny-firework ny-firework-two">✴</span><span class="sf-fall">✦　·　✧　·　✦</span><span class="sf-fall sf-fall-two">·　✧　·　✦</span>',
    'ramadan':'<span class="sf-moon">☾</span><span class="sf-lantern sf-one">🪔</span><span class="sf-lantern sf-two">🪔</span><span class="sf-stars">✦　✧　✦　✧　✦</span>',
    'eid-fitr':'<span class="sf-moon">☾</span><span class="sf-balloons">🎈　🎈</span><span class="sf-sweets">🍬　🍪　🍬</span><span class="sf-stars">✦　✧　✦</span>',
    'eid-adha':'<span class="sf-moon">☾</span><span class="sf-sheep">🐑</span><span class="sf-pattern">✧　❈　✧　❈</span>',
@@ -393,7 +393,7 @@ function renderSeasonSchedule(settings){
    'graduation':'<span class="sf-cap">🎓</span><span class="sf-stars">✦　✧　✦　✧</span>',
    'other':'<span class="sf-balloons">🎈　🎈</span><span class="sf-fall">✦　·　✧　·　✦</span><span class="sf-stars">✧　✦　✧</span>'
   };
-  const layerMarkup='<div class="sf-ribbon sf-ribbon-left"></div><div class="sf-ribbon sf-ribbon-right"></div><div class="sf-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="sf-hanging sf-hanging-left">✦</span><span class="sf-hanging sf-hanging-right">❋</span>'+(ornaments[eventType]||ornaments.other);
+  const layerMarkup='<div class="sf-ribbon ny-ribbon ny-ribbon-left"></div><div class="sf-ribbon ny-ribbon ny-ribbon-right"></div><div class="sf-lights ny-light-string"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="sf-hanging ny-hanging ny-hanging-left">✦</span><span class="sf-hanging ny-hanging ny-hanging-right">❋</span>'+(ornaments[eventType]||ornaments.other);
   if(lead){
    if(!festive){festive=document.createElement('div');festive.className='season-festive-layer';festive.setAttribute('aria-hidden','true');frame.insertBefore(festive,frame.firstChild)}
    festive.dataset.event=eventType;festive.innerHTML=layerMarkup;
