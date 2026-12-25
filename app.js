@@ -382,7 +382,7 @@ async function renderMarketplace(){
    for(const p of storeProducts[store.id]){
     if(p.available===false)continue;
     const isPromo=(Number(p.discountPrice)>0&&Number(p.discountPrice)<Number(p.price))||(p.promoType==='bundle'&&Number(p.packPrice)>0);
-    const isFetes=activeFestivals.length?(activeFestivals.some(event=>event.category&&event.category!=='other'&&p.eventCategory===event.category)||activeFestivals.some(event=>(!event.category||event.category==='other')&&p.eventCategory==='other'&&String(p.eventName||'').trim().toLocaleLowerCase()===String(event.name||'').trim().toLocaleLowerCase())):(p.marketplaceSection==='fetes'||(p.eventCategory&&p.eventCategory!=='none'));
+    const isFetes=activeFestivals.length?(activeFestivals.some(event=>!event.category?(p.eventCategory&&p.eventCategory!=='none'):event.category!=='other'?p.eventCategory===event.category:(p.eventCategory==='other'&&String(p.eventName||'').trim().toLocaleLowerCase()===String(event.name||'').trim().toLocaleLowerCase()))):(p.marketplaceSection==='fetes'||(p.eventCategory&&p.eventCategory!=='none'));
     if(isFetes&&fetesHost)fetesHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));
     if(isPromo&&promoHost)promoHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));
     if(displayedProducts<HOME_PRODUCT_LIMIT){productsHost.appendChild(createMarketplaceProductCard(store.id,p,store,category));displayedProducts++}
