@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "tn.darnamall.app",
+      "sha256_cert_fingerprints": [
+        "14:6D:5D:CD:5C:FA:82:10:FE:AB:1F:F9:2E:40:46:9E:96:AE:60:64:F8:A1:91:DA:23:58:12:A6:FA:55:22:F6"
+      ]
+    }
+  }
+]
