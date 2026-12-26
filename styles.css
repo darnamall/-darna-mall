@@ -2186,3 +2186,9 @@ body.dark-mode .pwa-install-help{background:#1d2b26;color:#f2f5ef}
 .season-zone[data-season-event="valentines-day"] .zone-subtitle{color:#ffe0e9}
 .season-zone[data-season-event="valentines-day"] .zone-product-rail>.product-card{border-color:#f4c4cf;box-shadow:0 8px 22px rgba(20,0,10,.28)}
 @media(max-width:620px){.sf-valentine-roses{font-size:22px;top:53px}.sf-valentine-love{font-size:21px;right:17%}.sf-valentine-hearts{font-size:15px;letter-spacing:4px}}
+
+/* DARNA bottom navigation notification badges */
+.nav-icon-wrap{position:relative;display:grid;place-items:center;min-width:30px;min-height:27px}
+.nav-badge{position:absolute;top:-7px;inset-inline-end:-10px;min-width:18px;height:18px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:999px;background:#c73535;color:#fff;font:800 10px/1 "DM Sans",sans-serif;box-shadow:0 2px 7px #0002;z-index:2}
+.nav-badge[hidden]{display:none!important}
+body.dark-mode .nav-badge{border-color:#172d25}
