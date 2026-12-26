@@ -26,6 +26,7 @@ public class DarnaMallApplication extends Application implements Application.Act
     private boolean loadingAd;
     private boolean showingAd;
     private boolean hasBeenBackgrounded;
+    private boolean pendingResumeAd;
     private int startedActivities;
     private Activity currentActivity;
     private long adLoadTime;
@@ -41,6 +42,8 @@ public class DarnaMallApplication extends Application implements Application.Act
         MobileAds.initialize(this, status -> mainHandler.post(this::loadAppOpenAd));
     }
 
+    private final Runnable retryLoadAd = this::loadAppOpenAd;
+
     private void loadAppOpenAd() {
         if (loadingAd || appOpenAd != null) return;
         loadingAd = true;
@@ -52,13 +55,21 @@ public class DarnaMallApplication extends Application implements Application.Act
                 adLoadTime = new Date().getTime();
                 loadingAd = false;
                 Log.d(TAG, "App Open test ad loaded.");
+                if (pendingResumeAd && startedActivities > 0 && System.currentTimeMillis() - lastShownTime >= FOUR_HOURS_MS) {
+                    pendingResumeAd = false;
+                    Activity activity = currentActivity;
+                    mainHandler.postDelayed(() -> showAppOpenAdIfReady(activity), 700L);
+                }
             }
 
             @Override
             public void onAdFailedToLoad(LoadAdError error) {
                 loadingAd = false;
                 appOpenAd = null;
-                Log.w(TAG, "App Open ad failed to load: " + error.getMessage());
+                Log.w(TAG, "App Open ad failed to load (code=" + error.getCode() + "): " + error.getMessage());
+                // Retry transient no-fill/network failures; do not leave ads permanently disabled.
+                mainHandler.removeCallbacks(retryLoadAd);
+                mainHandler.postDelayed(retryLoadAd, 30000L);
             }
         });
     }
@@ -71,6 +82,7 @@ public class DarnaMallApplication extends Application implements Application.Act
             return;
         }
         showingAd = true;
+        pendingResumeAd = false;
         AppOpenAd ad = appOpenAd;
         appOpenAd = null;
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
@@ -116,8 +128,17 @@ public class DarnaMallApplication extends Application implements Application.Act
         currentActivity = activity;
         if (wasInBackground) {
             long now = System.currentTimeMillis();
-            // Do not interrupt the first launch, and cap App Open impressions to one every 4 hours.
-            if (now - lastShownTime >= FOUR_HOURS_MS) showAppOpenAdIfReady(activity);
+            // Never interrupt the first launch. If loading is still in progress, show after it completes.
+            if (now - lastShownTime >= FOUR_HOURS_MS) {
+                pendingResumeAd = true;
+                if (appOpenAd != null) {
+                    pendingResumeAd = false;
+                    mainHandler.postDelayed(() -> showAppOpenAdIfReady(activity), 700L);
+                } else {
+                    loadAppOpenAd();
+                }
+            }
+            hasBeenBackgrounded = false;
         }
     }
 
