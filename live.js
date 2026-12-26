@@ -243,7 +243,7 @@ async function leave(back){
  if(r){try{await r.disconnect()}catch(e){}}
  if(back)await openPage()
 }
-window.DarnaLive={openPage,getSupportContext(){
+window.DarnaLive={openPage,async getLiveCount(){const [stores,data]=await Promise.all([auth().listPublicStores(),request("/api/live/rooms")]);const owners=new Set();for(const s of stores){const owner=String(s.ownerUid||s.id);if((data.rooms||[]).some(x=>String(x.name).replace(/^darna-/,"")===owner))owners.add(owner)}return owners.size},getSupportContext(){
  if(!room||!store)return {isLive:false};
  return {isLive:true,role:role==="seller"?"seller":"viewer",storeName:String(store.store||store.owner||"DARNA").slice(0,80),sessionActive:!!liveSessionId,viewerCount:1+(room.remoteParticipants?.size||0),tapCount:liveTapTotal,commentsEnabled:liveCommentsEnabled,commentsCount:document.querySelectorAll("#liveCommentsList .live-comment-item").length,pinnedProduct:livePinnedProduct?{name:String(livePinnedProduct.productName||"").slice(0,100),price:Number(livePinnedProduct.discountPrice||livePinnedProduct.price)||null}:null};}};
 })();
