@@ -1,0 +1,37 @@
+{
+  "packageId": "tn.darnamall.app",
+  "host": "app.darnamall.tn",
+  "name": "DARNA MALL",
+  "launcherName": "DARNA MALL",
+  "display": "standalone",
+  "themeColor": "#123d32",
+  "themeColorDark": "#123d32",
+  "navigationColor": "#123d32",
+  "navigationColorDark": "#123d32",
+  "navigationDividerColor": "#123d32",
+  "navigationDividerColorDark": "#123d32",
+  "backgroundColor": "#123d32",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://app.darnamall.tn/Icondarnamall-512.png",
+  "maskableIconUrl": "https://app.darnamall.tn/Icondarnamall-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./darnamall-release.keystore",
+    "alias": "darnamall"
+  },
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://app.darnamall.tn/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "orientation": "default",
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}
