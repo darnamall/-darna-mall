@@ -88,10 +88,7 @@ function updateLaunchCountdown(){
  $('#launchSeconds').textContent=String(seconds).padStart(2,'0');
  if(remaining<=0){
   clearInterval(launchTicker);
-  const message=$('#launchMessage');
-  if(message)message.textContent='وصل موعدنا! نكملوا فتح الأبواب بعد جاهزية الدومين الرسمي.';
-  const footnote=$('#launchFootnote');
-  if(footnote)footnote.textContent='قريباً على darnamall.tn 💚';
+  showAppAfterLaunch();
  }
 }
 let launchTicker=null;
