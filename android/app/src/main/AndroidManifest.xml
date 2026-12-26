@@ -4,8 +4,8 @@
     <application
         android:allowBackup="false"
         android:label="DARNA MALL"
-        android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher"
+        android:icon="@drawable/app_logo"
+        android:roundIcon="@drawable/app_logo"
         android:theme="@style/Theme.DarnaMall"
         android:usesCleartextTraffic="false">
         <activity
