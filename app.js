@@ -36,9 +36,39 @@ function requireLogin(action){
   $('#googleSignIn').addEventListener('click',async()=>{const b=$('#googleSignIn');b.disabled=true;try{await auth.signIn()}catch(e){notice(e.message||(lang==='ar'?'فشل تسجيل الدخول باستخدام Google':'Échec de la connexion Google'));b.disabled=false}});
  }).catch(error=>{console.error('DARNA auth readiness:',error);notice(lang==='ar'?'تعذر التحقق من تسجيل الدخول. أعد المحاولة.':'Impossible de vérifier la connexion. Réessayez.')});
 }
+function maybePromptPushActivation(user){
+ if(!user||!('Notification'in window)||Notification.permission!=='default')return;
+ const snoozeUntil=Number(localStorage.getItem('darna-push-prompt-snooze-until')||0);
+ if(Date.now()<snoozeUntil||document.getElementById('darnaPushPrompt'))return;
+ const arabic=lang==='ar';
+ const panel=document.createElement('aside');
+ panel.id='darnaPushPrompt';
+ panel.setAttribute('role','dialog');
+ panel.setAttribute('aria-live','polite');
+ panel.style.cssText='position:fixed;z-index:9999;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:18px 18px 16px;border:1px solid rgba(215,183,106,.65);border-radius:18px;background:linear-gradient(145deg,#123d32,#09251f);color:#fff;box-shadow:0 16px 48px rgba(0,0,0,.32);direction:'+ (arabic?'rtl':'ltr') +';font-family:inherit';
+ panel.innerHTML='<div style="display:flex;align-items:flex-start;gap:12px"><span aria-hidden="true" style="font-size:25px;line-height:1">🔔</span><div style="flex:1;min-width:0"><strong style="display:block;color:#f1d58b;font-size:15px">'+(arabic?'فعّل إشعارات دارنا مول':'Activez les notifications DARNA MALL')+'</strong><p style="margin:6px 0 13px;color:#f2f4ef;font-size:13px;line-height:1.6">'+(arabic?'تصلك تنبيهات الطلبات والرسائل حتى عندما لا يكون التطبيق مفتوحاً.':'Recevez les alertes de commandes et de messages, même lorsque l’application est fermée.')+'</p><div style="display:flex;gap:9px;flex-wrap:wrap"><button id="darnaPushPromptEnable" type="button" style="border:0;border-radius:10px;padding:10px 15px;background:#d7b76a;color:#102a22;font-weight:800;cursor:pointer">'+(arabic?'تفعيل الإشعارات':'Activer les notifications')+'</button><button id="darnaPushPromptLater" type="button" style="border:1px solid #ffffff55;border-radius:10px;padding:10px 13px;background:transparent;color:#fff;font-weight:600;cursor:pointer">'+(arabic?'لاحقاً':'Plus tard')+'</button></div><p id="darnaPushPromptStatus" style="margin:9px 0 0;color:#f1d58b;font-size:12px" aria-live="polite"></p></div></div>';
+ document.body.appendChild(panel);
+ const enable=panel.querySelector('#darnaPushPromptEnable'),later=panel.querySelector('#darnaPushPromptLater'),status=panel.querySelector('#darnaPushPromptStatus');
+ later.addEventListener('click',()=>{localStorage.setItem('darna-push-prompt-snooze-until',String(Date.now()+7*24*60*60*1000));panel.remove()});
+ enable.addEventListener('click',async()=>{
+  enable.disabled=true;status.textContent=arabic?'جارٍ تفعيل الإشعارات…':'Activation des notifications…';
+  try{
+   await window.DarnaAuth.enablePush(null,getNotificationPrefs());
+   localStorage.removeItem('darna-push-prompt-snooze-until');
+   localStorage.setItem('darna-push-enabled','1');
+   panel.remove();
+   notice(arabic?'تم تفعيل الإشعارات على هذا الجهاز.':'Notifications activées sur cet appareil.');
+  }catch(error){
+   console.error('DARNA first-login push activation:',error);
+   status.textContent=error?.message==='notification-permission-denied'?(arabic?'لم تسمح بالإشعارات. يمكنك تفعيلها لاحقاً من إعدادات الهاتف.':'Autorisation refusée. Vous pourrez l’activer dans les paramètres du téléphone.'):(arabic?'تعذر التسجيل. أعد المحاولة أو فعّلها من الإعدادات.':'Échec de l’enregistrement. Réessayez ou activez-les dans les paramètres.');
+   enable.disabled=false;
+  }
+ });
+}
 window.addEventListener('darna-auth-changed',e=>{
  if(e.detail?.user){
   maybeQueueWelcomeTour(e.detail.user);
+  setTimeout(()=>maybePromptPushActivation(e.detail.user),1200);
   if(pendingProtectedAction){const action=pendingProtectedAction;pendingProtectedAction=null;closeView();action()}
  }
 });
@@ -1006,6 +1036,7 @@ $$('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
 }));
 
 renderMarketplace().then(openSharedProductRoute);
+window.DarnaAuth?.ready?.then(user=>{if(user)setTimeout(()=>maybePromptPushActivation(user),1800)}).catch(()=>{});
 window.addEventListener('hashchange',openSharedProductRoute);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 })();
