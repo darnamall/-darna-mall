@@ -4,14 +4,14 @@ plugins {
 
 android {
     namespace 'tn.darnamall.app'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'tn.darnamall.app'
         minSdk 23
-        targetSdk 35
-        versionCode 4
-        versionName '1.0.3'
+        targetSdk 36
+        versionCode 5
+        versionName '1.0.4'
     }
 
     signingConfigs {
