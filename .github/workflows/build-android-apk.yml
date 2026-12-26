@@ -57,10 +57,16 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          CLEAN_B64="$(printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]')"
+          CLEAN_B64="$(printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=')"
+          case "$(( ${#CLEAN_B64} % 4 ))" in
+            0) ;;
+            2) CLEAN_B64="${CLEAN_B64}==" ;;
+            3) CLEAN_B64="${CLEAN_B64}=" ;;
+            1) echo "ANDROID_KEYSTORE_BASE64 is incomplete; replace it with the full one-line Base64 value." && exit 1 ;;
+          esac
           printf '%s' "$CLEAN_B64" | base64 --decode > "$RUNNER_TEMP/darnamall-release.keystore"
           test -s "$RUNNER_TEMP/darnamall-release.keystore"
-          keytool -list -keystore "$RUNNER_TEMP/darnamall-release.keystore" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -list -keystore "$RUNNER_TEMP/darnamall-release.keystore" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null || (echo "Decoded file is not the expected signing keystore. Re-copy the complete Base64 secret." && exit 1)
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/darnamall-release.keystore" >> "$GITHUB_ENV"
           echo "Release signing key decoded and verified."
 
