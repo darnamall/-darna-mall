@@ -10,8 +10,8 @@ android {
         applicationId 'tn.darnamall.app'
         minSdk 23
         targetSdk 36
-        versionCode 5
-        versionName '1.0.4'
+        versionCode 6
+        versionName '1.0.5'
     }
 
     signingConfigs {
@@ -39,4 +39,5 @@ android {
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
 }
