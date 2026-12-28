@@ -1,7 +1,7 @@
 // DARNA MALL Social Preview Worker
 // Worker name: darna-mall-social-preview
 const PROJECT="darna-mall-216";
-const APP="https://darnamall.github.io/-darna-mall/";
+const APP="https://app.darnamall.tn/";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val=v=>v&&typeof v==="object"?(v.stringValue??v.integerValue??v.doubleValue??v.booleanValue??""):"";
 async function getDoc(path){const r=await fetch("https://firestore.googleapis.com/v1/projects/"+PROJECT+"/databases/(default)/documents/"+path);return r.ok?r.json():null}
@@ -34,7 +34,7 @@ export default{async fetch(request){
  const p=Object.fromEntries(Object.entries(pd.fields||{}).map(([k,v])=>[k,val(v)]));
  if(!(store.published===true||store.published==="true")||p.available===false||p.available==="false")return new Response("Product unavailable",{status:404});
  const name=String(p.name||"Produit DARNA MALL").slice(0,70),shop=String(store.store||"DARNA MALL").slice(0,70);
- const image=String(p.imageUrl||"").startsWith("https://res.cloudinary.com/")?p.imageUrl:"https://darnamall.github.io/-darna-mall/Icondarnamall-512.png";
+ const image=String(p.imageUrl||"").startsWith("https://res.cloudinary.com/")?p.imageUrl:"https://app.darnamall.tn/Icondarnamall-512.png";
  const base=Number(p.price||0),discount=Number(p.discountPrice||0),price=discount>0&&discount<base?discount:base;
  const description=(Number.isFinite(price)?price.toFixed(3)+" TND · ":"")+"Découvrez "+name+" chez "+shop+" sur DARNA MALL.";
  const app=APP+"#product="+encodeURIComponent(sid)+"&id="+encodeURIComponent(pid),canonical=u.origin+"/p/"+encodeURIComponent(sid)+"/"+encodeURIComponent(pid);
