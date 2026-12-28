@@ -32,7 +32,7 @@ export default{async fetch(request){
  if(!sd||!pd)return new Response("Product not found",{status:404});
  const store=Object.fromEntries(Object.entries(sd.fields||{}).map(([k,v])=>[k,val(v)]));
  const p=Object.fromEntries(Object.entries(pd.fields||{}).map(([k,v])=>[k,val(v)]));
- if(!(store.published===true||store.published==="true")||!(store.approved===true||store.approved==="true")||p.available===false||p.available==="false")return new Response("Product unavailable",{status:404});
+ if(!(store.published===true||store.published==="true")||p.available===false||p.available==="false")return new Response("Product unavailable",{status:404});
  const name=String(p.name||"Produit DARNA MALL").slice(0,70),shop=String(store.store||"DARNA MALL").slice(0,70);
  const image=String(p.imageUrl||"").startsWith("https://res.cloudinary.com/")?p.imageUrl:"https://app.darnamall.tn/Icondarnamall-512.png";
  const base=Number(p.price||0),discount=Number(p.discountPrice||0),price=discount>0&&discount<base?discount:base;
