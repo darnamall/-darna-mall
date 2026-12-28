@@ -1198,8 +1198,8 @@ body.dark-mode .header-awards{background:#3b3325;border-color:#77613b;color:#f0d
 /* DARNA LIVE integration */
 .live-controls{display:flex;gap:12px;margin:18px 0}.live-start-btn{width:100%;max-width:360px}
 .live-store-picker{width:100%;max-width:520px;margin:0 auto;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);display:grid;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.08)}
-.live-store-picker-heading{display:grid;gap:5px}.live-store-picker-heading strong{font-size:16px;color:var(--text)}.live-store-picker-heading small{font-size:12px;color:var(--muted)}
-.live-store-picker-list{display:grid;gap:8px;max-height:min(38vh,280px);overflow-y:auto;overscroll-behavior:contain;padding:2px}.live-store-choice{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:8px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--text);text-align:start;cursor:pointer}
+.live-store-picker-heading{display:grid;gap:5px}.live-store-picker-heading strong{font-size:16px;color:var(--ink)}.live-store-picker-heading small{font-size:12px;color:var(--muted)}
+.live-store-picker-list{display:grid;gap:8px;max-height:min(38vh,280px);overflow-y:auto;overscroll-behavior:contain;padding:2px}.live-store-choice{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:8px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);text-align:start;cursor:pointer}
 .live-store-choice-image{width:48px;height:48px;flex:0 0 48px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#123d32,#285f4d);color:#e4c98e;font-size:22px}
 .live-store-choice-image img{width:100%;height:100%;object-fit:cover}.live-store-choice-copy{min-width:0;flex:1;display:grid;gap:4px}.live-store-choice-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.live-store-choice-copy small{color:var(--muted);font-size:11px}.live-store-choice-arrow{font-size:24px;color:#b89550}
 .live-store-picker-cancel{width:100%}.live-starting-store{font-size:13px;color:var(--muted);padding:12px}
@@ -2213,13 +2213,13 @@ body.dark-mode .nav-badge{border-color:#172d25}
 .social-post-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;background:#e8eee9;display:grid;place-items:center;color:var(--green);font-weight:800}
 .social-post-owner{min-width:0;flex:1}
 .social-post-owner strong,.social-post-owner small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.social-post-owner strong{font-size:12px;color:var(--text)}
+.social-post-owner strong{font-size:12px;color:var(--ink)}
 .social-post-owner small{font-size:10px;color:var(--muted);margin-top:2px}
 .social-follow{border:1px solid #c6d5cb;border-radius:9px;background:#f5f8f5;color:var(--green);padding:7px 10px;font:inherit;font-size:10px;font-weight:800}
 .social-follow.is-following{background:#e8efe9}
 .social-post-image{display:block;width:100%;aspect-ratio:1.18;object-fit:cover;background:#f1f3ef}
 .social-post-body{padding:11px 13px 13px}
-.social-post-title{font-size:14px;font-weight:800;margin:0 0 5px;color:var(--text)}
+.social-post-title{font-size:14px;font-weight:800;margin:0 0 5px;color:var(--ink)}
 .social-post-description{font-size:11px;line-height:1.55;color:var(--muted);margin:0 0 9px}
 .social-post-price{display:flex;align-items:center;gap:8px;color:var(--green);font-size:15px;font-weight:900}
 .social-post-price del{font-size:11px;color:#929b94;font-weight:500}
@@ -2229,7 +2229,7 @@ body.dark-mode .nav-badge{border-color:#172d25}
 .social-fav.is-favorite{color:#b33b4a;border-color:#e8c4c9;background:#fff7f8}
 .social-empty{padding:30px 15px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:12px}
 .social-search-form{display:flex;gap:8px;margin:12px 0 16px}
-.social-search-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--text);font:inherit;font-size:13px}
+.social-search-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
 .social-search-form button{border:0;border-radius:12px;padding:0 15px;background:var(--green);color:#fff;font:inherit;font-size:12px;font-weight:800}
 @media(min-width:700px){.social-feed-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:620px){.topbar .header-action{width:34px;height:34px;flex-basis:34px}.social-page-head h2{font-size:23px}}
