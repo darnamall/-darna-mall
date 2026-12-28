@@ -6,6 +6,7 @@ on:
       - 'firebase-auth.js'
       - 'live.js'
       - 'sw.js'
+      - 'cloudflare-workers/darna-mall-social-preview.js'
       - '.github/workflows/validate-js.yml'
   workflow_dispatch:
 permissions:
@@ -23,6 +24,8 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/firebase-auth.js" -o firebase-auth.js
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/live.js" -o live.js
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/sw.js" -o sw.js
+          mkdir -p cloudflare-workers
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/cloudflare-workers/darna-mall-social-preview.js" -o cloudflare-workers/darna-mall-social-preview.js
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/manifest.webmanifest" -o manifest.webmanifest
       - name: Check classic JavaScript
         run: node --check app.js
@@ -32,5 +35,7 @@ jobs:
         run: node --check live.js
       - name: Check service worker JavaScript
         run: node --check sw.js
+      - name: Check Cloudflare social preview Worker
+        run: node --input-type=module --check < cloudflare-workers/darna-mall-social-preview.js
       - name: Validate PWA manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
