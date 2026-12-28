@@ -45,6 +45,7 @@ function attachAccountProfile(){
  const b=document.createElement("button");b.id="openPublicProfile";b.className="secondary-action";b.type="button";b.textContent=ar()?"ملفي الشخصي العام":"Mon profil public";
  orders.parentNode.insertBefore(b,orders);b.addEventListener("click",()=>{const uid=window.DarnaAuth?.getUser()?.uid;if(uid)showProfile(uid)});
 }
+window.DarnaShowProfile=showProfile;
 function scan(){attachStoreOwner();attachAccountProfile()}
 const target=$("#viewContent");if(target)new MutationObserver(scan).observe(target,{childList:true,subtree:true});
 window.addEventListener("darna-auth-changed",scan);document.addEventListener("DOMContentLoaded",scan);scan();
