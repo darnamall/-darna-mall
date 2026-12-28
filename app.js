@@ -74,6 +74,7 @@ window.addEventListener('darna-auth-changed',e=>{
 });
 let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
 // DARNA MALL public access mode. Set to 'maintenance' only during a planned outage.
+// Public mode is intentional: the 26 December 2026 launch date has passed.
 const APP_ACCESS_MODE='public'; // 'public' | 'maintenance'
 const splash=$('#splash'),app=$('#app'),launchGate=$('#launchGate');
 function showAppAfterLaunch(){
