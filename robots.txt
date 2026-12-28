@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://darnamall.github.io/-darna-mall/sitemap.xml
+
+Sitemap: https://app.darnamall.tn/sitemap.xml
