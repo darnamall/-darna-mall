@@ -2,7 +2,7 @@
 
 **La marketplace tunisienne — Le marché près de vous.**
 
-DARNA MALL rapproche les clients des boutiques, créateurs et petits projets tunisiens. L’application est une PWA responsive en arabe (langue par défaut) et en français.
+DARNA MALL rapproche les clients des boutiques, créateurs et petits projets tunisiens. L’application est une PWA responsive en français (langue par défaut) et en arabe.
 
 ## Structure du projet
 
