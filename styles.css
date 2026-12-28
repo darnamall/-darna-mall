@@ -2192,3 +2192,46 @@ body.dark-mode .pwa-install-help{background:#1d2b26;color:#f2f5ef}
 .nav-badge{position:absolute;top:-7px;inset-inline-end:-10px;min-width:18px;height:18px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:999px;background:#c73535;color:#fff;font:800 10px/1 "DM Sans",sans-serif;box-shadow:0 2px 7px #0002;z-index:2}
 .nav-badge[hidden]{display:none!important}
 body.dark-mode .nav-badge{border-color:#172d25}
+
+
+/* DARNA social discovery — phase 1 */
+.topbar .header-action{width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(215,183,106,.45);border-radius:12px;background:#fff;color:#174536;display:grid;place-items:center}
+.topbar .header-action svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav .nav-item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav .nav-item{flex:1;min-width:0}
+.bottom-nav .nav-item small{font-size:9px}
+.social-page{padding:5px 0 18px}
+.social-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
+.social-page-head h2{margin:2px 0 0;font-size:26px;color:var(--green)}
+.social-page-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.social-tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}
+.social-tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 14px;font:inherit;font-size:11px;font-weight:700;white-space:nowrap}
+.social-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.social-feed-list{display:grid;gap:15px}
+.social-post{overflow:hidden;background:var(--surface,#fff);border:1px solid var(--line);border-radius:17px;box-shadow:0 7px 22px #173b2908}
+.social-post-top{display:flex;align-items:center;gap:10px;padding:12px 13px}
+.social-post-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;background:#e8eee9;display:grid;place-items:center;color:var(--green);font-weight:800}
+.social-post-owner{min-width:0;flex:1}
+.social-post-owner strong,.social-post-owner small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.social-post-owner strong{font-size:12px;color:var(--text)}
+.social-post-owner small{font-size:10px;color:var(--muted);margin-top:2px}
+.social-follow{border:1px solid #c6d5cb;border-radius:9px;background:#f5f8f5;color:var(--green);padding:7px 10px;font:inherit;font-size:10px;font-weight:800}
+.social-follow.is-following{background:#e8efe9}
+.social-post-image{display:block;width:100%;aspect-ratio:1.18;object-fit:cover;background:#f1f3ef}
+.social-post-body{padding:11px 13px 13px}
+.social-post-title{font-size:14px;font-weight:800;margin:0 0 5px;color:var(--text)}
+.social-post-description{font-size:11px;line-height:1.55;color:var(--muted);margin:0 0 9px}
+.social-post-price{display:flex;align-items:center;gap:8px;color:var(--green);font-size:15px;font-weight:900}
+.social-post-price del{font-size:11px;color:#929b94;font-weight:500}
+.social-post-actions{display:flex;align-items:center;gap:8px;margin-top:11px}
+.social-post-actions button{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:9px;padding:8px 10px;font:inherit;font-size:10px;font-weight:700}
+.social-post-actions .social-fav{margin-inline-start:auto;font-size:15px;padding:5px 10px}
+.social-fav.is-favorite{color:#b33b4a;border-color:#e8c4c9;background:#fff7f8}
+.social-empty{padding:30px 15px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:12px}
+.social-search-form{display:flex;gap:8px;margin:12px 0 16px}
+.social-search-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--text);font:inherit;font-size:13px}
+.social-search-form button{border:0;border-radius:12px;padding:0 15px;background:var(--green);color:#fff;font:inherit;font-size:12px;font-weight:800}
+@media(min-width:700px){.social-feed-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:620px){.topbar .header-action{width:34px;height:34px;flex-basis:34px}.social-page-head h2{font-size:23px}}
+body.dark-mode .social-post,body.dark-mode .social-tab,body.dark-mode .social-post-actions button,body.dark-mode .social-search-form input{background:#17251f;color:#edf3ee;border-color:#34463c}
+body.dark-mode .social-post-title,body.dark-mode .social-post-owner strong{color:#edf3ee}
