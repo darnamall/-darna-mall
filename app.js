@@ -4,7 +4,7 @@ const translations={
 fr:{tagline:'Le marché près de vous',drawerWelcome:'Bienvenue chez vous',drawerSubtitle:'Votre espace DARNA MALL',drawerYourSpace:'VOTRE ESPACE',drawerInformation:'INFORMATIONS & PARAMÈTRES',drawerOrders:'Mes commandes',drawerLogout:'Se connecter / Se déconnecter',eyebrow:'BIENVENUE CHEZ VOUS',headline:'Tout ce que vous aimez,<br><em>près de chez vous.</em>',subhead:'Découvrez les boutiques et les créations tunisiennes.',explore:'EXPLORER',categories:'Catégories',seeAll:'Tout voir',all:'Tout',food:'Fait maison',craft:'Artisanat',fashion:'Mode',local:'Produits locaux',services:'Services',picked:'SÉLECTION DARNA',featured:'À découvrir',featuredBannerTitle:'À LA UNE',featuredEyebrow:'LA SÉLECTION DU MOMENT',featuredBannerText:'Les projets tunisiens arrivent bientôt sur cette vitrine.',featuredHeroCopy:'Les pépites des boutiques tunisiennes, en vedette.',discoverEyebrow:'BIEN PLUS QU’UN MARCHÉ',discoverTitle:'Découvrez DARNA MALL',discoverCount:'3 SERVICES',newest:'Les nouveautés ↓',privacy:'Politique de confidentialité',terms:'Conditions d’utilisation',contact:'Contact',homemade:'Fait maison',handmade:'Artisanal',pottery:'Vase en céramique',bag:'Sac tissé à la main',localTag:'Du terroir',olive:'Huile d’olive artisanale',sellerEyebrow:'VOUS AVEZ UN PROJET ?',sellerTitle:'Votre boutique mérite<br>sa place ici.',sellerCopy:'Présentez vos produits et trouvez vos clients.',openShop:'Ouvrir ma boutique',home:'Accueil',browse:'Explorer',chat:'Chat',myShop:'Ma boutique',account:'Compte',footer:'Le marché près de vous',localCreators:'CRÉATEURS TUNISIENS',storesTitle:'Boutiques à découvrir',storeFood:'Pâtisserie & fait maison',storeCraft:'Céramique artisanale',storeFashion:'Tissage & accessoires',search:'Rechercher un produit ou une boutique…',empty:'Aucun résultat pour cette recherche.',notice:'Cette fonctionnalité sera disponible bientôt.',support:'Support technique',about:'À propos de l’application',appSettings:'Paramètres de l’application',notificationSettings:'Paramètres des notifications',darkMode:'Mode sombre',languageSetting:'Langue',version:'Version',supportText:'Une question ou un problème ? Notre équipe support pourra vous aider.',supportPending:'Le canal de support sera bientôt disponible.',aboutText:'DARNA MALL rapproche les clients des boutiques, créateurs et petits projets tunisiens.',aboutTagline:'Votre boutique, dans votre poche.',notifOrders:'Mises à jour des commandes',notifMessages:'Nouveaux messages',notifOffers:'Offres et nouveautés',save:'Enregistrer',settingsSaved:'Préférences enregistrées.',seasonEyebrow:"CÉLÉBRONS ENSEMBLE",seasonTitle:"Fêtes et saisons",seasonCopy:"Idées et créations pour chaque saison",seasonEmpty:"Les produits de la saison apparaîtront ici.",promoEyebrow:"OFFRES À NE PAS RATER",promoTitle:"Promotions",promoCopy:"Les bonnes affaires du moment",promoEmpty:"Les offres promotionnelles apparaîtront ici.",expressLoading:"DARNA EXPRESS · Recherche des projets…",live:"Live",myProfile:"Mon profil",loyalty:"Fidélité",drawerSocial:"NOS RÉSEAUX",sellerEyebrow:"VOUS AVEZ UN PROJET ?",sellerTitle:"Votre boutique mérite<br>sa place ici.",sellerCopy:"Présentez vos produits et trouvez vos clients.",openShop:"Ouvrir ma boutique",awards:"Récompenses"},
 ar:{tagline:'السوق قريب منك',drawerWelcome:'مرحباً بك في دارنا',drawerSubtitle:'مساحتك في دارنا مول',drawerYourSpace:'مساحتك',drawerInformation:'المعلومات والإعدادات',drawerOrders:'طلباتي',drawerLogout:'تسجيل الدخول / تسجيل الخروج',eyebrow:'مرحباً بك في دارك',headline:'كل ما تحب،<br><em>قريب منك.</em>',subhead:'اكتشف المتاجر والمنتجات التونسية.',explore:'اكتشف',categories:'الأقسام',seeAll:'عرض الكل',all:'الكل',food:'مأكولات منزلية',craft:'صناعات يدوية',fashion:'أزياء',local:'منتجات محلية',services:'خدمات',picked:'اختيارات دارنا',featured:'اكتشف منتجاتنا',featuredBannerTitle:'في الواجهة',featuredEyebrow:'اختيارات هذا الأسبوع',featuredBannerText:'قريباً، مساحة متحركة لعرض المشاريع التونسية.',featuredHeroCopy:'اكتشف اختيارات مميزة من المتاجر التونسية.',discoverEyebrow:'أكثر من مجرد سوق',discoverTitle:'اكتشف خدمات دارنا مول',discoverCount:'3 خدمات',newest:'الأحدث ↓',privacy:'سياسة الخصوصية',terms:'شروط الاستخدام',contact:'اتصل بنا',homemade:'صنع منزلي',handmade:'صناعة يدوية',pottery:'مزهرية خزفية',bag:'حقيبة منسوجة يدوياً',localTag:'من خيراتنا',olive:'زيت زيتون حرفي',sellerEyebrow:'عندك مشروع؟',sellerTitle:'متجرك يستحق<br>مكانه هنا.',sellerCopy:'اعرض منتجاتك واعثر على حرفائك.',openShop:'افتح متجري',home:'الرئيسية',browse:'اكتشف',chat:'الدردشة',myShop:'متجري',account:'حسابي',footer:'السوق قريب منك',localCreators:'صنّاع تونسيون',storesTitle:'متاجر تستحق الاكتشاف',storeFood:'حلويات ومنتجات منزلية',storeCraft:'خزف وصناعات يدوية',storeFashion:'نسيج وإكسسوارات',search:'ابحث عن منتج أو متجر…',empty:'لا توجد نتائج لهذا البحث.',notice:'هذه الميزة ستكون متاحة قريباً.',support:'الدعم الفني',about:'حول التطبيق',appSettings:'إعدادات التطبيق',notificationSettings:'إعدادات الإشعارات',darkMode:'الوضع الداكن',languageSetting:'اللغة',version:'الإصدار',supportText:'هل لديك سؤال أو تواجه مشكلة؟ فريق الدعم سيساعدك.',supportPending:'قناة الدعم الفني ستكون متاحة قريباً.',aboutText:'دارنا مول يقرّب الحرفاء من المتاجر والصنّاع وأصحاب المشاريع التونسية.',aboutTagline:'متجرك في جيبك.',notifOrders:'تحديثات الطلبات',notifMessages:'الرسائل الجديدة',notifOffers:'العروض والمنتجات الجديدة',save:'حفظ',settingsSaved:'تم حفظ الإعدادات.',seasonEyebrow:"لنحتفل معاً",seasonTitle:"الأعياد والمواسم",seasonCopy:"أفكار وإبداعات تناسب كل موسم",seasonEmpty:"ستظهر هنا منتجات الموسم.",promoEyebrow:"عروض لا تفوّت",promoTitle:"العروض والتخفيضات",promoCopy:"أفضل العروض الحالية",promoEmpty:"ستظهر العروض هنا.",expressLoading:"دارنا إكسبرس · جارٍ البحث عن المشاريع…",live:"مباشر",myProfile:"ملفي الشخصي",loyalty:"الوفاء",drawerSocial:"حساباتنا",sellerEyebrow:"عندك مشروع؟",sellerTitle:"متجرك يستحق<br>مكانه هنا.",sellerCopy:"اعرض منتجاتك واعثر على حرفائك.",openShop:"افتح متجري",awards:"الجوائز"}
 };
-let lang=localStorage.getItem('darna-lang')||'ar';
+let lang=localStorage.getItem('darna-lang')||'fr';
 function applyLanguage(){const t=translations[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.classList.toggle('rtl',lang==='ar');document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(t[k])el.innerHTML=t[k]});document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t[el.dataset.placeholder]||'');const splash=$('#splash-tagline');if(splash)splash.textContent=t.tagline;const toggle=$('#languageToggle');if(toggle){toggle.textContent=lang==='ar'?'FR':'ع';toggle.setAttribute('aria-label',lang==='ar'?'Passer en français':'التبديل إلى العربية');toggle.setAttribute('title',toggle.getAttribute('aria-label'))}renderDarnaServices()}
 function switchLanguage(){lang=lang==='ar'?'fr':'ar';localStorage.setItem('darna-lang',lang);applyLanguage();if(!$('#viewLayer').hidden)closeView();notice(lang==='ar'?'تم تغيير لغة التطبيق إلى العربية.':'La langue de l’application est passée au français.');renderMarketplace().catch(error=>console.warn('Language refresh:',error));}
 $('#languageToggle')?.addEventListener('click',switchLanguage);
@@ -73,41 +73,20 @@ window.addEventListener('darna-auth-changed',e=>{
  }
 });
 let noticeTimer;function notice(message){const n=$('#notice');n.textContent=message||translations[lang].notice;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2300)}
-// DARNA MALL pre-launch gate — target: 26 Dec 2026, 20:00 Tunisia.
-// Keep public access closed after the countdown until the official domain is ready.
+// DARNA MALL public access mode. Set to 'maintenance' only during a planned outage.
+const APP_ACCESS_MODE='public'; // 'public' | 'maintenance'
 const splash=$('#splash'),app=$('#app'),launchGate=$('#launchGate');
-const launchTime=Date.UTC(2026,11,26,19,0,0); // 20:00 in Tunisia (UTC+1)
-const testAccessKey='darna-launch-test-access';
-function showAppAfterLaunch(){if(launchGate)launchGate.hidden=true;splash?.remove();app.hidden=false}
-function updateLaunchCountdown(){
- const remaining=Math.max(0,launchTime-Date.now());
- const days=Math.floor(remaining/86400000),hours=Math.floor(remaining%86400000/3600000),minutes=Math.floor(remaining%3600000/60000),seconds=Math.floor(remaining%60000/1000);
- $('#launchDays').textContent=String(days).padStart(2,'0');
- $('#launchHours').textContent=String(hours).padStart(2,'0');
- $('#launchMinutes').textContent=String(minutes).padStart(2,'0');
- $('#launchSeconds').textContent=String(seconds).padStart(2,'0');
- if(remaining<=0){
-  clearInterval(launchTicker);
-  showAppAfterLaunch();
- }
+function showAppAfterLaunch(){
+ if(launchGate)launchGate.hidden=true;
+ splash?.remove();
+ if(app)app.hidden=false;
 }
-let launchTicker=null;
-if(localStorage.getItem(testAccessKey)==='1'){showAppAfterLaunch()}
-else{
- splash?.remove();app.hidden=true;launchGate.hidden=false;
- updateLaunchCountdown();launchTicker=setInterval(updateLaunchCountdown,1000);
- let logoTaps=0,logoTapReset=null;
- $('#launchSecretLogo').addEventListener('click',()=>{
-  logoTaps++;clearTimeout(logoTapReset);logoTapReset=setTimeout(()=>logoTaps=0,1600);
-  if(logoTaps>=3){logoTaps=0;$('#launchSecretPanel').hidden=false;$('#launchSecretCode').value='';$('#launchSecretError').textContent='';setTimeout(()=>$('#launchSecretCode').focus(),80)}
- });
- $('#launchSecretClose').addEventListener('click',()=>$('#launchSecretPanel').hidden=true);
- $('#launchSecretForm').addEventListener('submit',event=>{
-  event.preventDefault();
-  if($('#launchSecretCode').value.trim()==='1998'){
-   localStorage.setItem(testAccessKey,'1');clearInterval(launchTicker);showAppAfterLaunch();
-  }else{$('#launchSecretError').textContent='الرمز غير صحيح، حاول مرة أخرى.';$('#launchSecretCode').select()}
- });
+if(APP_ACCESS_MODE==='maintenance'){
+ splash?.remove();
+ if(app)app.hidden=true;
+ if(launchGate)launchGate.hidden=false;
+}else{
+ showAppAfterLaunch();
 }
 
 function categoryKey(value){const v=String(value||'').trim().toLocaleLowerCase();if(['food','craft','fashion','local','services'].includes(v))return v;if(/food|cuisine|fait maison|مأكولات|منزلية|حلويات/.test(v))return 'food';if(/craft|artisan|حرف|صناع|خزف/.test(v))return 'craft';if(/fashion|mode|accessoire|أزياء|ملابس|نسيج/.test(v))return 'fashion';if(/local|terroir|محلي|بلدي/.test(v))return 'local';if(/service|خدمات|مناسبات/.test(v))return 'services';return 'other'}
