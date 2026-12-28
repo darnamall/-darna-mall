@@ -572,6 +572,7 @@ service cloud.firestore {
         && request.resource.data.storeId is string
         && isStoreOwner(request.resource.data.storeId)
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.approved == true
         && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
         && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
         && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
@@ -613,6 +614,7 @@ service cloud.firestore {
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.storeId is string && isStoreOwner(request.resource.data.storeId)
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.approved == true
         && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
         && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId))
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.available != false
