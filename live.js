@@ -8,7 +8,18 @@ async function user(){const a=auth();if(!a)throw Error('auth-unavailable');await
 async function request(path,method='GET',body){const headers={'Content-Type':'application/json'};if(method!=='GET'){const current=await user();headers.Authorization='Bearer '+await current.getIdToken();}const target=API+path+(method==='GET'?(path.includes('?')?'&':'?')+'_liveRefresh='+Date.now():'');const r=await fetch(target,{method,cache:'no-store',headers,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'api-'+r.status);return d}
 async function sdkLoad(){if(!sdk)sdk=await import('https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/+esm');return sdk}
 function shell(html){const layer=$('#viewLayer');layer.classList.remove('live-fullscreen');$('#viewContent').innerHTML=html;layer.hidden=false;document.body.classList.add('view-open')}
+async function waitForAuthReady(timeoutMs=15000){
+ const started=Date.now();
+ while(!window.DarnaAuth){
+  if(Date.now()-started>timeoutMs)throw Error(tr('خدمة الحساب لم تصبح جاهزة. أعد تحميل التطبيق.','Le service de compte n’est pas prêt. Rechargez l’application.'));
+  await new Promise(resolve=>setTimeout(resolve,50));
+ }
+ const service=window.DarnaAuth;
+ await Promise.race([service.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error(tr('انتهت مهلة تهيئة الحساب.','Délai d’initialisation du compte dépassé.')),timeoutMs))]);
+ return service;
+}
 async function openPage(){
+ await waitForAuthReady();
  if(discoveryTimer){clearInterval(discoveryTimer);discoveryTimer=null;}
  if(room)await leave(false);
  shell('<div class="live-page"><div class="live-page-top"><div><p class="eyebrow">DARNA MALL · LIVE</p><h2 id="viewTitle">DARNA LIVE</h2><p class="view-subtitle">'+tr('اكتشف البثوث المباشرة من متاجر دارنا وتابع المنتجات لحظة بلحظة.','Découvrez les boutiques en direct, leurs nouveautés et leurs produits en temps réel.')+'</p></div><span class="live-page-mark"><i></i> LIVE</span></div><div class="live-discovery-banner"><div class="live-banner-copy"><span>'+tr('تجربة التسوق المباشر','LE SHOPPING EN DIRECT')+'</span><strong>'+tr('متاجرك المفضلة، أقرب إليك.','Vos boutiques préférées, en temps réel.')+'</strong><small>'+tr('شاهد المنتجات واسأل أصحاب المتاجر مباشرة.','Regardez, posez vos questions et découvrez les produits.')+'</small></div><div class="live-banner-art">◉</div></div><div id="liveControls" class="live-controls"></div><section class="live-list-section"><div class="live-section-heading"><div><p class="eyebrow">'+tr('اكتشف الآن','À DÉCOUVRIR')+'</p><h3>'+tr('البثوث المباشرة','En direct maintenant')+'</h3></div><div class="live-list-tools"><span class="live-count" id="liveCount">…</span><button class="live-refresh-btn" id="liveRefresh" type="button" aria-label="Refresh live streams" title="Refresh">↻</button></div></div><div id="liveRoomsList"><div class="live-loading"></div></div></section><div class="live-how-card"><span class="live-how-icon">✦</span><div><strong>'+tr('تجربة مباشرة من متاجر دارنا','Le direct, au cœur des boutiques')+'</strong><p>'+tr('شاهد المنتجات وتفاعل مع أصحاب المتاجر أثناء البث.','Regardez les produits et échangez avec les vendeurs pendant le direct.')+'</p></div></div></div>');
@@ -243,7 +254,7 @@ async function leave(back){
  if(r){try{await r.disconnect()}catch(e){}}
  if(back)await openPage()
 }
-window.DarnaLive={openPage,async getLiveCount(){const [stores,data]=await Promise.all([auth().listPublicStores(),request("/api/live/rooms")]);const owners=new Set();for(const s of stores){const owner=String(s.ownerUid||s.id);if((data.rooms||[]).some(x=>String(x.name).replace(/^darna-/,"")===owner))owners.add(owner)}return owners.size},getSupportContext(){
+window.DarnaLive={openPage,async getLiveCount(){await waitForAuthReady();const [stores,data]=await Promise.all([auth().listPublicStores(),request("/api/live/rooms")]);const owners=new Set();for(const s of stores){const owner=String(s.ownerUid||s.id);if((data.rooms||[]).some(x=>String(x.name).replace(/^darna-/,"")===owner))owners.add(owner)}return owners.size},getSupportContext(){
  if(!room||!store)return {isLive:false};
  return {isLive:true,role:role==="seller"?"seller":"viewer",storeName:String(store.store||store.owner||"DARNA").slice(0,80),sessionActive:!!liveSessionId,viewerCount:1+(room.remoteParticipants?.size||0),tapCount:liveTapTotal,commentsEnabled:liveCommentsEnabled,commentsCount:document.querySelectorAll("#liveCommentsList .live-comment-item").length,pinnedProduct:livePinnedProduct?{name:String(livePinnedProduct.productName||"").slice(0,100),price:Number(livePinnedProduct.discountPrice||livePinnedProduct.price)||null}:null};}};
 })();
