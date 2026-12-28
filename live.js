@@ -15,7 +15,10 @@ async function waitForAuthReady(timeoutMs=15000){
   await new Promise(resolve=>setTimeout(resolve,50));
  }
  const service=window.DarnaAuth;
- await Promise.race([service.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error(tr('انتهت مهلة تهيئة الحساب.','Délai d’initialisation du compte dépassé.')),timeoutMs))]);
+ let timer;
+ try{
+  await Promise.race([service.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(tr('انتهت مهلة تهيئة الحساب.','Délai d’initialisation du compte dépassé.'))),timeoutMs)})]);
+ }finally{clearTimeout(timer)}
  return service;
 }
 async function openPage(){
