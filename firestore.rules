@@ -150,7 +150,8 @@ service cloud.firestore {
     }
     function conversationExists(storeId) {
       return exists(/databases/$(database)/documents/stores/$(storeId))
-        && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
+        && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true
+        && get(/databases/$(database)/documents/stores/$(storeId)).data.approved == true;
     }
     function isConversationParticipant(conversationId) {
       return signedIn()
@@ -306,15 +307,24 @@ service cloud.firestore {
     }
     match /stores/{storeId} {
       // Owners must be able to GET their own store document even before it exists, so first-time store creation can proceed.
-      allow get: if (signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)) || isAdmin() || resource.data.published == true;
+      allow get: if (signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)) || isAdmin() || (resource.data.published == true && resource.data.approved == true);
       // Owners can list all their own stores; public queries see published stores only.
-      allow list: if isAdmin() || resource.data.published == true || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if isAdmin() || (resource.data.published == true && resource.data.approved == true) || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow create: if signedIn() && validStore(request.resource.data, request.auth.uid)
         && request.resource.data.createdAt is timestamp;
-      allow update: if signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)
+      allow update: if (
+        isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved','published','updatedAt'])
+        && request.resource.data.approved is bool
+        && request.resource.data.published is bool
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['updatedAt']) || request.resource.data.updatedAt is timestamp)
+      ) || (
+        signedIn()
+        && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)
         && validStore(request.resource.data, request.auth.uid)
         // Store owners may edit their storefront but cannot approve themselves.
-        && request.resource.data.approved == resource.data.approved;
+        && request.resource.data.approved == resource.data.approved
+      );
       allow delete: if signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid);
       match /private/{contactId} {
         allow read, create, update, delete: if signedIn() && isStoreOwner(storeId) && contactId == 'contact';
@@ -330,7 +340,7 @@ service cloud.firestore {
       }
       match /products/{productId} {
         allow read: if (signedIn() && isStoreOwner(storeId))
-          || get(/databases/$(database)/documents/stores/$(storeId)).data.published == true || isAdmin();
+          || (get(/databases/$(database)/documents/stores/$(storeId)).data.published == true && get(/databases/$(database)/documents/stores/$(storeId)).data.approved == true) || isAdmin();
         allow create: if signedIn() && isStoreOwner(storeId) && validProduct(request.resource.data)
           && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
         allow update: if signedIn() && isStoreOwner(storeId) && validProduct(request.resource.data);
@@ -341,7 +351,8 @@ service cloud.firestore {
     match /liveSessions/{storeId} {
       function publicLiveStore() {
         return exists(/databases/$(database)/documents/stores/$(storeId))
-          && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true;
+          && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true
+          && get(/databases/$(database)/documents/stores/$(storeId)).data.approved == true;
       }
 
       function validLiveStats(stats) {
@@ -545,7 +556,8 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
         && request.resource.data.decidedBy == request.auth.uid
         && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
-        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true;
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.approved == true;
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
         && request.resource.data.status == 'archived'
@@ -650,6 +662,7 @@ service cloud.firestore {
           && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
           && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
           && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
+          && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.approved == true
           && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId))
           && (!get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.keys().hasAny(['available']) || get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.available == true);
       }
