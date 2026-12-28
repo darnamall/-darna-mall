@@ -8,6 +8,7 @@ async function user(){const a=auth();if(!a)throw Error('auth-unavailable');await
 async function request(path,method='GET',body){const headers={'Content-Type':'application/json'};if(method!=='GET'){const current=await user();headers.Authorization='Bearer '+await current.getIdToken();}const target=API+path+(method==='GET'?(path.includes('?')?'&':'?')+'_liveRefresh='+Date.now():'');const r=await fetch(target,{method,cache:'no-store',headers,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'api-'+r.status);return d}
 async function sdkLoad(){if(!sdk)sdk=await import('https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/+esm');return sdk}
 function shell(html){const layer=$('#viewLayer');layer.classList.remove('live-fullscreen');$('#viewContent').innerHTML=html;layer.hidden=false;document.body.classList.add('view-open')}
+// Firebase Auth is an ES module with top-level initialization; wait for its public API before Live queries.
 async function waitForAuthReady(timeoutMs=15000){
  const started=Date.now();
  while(!window.DarnaAuth){
