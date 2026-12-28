@@ -990,7 +990,38 @@ function closeDrawer(){
   document.body.style.overflow='';
   window.scrollTo(0,drawerScrollY);
 }
+
 $('#menuBtn').addEventListener('click',openDrawer);
+const drawerBoutiqueToggle=$('#drawerMyBoutiqueToggle');
+const drawerBoutiquesList=$('#drawerMyBoutiquesList');
+let drawerBoutiquesLoadedFor='';
+async function loadDrawerMyBoutiques(){
+ const user=window.DarnaAuth?.getUser();
+ if(!user){drawerBoutiquesList.innerHTML='<p class="drawer-my-boutiques-status">'+(lang==='ar'?'سجّل الدخول لعرض متاجرك.':'Connectez-vous pour voir vos boutiques.')+'</p><button class="drawer-my-boutique-login" type="button">'+(lang==='ar'?'تسجيل الدخول':'Se connecter')+'</button>';drawerBoutiquesList.querySelector('button')?.addEventListener('click',()=>{closeDrawer();requireLogin(openMyProfile)});return}
+ drawerBoutiquesList.innerHTML='<p class="drawer-my-boutiques-status">'+(lang==='ar'?'جاري تحميل متاجرك…':'Chargement de vos boutiques…')+'</p>';
+ try{
+  const stores=await window.DarnaAuth.listOwnerStores(user.uid);
+  const current=await window.DarnaAuth.getMyStore().catch(()=>null);
+  const all=[...stores];
+  if(current&&!all.some(store=>store.id===current.id))all.unshift(current);
+  drawerBoutiquesLoadedFor=user.uid;
+  if(!all.length){
+   drawerBoutiquesList.innerHTML='<p class="drawer-my-boutiques-status">'+(lang==='ar'?'ما عندك متاجر حالياً.':'Vous n’avez pas encore de boutique.')+'</p><button class="drawer-my-boutique-create" type="button">＋ '+(lang==='ar'?'إنشاء متجر':'Créer une boutique')+'</button>';
+   drawerBoutiquesList.querySelector('button')?.addEventListener('click',()=>{closeDrawer();openSellerSpaceAuthenticated(null,true)});return;
+  }
+  drawerBoutiquesList.innerHTML=all.map(store=>'<button class="drawer-store-item" type="button" data-drawer-store="'+safeText(store.id)+'"><span class="drawer-store-avatar">'+(store.imageUrl?'<img src="'+safeText(store.imageUrl)+'" alt="">':'✦')+'</span><span class="drawer-store-copy"><strong>'+safeText(store.store||'DARNA MALL')+'</strong><small>'+safeText([store.category,store.city].filter(Boolean).join(' · '))+'</small></span><b>›</b></button>').join('')+'<button class="drawer-my-boutique-create" type="button">＋ '+(lang==='ar'?'إنشاء متجر جديد':'Créer une boutique')+'</button>';
+  drawerBoutiquesList.querySelectorAll('[data-drawer-store]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.drawerStore;closeDrawer();openSellerSpaceAuthenticated(id)}));
+  drawerBoutiquesList.querySelector('.drawer-my-boutique-create')?.addEventListener('click',()=>{closeDrawer();openSellerSpaceAuthenticated(null,true)});
+ }catch(error){drawerBoutiquesList.innerHTML='<p class="drawer-my-boutiques-status">'+(lang==='ar'?'تعذر تحميل المتاجر. أعد المحاولة.':'Impossible de charger les boutiques.')+'</p><button class="drawer-my-boutique-retry" type="button">'+(lang==='ar'?'إعادة المحاولة':'Réessayer')+'</button>';drawerBoutiquesList.querySelector('button')?.addEventListener('click',loadDrawerMyBoutiques)}
+}
+drawerBoutiqueToggle?.addEventListener('click',()=>{
+ const expanded=drawerBoutiqueToggle.getAttribute('aria-expanded')==='true';
+ drawerBoutiqueToggle.setAttribute('aria-expanded',String(!expanded));
+ drawerBoutiquesList.hidden=expanded;
+ $('#drawerMyBoutiqueChevron').textContent=expanded?'⌄':'⌃';
+ if(!expanded&&drawerBoutiquesLoadedFor!==window.DarnaAuth?.getUser()?.uid)loadDrawerMyBoutiques();
+});
+
 $('#accountQuickBtn')?.addEventListener('click',openMyProfile);
 function openAwardsGuide(){
  const ar=lang==='ar';
