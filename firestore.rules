@@ -151,7 +151,7 @@ service cloud.firestore {
     function conversationExists(storeId) {
       return exists(/databases/$(database)/documents/stores/$(storeId))
         && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true
-        && get(/databases/$(database)/documents/stores/$(storeId)).data.approved == true;
+       ;
     }
     function isConversationParticipant(conversationId) {
       return signedIn()
@@ -307,9 +307,9 @@ service cloud.firestore {
     }
     match /stores/{storeId} {
       // Owners must be able to GET their own store document even before it exists, so first-time store creation can proceed.
-      allow get: if (signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)) || isAdmin() || (resource.data.published == true && resource.data.approved == true);
+      allow get: if (signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)) || isAdmin() || resource.data.published == true;
       // Owners can list all their own stores; public queries see published stores only.
-      allow list: if isAdmin() || (resource.data.published == true && resource.data.approved == true) || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if isAdmin() || resource.data.published == true || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow create: if signedIn() && validStore(request.resource.data, request.auth.uid)
         && request.resource.data.createdAt is timestamp;
       allow update: if (
@@ -340,7 +340,7 @@ service cloud.firestore {
       }
       match /products/{productId} {
         allow read: if (signedIn() && isStoreOwner(storeId))
-          || (get(/databases/$(database)/documents/stores/$(storeId)).data.published == true && get(/databases/$(database)/documents/stores/$(storeId)).data.approved == true) || isAdmin();
+          || (get(/databases/$(database)/documents/stores/$(storeId)).data.published == true) || isAdmin();
         allow create: if signedIn() && isStoreOwner(storeId) && validProduct(request.resource.data)
           && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
         allow update: if signedIn() && isStoreOwner(storeId) && validProduct(request.resource.data);
@@ -352,7 +352,7 @@ service cloud.firestore {
       function publicLiveStore() {
         return exists(/databases/$(database)/documents/stores/$(storeId))
           && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true
-          && get(/databases/$(database)/documents/stores/$(storeId)).data.approved == true;
+         ;
       }
 
       function validLiveStats(stats) {
@@ -557,7 +557,7 @@ service cloud.firestore {
         && request.resource.data.decidedBy == request.auth.uid
         && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
-        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.approved == true;
+       ;
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
         && request.resource.data.status == 'archived'
@@ -572,7 +572,7 @@ service cloud.firestore {
         && request.resource.data.storeId is string
         && isStoreOwner(request.resource.data.storeId)
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
-        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.approved == true
+       
         && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
         && request.resource.data.productName is string && request.resource.data.productName.size() > 0 && request.resource.data.productName.size() <= 70
         && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
@@ -614,7 +614,7 @@ service cloud.firestore {
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.storeId is string && isStoreOwner(request.resource.data.storeId)
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
-        && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.approved == true
+       
         && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
         && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId))
         && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.available != false
@@ -664,7 +664,7 @@ service cloud.firestore {
           && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
           && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
           && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.published == true
-          && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.approved == true
+         
           && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId))
           && (!get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.keys().hasAny(['available']) || get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)/products/$(request.resource.data.productId)).data.available == true);
       }
