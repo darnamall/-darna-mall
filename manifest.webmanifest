@@ -1,7 +1,7 @@
 {
   "name": "DARNA MALL",
   "short_name": "DARNA",
-  "description": "السوق التونسي قريب منك",
+  "description": "La marketplace tunisienne qui rapproche les boutiques et les clients.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",
