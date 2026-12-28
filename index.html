@@ -76,7 +76,7 @@
   <a class="brand" href="#" aria-label="DARNA MALL"><img src="./Logodanrnamall.webp" alt="DARNA MALL"></a>
   <button id="languageToggle" class="language-toggle" type="button" aria-label="التبديل إلى الفرنسية">FR</button>
   <button id="awardsQuickBtn" class="header-awards" type="button" aria-label="DARNA AWARDS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7-3h6"/></svg><span data-i18n="awards">الجوائز</span></button>
-  <button id="accountQuickBtn" class="icon-btn account-trigger" type="button" aria-label="حسابي"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.7-3.5 3.1-5.2 7-5.2s6.3 1.7 7 5.2"/></svg></button>
+  <button id="addBtn" class="icon-btn header-action" type="button" aria-label="Panier" title="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button><button id="notificationsQuickBtn" class="icon-btn header-action" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
 </header>
 <main>
   <section class="home-featured-hero" aria-label="في الواجهة">
@@ -115,7 +115,7 @@
 
   <section class="seller-banner"><div><p class="eyebrow" data-i18n="sellerEyebrow">عندك مشروع؟</p><h2 data-i18n="sellerTitle">متجرك يستحق<br>مكانه هنا.</h2><p data-i18n="sellerCopy">اعرض منتجاتك واعثر على حرفائك.</p><button type="button" id="sellerBtn" data-i18n="openShop">افتح متجري <span>↗</span></button></div><div class="banner-art">✳</div></section>
 </main>
-<nav class="bottom-nav"><button class="nav-item" id="chatNav" type="button" aria-label="Chat"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><b class="nav-badge" id="chatNavBadge" hidden>0</b></span><small data-i18n="chat">الدردشة</small></button><button class="nav-item" id="liveNav" type="button" aria-label="Live"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="m10 10 5 2.5-5 2.5z"/><path d="M7 3h10"/></svg><b class="nav-badge" id="liveNavBadge" hidden>0</b></span><small data-i18n="live">مباشر</small></button><button class="add-button" id="addBtn" type="button" aria-label="إضافة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="nav-item" id="profileNav" type="button" aria-label="ملفي الشخصي"><span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.2 7-5.2s6.3 1.7 7 5.2"/></svg><b class="nav-badge" id="profileNavBadge" hidden>0</b></span><small data-i18n="myProfile">ملفي الشخصي</small></button><button class="nav-item" id="loyaltyNav" type="button" aria-label="الوفاء"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9L12 2.8Z"/></svg></span><small data-i18n="loyalty">الوفاء</small></button></nav>
+<nav class="bottom-nav" aria-label="Navigation principale"><button class="nav-item selected" id="homeNav" type="button" aria-label="Accueil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></span><small data-i18n="home">Accueil</small></button><button class="nav-item" id="feedNav" type="button" aria-label="Feed"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span><small data-i18n="feed">Feed</small></button><button class="nav-item" id="searchNav" type="button" aria-label="Recherche"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><small data-i18n="searchNavLabel">Recherche</small></button><button class="nav-item" id="favoritesNav" type="button" aria-label="Favoris"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.6Z"/></svg></span><small data-i18n="favorites">Favoris</small></button><button class="nav-item" id="profileNav" type="button" aria-label="Profil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.2 7-5.2s6.3 1.7 7 5.2"/></svg><b class="nav-badge" id="profileNavBadge" hidden>0</b></span><small data-i18n="myProfile">Profil</small></button></nav>
 <footer class="site-footer"><span>© 2026 DARNA MALL</span><span data-i18n="footer">السوق قريب منك</span></footer>
 </div>
 <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
@@ -131,6 +131,8 @@
   <button class="drawer-link" data-page="orders" type="button"><span>▤</span><span data-i18n="drawerOrders">Mes commandes</span><b>›</b></button>
   <button class="drawer-link" data-page="shop" type="button"><span>♙</span><span data-i18n="myProfile">ملفي الشخصي</span><b>›</b></button>
   <button class="drawer-link" data-page="chat" type="button"><span>✉</span><span data-i18n="chat">Chat</span><b>›</b></button>
+  <button class="drawer-link" data-page="live" type="button"><span>▶</span><span data-i18n="live">Live</span><b>›</b></button>
+  <button class="drawer-link" data-page="loyalty" type="button"><span>★</span><span data-i18n="loyalty">Fidélité</span><b>›</b></button>
   <p class="drawer-caption" data-i18n="drawerInformation">INFORMATIONS & PARAMÈTRES</p>
   <button class="drawer-link" data-page="about" type="button"><span>ⓘ</span><span data-i18n="about">À propos de l’application</span><b>›</b></button>
   <button class="drawer-link" data-page="privacy" type="button"><span>⌑</span><span data-i18n="privacy">Politique de confidentialité</span><b>›</b></button>
@@ -154,6 +156,7 @@
 <script type="module" src="./firebase-auth.js?v=darna-seo-public-20261228-5"></script>
 <script src="./app.js?v=darna-seo-public-20261228-5"></script>
 <script src="./profile-follow.js?v=darna-arabic-default-20261219-1"></script>
+<script src="./social-discovery.js?v=darna-social-phase1-20261228-1"></script>
 <script src="./live.js?v=darna-seo-public-20261228-5"></script>
 <script>
 document.getElementById('liveNav')?.addEventListener('click',function(event){
