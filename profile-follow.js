@@ -1,9 +1,9 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ar=()=>(localStorage.getItem("darna-lang")||"ar")==="ar";
+const ar=()=>(localStorage.getItem("darna-lang")||"fr")==="ar";
 function openLayer(content){const host=$("#viewContent"),layer=$("#viewLayer");if(!host||!layer)return;host.innerHTML=content;layer.hidden=false;document.body.classList.add("view-open")}
-function askLogin(){const b=$("#accountQuickBtn");if(b)b.click()}
+function askLogin(){$("#drawerLogout")?.click()}
 async function showProfile(uid){
  const A=window.DarnaAuth;if(!A)return;
  openLayer('<p class="eyebrow">DARNA MALL · PROFILE</p><h2 id="viewTitle">'+(ar()?"الملف الشخصي":"Profil public")+'</h2><p class="view-subtitle">'+(ar()?"جاري تحميل الملف والمتاجر…":"Chargement du profil et des boutiques…")+'</p>');
@@ -45,6 +45,7 @@ function attachAccountProfile(){
  const b=document.createElement("button");b.id="openPublicProfile";b.className="secondary-action";b.type="button";b.textContent=ar()?"ملفي الشخصي العام":"Mon profil public";
  orders.parentNode.insertBefore(b,orders);b.addEventListener("click",()=>{const uid=window.DarnaAuth?.getUser()?.uid;if(uid)showProfile(uid)});
 }
+window.DarnaShowProfile=showProfile;
 function scan(){attachStoreOwner();attachAccountProfile()}
 const target=$("#viewContent");if(target)new MutationObserver(scan).observe(target,{childList:true,subtree:true});
 window.addEventListener("darna-auth-changed",scan);document.addEventListener("DOMContentLoaded",scan);scan();

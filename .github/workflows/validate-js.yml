@@ -4,6 +4,7 @@ on:
     paths:
       - 'app.js'
       - 'firebase-auth.js'
+      - 'social-discovery.js'
       - 'live.js'
       - 'sw.js'
       - 'cloudflare-workers/darna-mall-social-preview.js'
@@ -22,6 +23,7 @@ jobs:
         run: |
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/app.js" -o app.js
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/firebase-auth.js" -o firebase-auth.js
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/social-discovery.js" -o social-discovery.js
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/live.js" -o live.js
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/sw.js" -o sw.js
           mkdir -p cloudflare-workers
@@ -29,6 +31,8 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/manifest.webmanifest" -o manifest.webmanifest
       - name: Check classic JavaScript
         run: node --check app.js
+      - name: Check social discovery JavaScript
+        run: node --check social-discovery.js
       - name: Check Firebase ES module
         run: node --input-type=module --check < firebase-auth.js
       - name: Check DARNA LIVE JavaScript
