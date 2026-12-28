@@ -990,7 +990,7 @@ function closeDrawer(){
   window.scrollTo(0,drawerScrollY);
 }
 $('#menuBtn').addEventListener('click',openDrawer);
-$('#accountQuickBtn').addEventListener('click',openMyProfile);
+$('#accountQuickBtn')?.addEventListener('click',openMyProfile);
 function openAwardsGuide(){
  const ar=lang==='ar';
  const backdrop=document.createElement('div');backdrop.className='awards-guide-backdrop';backdrop.setAttribute('role','presentation');
