@@ -138,6 +138,7 @@ function showView(content){
  document.body.classList.add('view-open');
  try{history.pushState({darnaView:true,depth:darnaViewStack.length+1},'',location.href)}catch(error){console.warn('DARNA navigation history:',error)}
 }
+window.DarnaShowView=showView;
 function showSellerView(content){showView(content);document.body.classList.add('seller-fullscreen')}
 function finishCloseView(){
  const returnToSeller=sellerSubView;
