@@ -312,7 +312,9 @@ service cloud.firestore {
       allow create: if signedIn() && validStore(request.resource.data, request.auth.uid)
         && request.resource.data.createdAt is timestamp;
       allow update: if signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)
-        && validStore(request.resource.data, request.auth.uid);
+        && validStore(request.resource.data, request.auth.uid)
+        // Store owners may edit their storefront but cannot approve themselves.
+        && request.resource.data.approved == resource.data.approved;
       allow delete: if signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid);
       match /private/{contactId} {
         allow read, create, update, delete: if signedIn() && isStoreOwner(storeId) && contactId == 'contact';
