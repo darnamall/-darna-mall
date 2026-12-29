@@ -53,7 +53,7 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
     function validProduct(data) {
-      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt','productKind','details','serves','preparationTime','sizes','promoType','packQuantity','packPrice','eventCategory','eventName'])
+      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt','productKind','details','serves','preparationTime','sizes','promoType','packQuantity','packPrice','eventCategory','eventName','images'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 70
         && data.price is number && data.price > 0
         && data.unit in ['piece','kilo']
@@ -65,6 +65,12 @@ service cloud.firestore {
         && (!data.keys().hasAny(['discountPrice']) || data.discountPrice == null || (data.discountPrice is number && data.discountPrice > 0))
         && data.imageUrl is string
         && (data.imageUrl == '' || data.imageUrl.matches('https://res[.]cloudinary[.]com/.*'))
+        && (!data.keys().hasAny(['images']) || (data.images is list && data.images.size() <= 5
+          && (data.images.size() < 1 || (data.images[0] is string && data.images[0].matches('https://res[.]cloudinary[.]com/.*')))
+          && (data.images.size() < 2 || (data.images[1] is string && data.images[1].matches('https://res[.]cloudinary[.]com/.*')))
+          && (data.images.size() < 3 || (data.images[2] is string && data.images[2].matches('https://res[.]cloudinary[.]com/.*')))
+          && (data.images.size() < 4 || (data.images[3] is string && data.images[3].matches('https://res[.]cloudinary[.]com/.*')))
+          && (data.images.size() < 5 || (data.images[4] is string && data.images[4].matches('https://res[.]cloudinary[.]com/.*')))))
         && data.category is string && data.category.size() <= 30
         && data.place is string && data.place.size() <= 50
         && (!data.keys().hasAny(['productKind']) || (data.productKind is string && data.productKind.size() <= 40))
