@@ -117,13 +117,13 @@ export function renderProductPage({ product, store, owner, url, storeUrl, appUrl
   const description = buildProductSeoDescription({ product, store });
   const category = String(product.category || store.category || '').trim();
   const city = String(store.city || '').trim();
-  const images = imagesOf(product), image = images[0] || ORIGIN + '/Logodanrnamall.webp';
+  const images = imagesOf(product), productImage = images[0] || '', socialImage = productImage || ORIGIN + '/Logodanrnamall.webp';
   const price = priceOf(product), hasPrice = Number.isFinite(price) && price > 0;
   const seller = { '@type': 'Organization', name: shop, url: storeUrl };
   const productJsonLd = {
     '@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product',
     name, description, url, mainEntityOfPage: url, sku: String(product.id || ''),
-    image: images.length ? images : [image],
+    ...(images.length ? { image: images } : {}),
     ...(category ? { category } : {}),
     offers: hasPrice ? {
       '@type': 'Offer', url, priceCurrency: 'TND', price: price.toFixed(3),
@@ -145,12 +145,12 @@ export function renderProductPage({ product, store, owner, url, storeUrl, appUrl
   const body = '<nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="' + ORIGIN + '/">DARNA MALL</a> / <a href="' + htmlEscape(publicProfileUrl(owner.username)) + '">@' + htmlEscape(owner.username) + '</a> / <a href="' + htmlEscape(storeUrl) + '">' + htmlEscape(shop) + '</a></nav>' +
     '<section class="hero"><p class="eyebrow">Produit · DARNA MALL</p><h1>' + htmlEscape(name) + '</h1>' +
     (contextLine ? '<p class="muted">' + contextLine + '</p>' : '') + '</section>' +
-    '<section class="panel">' + '<img class="product-image" src="' + htmlEscape(image) + '" alt="' + htmlEscape(name) + '" loading="eager" fetchpriority="high">' +
+    '<section class="panel">' + (productImage ? '<img class="product-image" src="' + htmlEscape(productImage) + '" alt="' + htmlEscape(name) + '" loading="eager" fetchpriority="high">' : '') +
     '<p>' + htmlEscape(description) + '</p>' +
     (hasPrice ? '<p class="price">' + htmlEscape(price.toFixed(3)) + ' TND</p>' : '') +
     '<p class="muted">Disponible · ' + htmlEscape(shop) + (city ? ' · ' + htmlEscape(city) : '') + '</p>' +
     '<a class="button" href="' + htmlEscape(appUrl) + '">Voir et commander sur DARNA MALL</a><a class="button secondary" href="' + htmlEscape(storeUrl) + '">Voir la boutique</a></section>';
-  return shell({ title: name + ' | ' + shop + ' | DARNA MALL', description, url, image, type: 'product', jsonLd, body });
+  return shell({ title: name + ' | ' + shop + ' | DARNA MALL', description, url, image: socialImage, type: 'product', jsonLd, body });
 }
 export function renderStorePage({ store, owner, url, products }) {
   const shop = String(store.store || 'Boutique DARNA MALL').trim();
