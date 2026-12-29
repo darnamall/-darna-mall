@@ -88,7 +88,7 @@ function imagesOf(product) {
 function shell({ title, description, url, image, type = 'website', jsonLd, body }) {
   const t = htmlEscape(title), d = htmlEscape(description), u = htmlEscape(url), img = htmlEscape(image || ORIGIN + '/Logodanrnamall.webp');
   return '<!doctype html>\n<html lang="fr" dir="ltr">\n<head>\n<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d32"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n' +
-    '<title>' + t + '</title><meta name="description" content="' + d + '"><link rel="canonical" href="' + u + '"><link rel="alternate" hreflang="fr-TN" href="' + u + '"><link rel="alternate" hreflang="ar-TN" href="' + u + '"><link rel="alternate" hreflang="x-default" href="' + u + '">\n' +
+    '<title>' + t + '</title><meta name="description" content="' + d + '"><link rel="canonical" href="' + u + '"><link rel="alternate" hreflang="x-default" href="' + u + '">\n' +
     '<meta property="og:type" content="' + htmlEscape(type) + '"><meta property="og:site_name" content="DARNA MALL"><meta property="og:title" content="' + t + '"><meta property="og:description" content="' + d + '"><meta property="og:url" content="' + u + '"><meta property="og:image" content="' + img + '">\n' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + t + '"><meta name="twitter:description" content="' + d + '"><meta name="twitter:image" content="' + img + '"><script type="application/ld+json">' + safeJson(jsonLd) + '</script>\n' +
     '<style>:root{color-scheme:dark;--bg:#071b17;--panel:#102b24;--gold:#d8b66a;--muted:#c1cec7;--white:#f7f8f4}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1b4a3b 0,transparent 55%),var(--bg);color:var(--white);font:16px/1.7 system-ui,Arial,sans-serif}.wrap{width:min(980px,calc(100% - 32px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #ffffff20}.brand{color:var(--gold);font-weight:900;letter-spacing:.12em;text-decoration:none}.brand img{width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-right:10px}.eyebrow{color:var(--gold);letter-spacing:.15em;text-transform:uppercase;font-size:.75rem;font-weight:800}.panel{margin:24px 0;padding:clamp(20px,4vw,34px);background:linear-gradient(145deg,#12362b,#0d251f);border:1px solid #d8b66a44;border-radius:22px}.hero{text-align:center;padding:34px 0 12px}.hero h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.15;margin:10px 0;color:var(--gold)}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.item{display:block;padding:14px;border-radius:15px;background:#ffffff0b;border:1px solid #ffffff18;color:inherit;text-decoration:none}.item img{width:100%;height:180px;object-fit:cover;border-radius:10px;background:#0b211b}.item strong{display:block;color:var(--gold);margin:8px 0 3px}.item small{color:var(--muted)}.product-image{display:block;width:min(100%,620px);max-height:520px;object-fit:contain;margin:22px auto;border-radius:16px;background:#0b211b}.price{font-size:1.5rem;font-weight:900;color:var(--gold)}.button{display:inline-block;margin:12px 8px 0 0;padding:12px 20px;border-radius:999px;background:var(--gold);color:#14251e;text-decoration:none;font-weight:850}.button.secondary{background:transparent;color:var(--gold);border:1px solid var(--gold)}footer{text-align:center;color:#9baea4;padding:24px 0 40px;font-size:.9rem}a{color:inherit}.breadcrumbs{color:var(--muted);font-size:.9rem}.breadcrumbs a{color:var(--gold)}</style>\n</head>\n<body><div class="wrap"><header class="top"><a class="brand" href="' + ORIGIN + '/"><img src="' + ORIGIN + '/Logodanrnamall.webp" alt="">DARNA MALL</a><a href="' + ORIGIN + '/" class="muted">Marketplace ↗</a></header><main>' + body + '</main><footer>© 2026 DARNA MALL · La marketplace tunisienne · <a href="' + ORIGIN + '/about.html">À propos</a></footer></div></body></html>\n';
@@ -97,18 +97,60 @@ export function renderRedirectHtml(targetUrl) {
   const target = htmlEscape(targetUrl);
   return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="' + target + '"><meta http-equiv="refresh" content="0;url=' + target + '"><title>Page déplacée · DARNA MALL</title></head><body><p>Cette page a changé d’adresse. <a href="' + target + '">Continuer vers DARNA MALL</a>.</p><script>location.replace(' + safeJson(targetUrl) + ')</script></body></html>\n';
 }
+export function buildProductSeoDescription({ product, store }) {
+  const name = String(product?.name || 'Produit DARNA MALL').replace(/\\s+/g, ' ').trim();
+  const shop = String(store?.store || 'Boutique DARNA MALL').replace(/\\s+/g, ' ').trim();
+  const details = String(product?.details || '').replace(/\\s+/g, ' ').trim();
+  const category = String(product?.category || store?.category || '').replace(/\\s+/g, ' ').trim();
+  const city = String(store?.city || '').replace(/\\s+/g, ' ').trim();
+  const lead = details || ('Découvrez ' + name + ' dans la boutique ' + shop + ' sur DARNA MALL.');
+  const context = [
+    category ? 'Catégorie : ' + category + '.' : '',
+    city ? 'Boutique située à ' + city + '.' : '',
+    'Consultez le prix, la disponibilité et les informations du vendeur sur DARNA MALL.'
+  ].filter(Boolean).join(' ');
+  return (lead + ' ' + context).replace(/\\s+/g, ' ').trim().slice(0, 300);
+}
 export function renderProductPage({ product, store, owner, url, storeUrl, appUrl }) {
-  const name = String(product.name || 'Produit DARNA MALL').trim(), shop = String(store.store || 'Boutique DARNA MALL').trim();
-  const description = String(product.details || ('Découvrez ' + name + ' chez ' + shop + ' sur DARNA MALL.')).replace(/\s+/g, ' ').trim().slice(0, 300);
-  const images = imagesOf(product), image = images[0] || ORIGIN + '/Logodanrnamall.webp', price = priceOf(product), hasPrice = Number.isFinite(price) && price > 0;
-  const jsonLd = { '@context': 'https://schema.org', '@type': 'Product', name, description, url, sku: String(product.id || ''), image: images.length ? images : [image],
-    ...(product.category || store.category ? { category: product.category || store.category } : {}),
-    ...(hasPrice ? { offers: { '@type': 'Offer', url, priceCurrency: 'TND', price: price.toFixed(3), availability: product.available === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: shop } } } : {}) };
-  const body = '<section class="hero"><p class="eyebrow">Produit · DARNA MALL</p><h1>' + htmlEscape(name) + '</h1><p class="breadcrumbs"><a href="' + htmlEscape(publicProfileUrl(owner.username)) + '">@' + htmlEscape(owner.username) + '</a> / <a href="' + htmlEscape(storeUrl) + '">' + htmlEscape(shop) + '</a></p></section>' +
-    '<section class="panel">' + '<img class="product-image" src="' + htmlEscape(image) + '" alt="' + htmlEscape(name) + '"><p>' + htmlEscape(description) + '</p>' +
-    (hasPrice ? '<p class="price">' + htmlEscape(price.toFixed(3)) + ' TND</p>' : '') + '<p class="muted">' + (product.available === false ? 'Indisponible' : 'Disponible') + ' · ' + htmlEscape(shop) + '</p>' +
+  const name = String(product.name || 'Produit DARNA MALL').trim();
+  const shop = String(store.store || 'Boutique DARNA MALL').trim();
+  const description = buildProductSeoDescription({ product, store });
+  const category = String(product.category || store.category || '').trim();
+  const city = String(store.city || '').trim();
+  const images = imagesOf(product), productImage = images[0] || '', socialImage = productImage || ORIGIN + '/Logodanrnamall.webp';
+  const price = priceOf(product), hasPrice = Number.isFinite(price) && price > 0;
+  const seller = { '@type': 'Organization', name: shop, url: storeUrl };
+  const productJsonLd = {
+    '@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product',
+    name, description, url, mainEntityOfPage: url, sku: String(product.id || ''),
+    ...(images.length ? { image: images } : {}),
+    ...(category ? { category } : {}),
+    offers: hasPrice ? {
+      '@type': 'Offer', url, priceCurrency: 'TND', price: price.toFixed(3),
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition', seller
+    } : undefined
+  };
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'DARNA MALL', item: ORIGIN + '/' },
+      { '@type': 'ListItem', position: 2, name: '@' + owner.username, item: publicProfileUrl(owner.username) },
+      { '@type': 'ListItem', position: 3, name: shop, item: storeUrl },
+      { '@type': 'ListItem', position: 4, name, item: url }
+    ]
+  };
+  const jsonLd = { '@context': 'https://schema.org', '@graph': [productJsonLd, breadcrumbJsonLd] };
+  const contextLine = [category, city].filter(Boolean).map(htmlEscape).join(' · ');
+  const body = '<nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="' + ORIGIN + '/">DARNA MALL</a> / <a href="' + htmlEscape(publicProfileUrl(owner.username)) + '">@' + htmlEscape(owner.username) + '</a> / <a href="' + htmlEscape(storeUrl) + '">' + htmlEscape(shop) + '</a></nav>' +
+    '<section class="hero"><p class="eyebrow">Produit · DARNA MALL</p><h1>' + htmlEscape(name) + '</h1>' +
+    (contextLine ? '<p class="muted">' + contextLine + '</p>' : '') + '</section>' +
+    '<section class="panel">' + (productImage ? '<img class="product-image" src="' + htmlEscape(productImage) + '" alt="' + htmlEscape(name) + '" loading="eager" fetchpriority="high">' : '') +
+    '<p>' + htmlEscape(description) + '</p>' +
+    (hasPrice ? '<p class="price">' + htmlEscape(price.toFixed(3)) + ' TND</p>' : '') +
+    '<p class="muted">Disponible · ' + htmlEscape(shop) + (city ? ' · ' + htmlEscape(city) : '') + '</p>' +
     '<a class="button" href="' + htmlEscape(appUrl) + '">Voir et commander sur DARNA MALL</a><a class="button secondary" href="' + htmlEscape(storeUrl) + '">Voir la boutique</a></section>';
-  return shell({ title: name + ' · ' + shop + ' | DARNA MALL', description, url, image, type: 'product', jsonLd, body });
+  return shell({ title: name + ' | ' + shop + ' | DARNA MALL', description, url, image: socialImage, type: 'product', jsonLd, body });
 }
 export function renderStorePage({ store, owner, url, products }) {
   const shop = String(store.store || 'Boutique DARNA MALL').trim();
