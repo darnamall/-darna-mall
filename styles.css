@@ -2274,3 +2274,14 @@ body.dark-mode .drawer-store-item,body.dark-mode .drawer-my-boutique-create,body
 .product-comment-author strong,.product-comment-reply strong{font-size:13px}
 .product-comment>p,.product-comment-reply p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .product-comment-reply{margin:10px 0 0 14px;padding:10px 12px;border-inline-start:3px solid var(--gold,#c9a45d);background:var(--surface,#f7f8f5);border-radius:8px}
+
+/* DARNA MALL marketplace search results */
+.social-search-tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0}
+.market-search-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.market-search-card{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:12px;border:1px solid var(--line,#e0e6df);border-radius:14px;background:var(--surface,#fff);color:var(--text,#18362c);text-align:start;cursor:pointer}
+.market-search-card>img,.market-search-placeholder{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:11px;background:var(--surface-alt,#edf1eb)}
+.market-search-placeholder{display:grid;place-items:center;font-size:22px;color:var(--gold,#c9a45d)}
+.market-search-card>span:not(.market-search-placeholder){display:grid;gap:4px;min-width:0;flex:1}
+.market-search-card strong,.market-search-card small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.market-search-card small{font-size:12px;color:var(--muted,#6c776e)}
+.market-search-card>b{margin-inline-start:auto;color:var(--gold,#c9a45d)}
