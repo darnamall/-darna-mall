@@ -664,7 +664,7 @@ async function openSellerSpaceAuthenticated(selectedStoreId=null,createNew=false
 }
 
 function promotionProductUrl(storeId,productId){
- return 'https://darna-mall-social-preview.mmzhoussem.workers.dev/p/'+encodeURIComponent(storeId)+'/'+encodeURIComponent(productId);
+ return 'https://app.darnamall.tn/p/'+encodeURIComponent(storeId)+'/'+encodeURIComponent(productId);
 }
 async function shareProductLink(storeId,product){
  const url=window.DarnaProductSeoShareUrl?.(storeId,product)||promotionProductUrl(storeId,product.id);
@@ -675,7 +675,7 @@ async function shareProductLink(storeId,product){
   else window.prompt(lang==='ar'?'انسخ رابط المنتج':'Copiez le lien du produit',url);
  }catch(error){if(error?.name!=='AbortError'){console.warn('DARNA product share:',error);try{await navigator.clipboard.writeText(url);notice(lang==='ar'?'تم نسخ رابط المنتج.':'Lien du produit copié.')}catch{window.prompt(lang==='ar'?'انسخ رابط المنتج':'Copiez le lien du produit',url)}}}
 }
-function promotionImageUrl(storeId,productId){return 'https://darna-mall-social-preview.mmzhoussem.workers.dev/image/'+encodeURIComponent(storeId)+'/'+encodeURIComponent(productId)}
+function promotionImageUrl(storeId,productId){return 'https://app.darnamall.tn/image/'+encodeURIComponent(storeId)+'/'+encodeURIComponent(productId)}
 function openSharedProductRoute(){
  const raw=location.hash.slice(1);if(!raw.startsWith('product='))return;
  const params=new URLSearchParams(raw),storeId=params.get('product'),productId=params.get('id');
