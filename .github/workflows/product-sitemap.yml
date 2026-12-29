@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/generate-product-sitemap.mjs"
       - "tests/product-sitemap.test.mjs"
+      - "cloudflare-workers/darna-mall-social-preview/worker.js"
       - ".github/workflows/product-sitemap.yml"
   push:
     branches: [main]
@@ -35,6 +36,7 @@ jobs:
         with:
           node-version: 22
       - run: node --check scripts/generate-product-sitemap.mjs
+      - run: node --check cloudflare-workers/darna-mall-social-preview/worker.js
       - run: node --test tests/product-sitemap.test.mjs
       - name: Preview sitemap from public Firestore data
         run: node scripts/generate-product-sitemap.mjs
