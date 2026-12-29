@@ -1781,7 +1781,7 @@ body:not(.seller-fullscreen) #app.app-shell>.site-footer{
 .owner-profile-follow{width:100%;margin-bottom:18px}
 .owner-profile-stores-title{margin:10px 0}
 .owner-profile-stores{display:grid;gap:10px}
-.owner-store-card{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:15px;background:var(--card,#fff);color:var(--text,#17372e);text-align:start}
+.owner-store-card{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:15px;background:var(--card,#fff);color:var(--text,#17372e);text-align:start;text-decoration:none;cursor:pointer}
 .owner-store-card img,.owner-store-placeholder{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:12px;background:#123d32;color:#e5c36a;display:grid;place-items:center}
 .owner-store-card span:nth-child(2){flex:1;display:grid;gap:4px}
 .owner-store-card small{font-size:11px;color:var(--muted,#777)}
