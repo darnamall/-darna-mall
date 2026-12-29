@@ -1,0 +1,71 @@
+name: DARNA MALL product sitemap
+
+on:
+  pull_request:
+    paths:
+      - "scripts/generate-product-sitemap.mjs"
+      - "tests/product-sitemap.test.mjs"
+      - "cloudflare-workers/darna-mall-social-preview/worker.js"
+      - ".github/workflows/product-sitemap.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate-product-sitemap.mjs"
+      - "tests/product-sitemap.test.mjs"
+      - ".github/workflows/product-sitemap.yml"
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultObjectFormat
+          GIT_CONFIG_VALUE_0: sha256
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check scripts/generate-product-sitemap.mjs
+      - run: node --check cloudflare-workers/darna-mall-social-preview/worker.js
+      - run: node --test tests/product-sitemap.test.mjs
+      - name: Preview sitemap from public Firestore data
+        run: node scripts/generate-product-sitemap.mjs
+      - name: Validate generated XML
+        run: python -c "import xml.etree.ElementTree as ET; ET.parse('sitemap-products.xml'); print('Product sitemap XML is valid')"
+  generate:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultObjectFormat
+          GIT_CONFIG_VALUE_0: sha256
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check scripts/generate-product-sitemap.mjs
+      - run: node --test tests/product-sitemap.test.mjs
+      - name: Generate public product sitemap
+        run: node scripts/generate-product-sitemap.mjs
+      - name: Commit sitemap when changed
+        run: |
+          if git diff --quiet -- sitemap-products.xml; then
+            echo "Product sitemap is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap-products.xml
+          git commit -m "chore(seo): refresh public product sitemap"
+          git push
