@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, setPersistence, browserLocalPersistence, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, writeBatch, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp, deleteField, writeBatch, increment, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getMessaging, getToken, isSupported, onMessage } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 const firebaseConfig={apiKey:"AIzaSyDIHgC-_8-nVOqekm_fiJ2oAgFlZVWhXM0",authDomain:"darna-mall-216.firebaseapp.com",projectId:"darna-mall-216",storageBucket:"darna-mall-216.firebasestorage.app",messagingSenderId:"1097719045754",appId:"1:1097719045754:web:8ea04cb5154f149743e5c3"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
@@ -395,9 +395,22 @@ async function saveUserProfile(profile){
  const publicRef=doc(db,"publicProfiles",currentUser.uid),previousSnap=await getDoc(publicRef),previous=previousSnap.exists()?previousSnap.data():{};
  const photoURL=String(profile.photoURL??previous.photoURL??previousUser.photoURL??currentUser.photoURL??"").slice(0,500);
  const coverURL=String(profile.coverURL??previous.coverURL??previousUser.coverURL??"").slice(0,500);
- const data={...profile,photoURL,coverURL,uid:currentUser.uid,updatedAt:serverTimestamp()};
- await setDoc(doc(db,"users",currentUser.uid),data,{merge:true});
- await setDoc(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL,coverURL,username:String(profile.username??previous.username??"").replace(/^@/,"").slice(0,24),bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
- return data
+ const username=String(profile.username??previous.username??"").trim().replace(/^@/,"").toLowerCase().slice(0,24);
+ if(username&&!/^[a-z0-9_]{3,24}$/.test(username))throw new Error("invalid-username");
+ const oldUsername=String(previous.username||"").trim().replace(/^@/,"").toLowerCase();
+ const data={...profile,username,photoURL,coverURL,uid:currentUser.uid,updatedAt:serverTimestamp()};
+ const userRef=doc(db,"users",currentUser.uid),usernameRef=username?doc(db,"usernames",username):null,oldUsernameRef=oldUsername&&oldUsername!==username?doc(db,"usernames",oldUsername):null;
+ await runTransaction(db,async transaction=>{
+  let reserved=null,matches=null,oldReserved=null;
+  if(username){reserved=await transaction.get(usernameRef);matches=await transaction.get(query(collection(db,"publicProfiles"),where("username","==",username),limit(3)))}
+  if(oldUsernameRef)oldReserved=await transaction.get(oldUsernameRef);
+  if(reserved?.exists()&&reserved.data().uid!==currentUser.uid)throw new Error("username-taken");
+  if(matches?.docs.some(item=>item.id!==currentUser.uid))throw new Error("username-taken");
+  transaction.set(userRef,data,{merge:true});
+  transaction.set(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL,coverURL,username,bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
+  if(username&&!reserved?.exists())transaction.set(usernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
+  if(oldReserved?.exists()&&oldReserved.data().uid===currentUser.uid)transaction.delete(oldUsernameRef);
+ });
+ return data;
 }
 window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,getPublicProfile,getPublicStore,listOwnerStores,getFollowStats,isFollowingOwner,followOwner,unfollowOwner,listFollowingOwners,listFavoriteKeys,saveFavorite,removeFavorite,reportStore,saveStore, getMyStore,deleteMyStore,listMyLoyaltyTransactions,createLoyaltyRedemption,listAvailableLoyaltyCoupons,listStoreLoyaltyRedemptions,reviewLoyaltyRedemption,listActiveLoyaltyPrograms,getMyLoyaltyProgram,saveMyLoyaltyProgram,listPublicStores,getFestivalSettings,listProducts,getProductEngagement,toggleProductLike,addProductComment,replyProductComment,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listMyOfficialPromotionRequests,requestOfficialPromotion,listFeaturedProducts,listenFeaturedProducts,listMonthlyAwards,hasSeenWeeklyAwardCeremony,markWeeklyAwardCeremonySeen,listStoreRatings,saveStoreRating,createOrder,createPriceOffer,listStorePriceOffers,listCustomerPriceOffers,respondPriceOffer,listCustomerOrders,listStoreOrders,listenStoreOrders,getMyPendingOrderCount,updateOrderStatus,getOrCreateConversation,listMyConversations,getUnreadChatCount,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
