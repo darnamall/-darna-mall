@@ -134,11 +134,13 @@ async function listPublicStores(){const snap=await getDocs(query(collection(db,"
 async function getFestivalSettings(){const snap=await getDoc(doc(db,"publicSettings","festivals"));return snap.exists()?snap.data():{occasions:[],autoActivate:true}}
 async function listProducts(storeId){const snap=await getDocs(collection(db,"stores",storeId,"products"));return snap.docs.map(d=>({id:d.id,...d.data()}))}
 async function getProductEngagement(storeId,productId){
- const base=collection(db,"stores",String(storeId),"products",String(productId));
+ const likesRef=collection(db,"stores",String(storeId),"products",String(productId),"likes");
+ const commentsRef=collection(db,"stores",String(storeId),"products",String(productId),"comments");
+ const likeRef=currentUser?doc(db,"stores",String(storeId),"products",String(productId),"likes",currentUser.uid):null;
  const [likes,comments,ownLike]=await Promise.all([
-  getDocs(collection(base,"likes")),
-  getDocs(collection(base,"comments")),
-  currentUser?getDoc(doc(base,"likes",currentUser.uid)):Promise.resolve(null)
+  getDocs(likesRef),
+  getDocs(commentsRef),
+  likeRef?getDoc(likeRef):Promise.resolve(null)
  ]);
  const rows=comments.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
  return{likesCount:likes.size,liked:!!ownLike?.exists(),comments:rows};
