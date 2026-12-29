@@ -133,6 +133,36 @@ async function setLiveCommentsEnabled(storeId,sessionId,enabled){
 async function listPublicStores(){const snap=await getDocs(query(collection(db,"stores"),where("published","==",true)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.published===true)}
 async function getFestivalSettings(){const snap=await getDoc(doc(db,"publicSettings","festivals"));return snap.exists()?snap.data():{occasions:[],autoActivate:true}}
 async function listProducts(storeId){const snap=await getDocs(collection(db,"stores",storeId,"products"));return snap.docs.map(d=>({id:d.id,...d.data()}))}
+async function getProductEngagement(storeId,productId){
+ const base=collection(db,"stores",String(storeId),"products",String(productId));
+ const [likes,comments,ownLike]=await Promise.all([
+  getDocs(collection(base,"likes")),
+  getDocs(collection(base,"comments")),
+  currentUser?getDoc(doc(base,"likes",currentUser.uid)):Promise.resolve(null)
+ ]);
+ const rows=comments.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ return{likesCount:likes.size,liked:!!ownLike?.exists(),comments:rows};
+}
+async function toggleProductLike(storeId,productId){
+ if(!currentUser)throw new Error("auth-required");
+ const ref=doc(db,"stores",String(storeId),"products",String(productId),"likes",currentUser.uid),snap=await getDoc(ref);
+ if(snap.exists()){await deleteDoc(ref);return false}
+ await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp()});return true;
+}
+async function addProductComment(storeId,productId,text){
+ if(!currentUser)throw new Error("auth-required");
+ const body=String(text||"").trim();if(!body||body.length>500)throw new Error("invalid-comment");
+ const profile=await getUserProfile().catch(()=>null),name=String(profile?.name||currentUser.displayName||"Client DARNA").slice(0,80);
+ const ref=await addDoc(collection(db,"stores",String(storeId),"products",String(productId),"comments"),{authorUid:currentUser.uid,authorName:name,text:body,createdAt:serverTimestamp(),replyText:"",replyUid:"",replyAt:null});
+ return ref.id;
+}
+async function replyProductComment(storeId,productId,commentId,text){
+ if(!currentUser)throw new Error("auth-required");
+ if(!(await ownsStore(String(storeId))))throw new Error("permission-denied");
+ const body=String(text||"").trim();if(!body||body.length>500)throw new Error("invalid-reply");
+ await updateDoc(doc(db,"stores",String(storeId),"products",String(productId),"comments",String(commentId)),{replyText:body,replyUid:currentUser.uid,replyAt:serverTimestamp()});
+ return true;
+}
 async function saveProduct(storeId,product,id){if(!(await ownsStore(storeId)))throw new Error("permission-denied");const ref=id?doc(db,"stores",storeId,"products",id):doc(collection(db,"stores",storeId,"products"));const data={...product,updatedAt:serverTimestamp()};if(!id)data.createdAt=serverTimestamp();await setDoc(ref,data,{merge:true});return ref.id}
 async function removeProduct(storeId,id){if(!(await ownsStore(storeId)))throw new Error("permission-denied");const requests=await getDocs(query(collection(db,"featured"),where("sellerUid","==",currentUser.uid)));const featured=requests.docs.filter(item=>item.data().storeId===String(storeId)&&item.data().productId===String(id));for(const item of featured)await deleteDoc(item.ref);await deleteDoc(doc(db,"stores",storeId,"products",id))}
 async function listMyFeaturedRequests(){if(!currentUser)throw new Error("auth-required");const snap=await getDocs(query(collection(db,"featured"),where("sellerUid","==",currentUser.uid)));return snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))}
@@ -368,4 +398,4 @@ async function saveUserProfile(profile){
  await setDoc(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL,coverURL,username:String(profile.username??previous.username??"").replace(/^@/,"").slice(0,24),bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
  return data
 }
-window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,getPublicProfile,getPublicStore,listOwnerStores,getFollowStats,isFollowingOwner,followOwner,unfollowOwner,listFollowingOwners,listFavoriteKeys,saveFavorite,removeFavorite,reportStore,saveStore, getMyStore,deleteMyStore,listMyLoyaltyTransactions,createLoyaltyRedemption,listAvailableLoyaltyCoupons,listStoreLoyaltyRedemptions,reviewLoyaltyRedemption,listActiveLoyaltyPrograms,getMyLoyaltyProgram,saveMyLoyaltyProgram,listPublicStores,getFestivalSettings,listProducts,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listMyOfficialPromotionRequests,requestOfficialPromotion,listFeaturedProducts,listenFeaturedProducts,listMonthlyAwards,hasSeenWeeklyAwardCeremony,markWeeklyAwardCeremonySeen,listStoreRatings,saveStoreRating,createOrder,createPriceOffer,listStorePriceOffers,listCustomerPriceOffers,respondPriceOffer,listCustomerOrders,listStoreOrders,listenStoreOrders,getMyPendingOrderCount,updateOrderStatus,getOrCreateConversation,listMyConversations,getUnreadChatCount,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
+window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,getPublicProfile,getPublicStore,listOwnerStores,getFollowStats,isFollowingOwner,followOwner,unfollowOwner,listFollowingOwners,listFavoriteKeys,saveFavorite,removeFavorite,reportStore,saveStore, getMyStore,deleteMyStore,listMyLoyaltyTransactions,createLoyaltyRedemption,listAvailableLoyaltyCoupons,listStoreLoyaltyRedemptions,reviewLoyaltyRedemption,listActiveLoyaltyPrograms,getMyLoyaltyProgram,saveMyLoyaltyProgram,listPublicStores,getFestivalSettings,listProducts,getProductEngagement,toggleProductLike,addProductComment,replyProductComment,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listMyOfficialPromotionRequests,requestOfficialPromotion,listFeaturedProducts,listenFeaturedProducts,listMonthlyAwards,hasSeenWeeklyAwardCeremony,markWeeklyAwardCeremonySeen,listStoreRatings,saveStoreRating,createOrder,createPriceOffer,listStorePriceOffers,listCustomerPriceOffers,respondPriceOffer,listCustomerOrders,listStoreOrders,listenStoreOrders,getMyPendingOrderCount,updateOrderStatus,getOrCreateConversation,listMyConversations,getUnreadChatCount,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
