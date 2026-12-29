@@ -360,6 +360,37 @@ service cloud.firestore {
           && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
         allow update: if signedIn() && isStoreOwner(storeId) && validProduct(request.resource.data);
         allow delete: if signedIn() && isStoreOwner(storeId);
+        match /likes/{userId} {
+          allow read: if isAdmin() || isStoreOwner(storeId)
+            || (exists(/databases/$(database)/documents/stores/$(storeId)) && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true);
+          allow create: if signedIn() && request.auth.uid == userId
+            && exists(/databases/$(database)/documents/stores/$(storeId)/products/$(productId))
+            && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true
+            && request.resource.data.keys().hasOnly(['uid','createdAt'])
+            && request.resource.data.uid == userId
+            && request.resource.data.createdAt is timestamp;
+          allow update: if false;
+          allow delete: if signedIn() && request.auth.uid == userId;
+        }
+        match /comments/{commentId} {
+          allow read: if isAdmin() || isStoreOwner(storeId)
+            || (exists(/databases/$(database)/documents/stores/$(storeId)) && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true);
+          allow create: if signedIn()
+            && exists(/databases/$(database)/documents/stores/$(storeId)/products/$(productId))
+            && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true
+            && request.resource.data.keys().hasOnly(['authorUid','authorName','text','createdAt','replyText','replyUid','replyAt'])
+            && request.resource.data.authorUid == request.auth.uid
+            && request.resource.data.authorName is string && request.resource.data.authorName.size() > 0 && request.resource.data.authorName.size() <= 80
+            && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+            && request.resource.data.createdAt is timestamp
+            && request.resource.data.replyText == '' && request.resource.data.replyUid == '' && request.resource.data.replyAt == null;
+          allow update: if signedIn() && isStoreOwner(storeId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyText','replyUid','replyAt'])
+            && request.resource.data.replyText is string && request.resource.data.replyText.size() > 0 && request.resource.data.replyText.size() <= 500
+            && request.resource.data.replyUid == request.auth.uid
+            && request.resource.data.replyAt is timestamp;
+          allow delete: if signedIn() && (isStoreOwner(storeId) || isAdmin());
+        }
       }
     }
     // DARNA LIVE — one root document per store, isolated data per session.
