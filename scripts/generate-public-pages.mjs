@@ -103,7 +103,7 @@ export function buildProductSeoDescription({ product, store }) {
   const details = String(product?.details || '').replace(/\\s+/g, ' ').trim();
   const category = String(product?.category || store?.category || '').replace(/\\s+/g, ' ').trim();
   const city = String(store?.city || '').replace(/\\s+/g, ' ').trim();
-  const lead = details || ('Découvrez ' + name + ' dans la boutique ' + shop + ' sur DARNA MALL.');
+  const lead = details ? name + ' — ' + details : ('Découvrez ' + name + ' dans la boutique ' + shop + ' sur DARNA MALL.');
   const context = [
     category ? 'Catégorie : ' + category + '.' : '',
     city ? 'Boutique située à ' + city + '.' : '',
