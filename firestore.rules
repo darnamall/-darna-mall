@@ -315,11 +315,8 @@ service cloud.firestore {
         && request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 500
         && request.resource.data.coverURL is string && request.resource.data.coverURL.size() <= 500
         && (request.resource.data.coverURL == '' || request.resource.data.coverURL.matches('https://res[.]cloudinary[.]com/.*'))
-        && request.resource.data.username is string && (request.resource.data.username == '' || request.resource.data.username.matches('^[a-z0-9_]{3,24}
-        && request.resource.data.bio is string && request.resource.data.bio.size() <= 240
-        && request.resource.data.updatedAt is timestamp;
-      allow delete: if false;
-    }))
+        && request.resource.data.username is string
+        && (request.resource.data.username == '' || request.resource.data.username.matches('^[a-z0-9_]{3,24}$'))
         && request.resource.data.bio is string && request.resource.data.bio.size() <= 240
         && request.resource.data.updatedAt is timestamp;
       allow delete: if false;
