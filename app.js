@@ -678,7 +678,7 @@ function promotionProductUrl(storeId,productId,store,product,owner,ownerStores,p
 function shareProductLink(storeId,product){
  const store=publicStores[storeId]||{},context=productShareContexts[String(storeId)]||{},owner=context.owner||null,ownerStores=context.ownerStores||[store],products=context.products||storeProducts[storeId]||[];
  const url=context.owner?window.DarnaProductSeoShareUrl?.(storeId,store,product,owner,ownerStores,products):null;
- const shareUrl=url||new URL('/','https://app.darnamall.tn').href;
+ let shareUrl=url||new URL('/','https://app.darnamall.tn').href;
  if(!url){const fallback=new URL(shareUrl);fallback.searchParams.set('product',String(storeId));fallback.searchParams.set('id',String(product.id));shareUrl=fallback.href;}
  const title=product.name||'DARNA MALL',textValue=lang==='ar'?'اكتشف هذا المنتج على DARNA MALL':'Découvrez ce produit sur DARNA MALL';
  // Call the native share sheet synchronously inside the user's click gesture.
