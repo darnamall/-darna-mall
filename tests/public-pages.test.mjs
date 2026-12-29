@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  decodeFirestoreValue, decodeFields, slug, usernameSlug, chooseUniqueSlug,
+  publicProfileUrl, publicStoreUrl, publicProductUrl, assertHasPublicProducts,
+  renderProductPage, renderStorePage, renderProfilePage, renderRedirectHtml
+} from '../scripts/generate-public-pages.mjs';
+
+test('decodes Firestore primitive, array and map values', () => {
+  assert.equal(decodeFirestoreValue({ stringValue: 'Sac' }), 'Sac');
+  assert.equal(decodeFirestoreValue({ integerValue: '12500' }), 12500);
+  assert.deepEqual(decodeFirestoreValue({ arrayValue: { values: [{ stringValue: 'a' }, { stringValue: 'b' }] } }), ['a', 'b']);
+  assert.deepEqual(decodeFields({ name: { stringValue: 'Produit' }, active: { booleanValue: true } }), { name: 'Produit', active: true });
+});
+
+test('builds the approved public URL hierarchy without exposing document IDs', () => {
+  assert.equal(publicProfileUrl('houssem'), 'https://app.darnamall.tn/@houssem/');
+  assert.equal(publicStoreUrl('houssem', 'Gaming Store'), 'https://app.darnamall.tn/@houssem/gaming-store/');
+  assert.equal(publicProductUrl('houssem', 'Gaming Store', 'Cable USB Type C'), 'https://app.darnamall.tn/@houssem/gaming-store/cable-usb-type-c');
+});
+
+test('creates deterministic unique slugs only when names collide', () => {
+  const used = new Set();
+  assert.equal(chooseUniqueSlug('Cable USB Type C', 'product-001', used), 'cable-usb-type-c');
+  assert.equal(chooseUniqueSlug('Cable USB Type C', 'product-002', used), 'cable-usb-type-c-oduct-002');
+  assert.equal(usernameSlug('@houssem_1'), 'houssem_1');
+  assert.equal(usernameSlug('bad name', 'vendeur-test'), 'vendeur-test');
+  assert.equal(slug('  '), 'produit');
+});
+
+test('renders crawlable product HTML with canonical, social metadata and Product JSON-LD', () => {
+  const html = renderProductPage({
+    product: { id: 'internal-id-123', name: 'Gâteau pistache', details: 'Création artisanale', price: 32, available: true, imageUrl: 'https://res.cloudinary.com/demo/image/upload/p1.jpg' },
+    store: { store: 'Délices', category: 'Traiteur' },
+    owner: { username: 'houssem', name: 'Houssem' },
+    url: 'https://app.darnamall.tn/@houssem/delices/gateau-pistache/',
+    storeUrl: 'https://app.darnamall.tn/@houssem/delices/',
+    appUrl: 'https://app.darnamall.tn/?product=store123&id=product123'
+  });
+  assert.match(html, /<h1>Gâteau pistache<\\/h1>/);
+  assert.match(html, /rel="canonical" href="https:\\/\\/app\\.darnamall\\.tn\\/@houssem\\/delices\\/gateau-pistache\\//);
+  assert.match(html, /"@type":"Product"/);
+  assert.match(html, /"priceCurrency":"TND"/);
+  assert.match(html, /og:image/);
+  assert.match(html, /internal-id-123/);
+  assert.match(html, /href="https:\\/\\/app\\.darnamall\\.tn\\/@houssem\\/delices\\//);
+});
+
+test('renders profile and store pages linking to their hierarchical children', () => {
+  const profile = renderProfilePage({ owner: { username: 'houssem', name: 'Houssem' }, url: 'https://app.darnamall.tn/@houssem/', stores: [{ name: 'Gaming Store', url: 'https://app.darnamall.tn/@houssem/gaming-store/' }] });
+  assert.match(profile, /ProfilePage/);
+  assert.match(profile, /href="https:\\/\\/app\\.darnamall\\.tn\\/@houssem\\/gaming-store\\//);
+  const store = renderStorePage({ store: { store: 'Gaming Store' }, owner: { username: 'houssem' }, url: 'https://app.darnamall.tn/@houssem/gaming-store/', products: [{ name: 'Cable', url: 'https://app.darnamall.tn/@houssem/gaming-store/cable/' }] });
+  assert.match(store, /"@type":"Store"/);
+  assert.match(store, /href="https:\\/\\/app\\.darnamall\\.tn\\/@houssem\\/gaming-store\\/cable\\//);
+});
+
+test('keeps a visible redirect for a renamed public URL', () => {
+  const html = renderRedirectHtml('https://app.darnamall.tn/@houssem/gaming-store/cable/');
+  assert.match(html, /http-equiv="refresh"/);
+  assert.match(html, /location\\.replace/);
+  assert.match(html, /rel="canonical"/);
+});
+
+test('refuses to overwrite sitemaps when no public products are returned', () => {
+  assert.throws(() => assertHasPublicProducts([]), /no published products/);
+  assert.equal(assertHasPublicProducts(['<url/>']).length, 1);
+});
