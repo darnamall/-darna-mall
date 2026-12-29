@@ -30,6 +30,10 @@ jobs:
           node-version: 22
       - run: node --check scripts/generate-product-sitemap.mjs
       - run: node --test tests/product-sitemap.test.mjs
+      - name: Preview sitemap from public Firestore data
+        run: node scripts/generate-product-sitemap.mjs
+      - name: Validate generated XML
+        run: python -c "import xml.etree.ElementTree as ET; ET.parse('sitemap-products.xml'); print('Product sitemap XML is valid')"
   generate:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
