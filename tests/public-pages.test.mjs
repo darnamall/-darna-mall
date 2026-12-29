@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   decodeFirestoreValue, decodeFields, slug, usernameSlug, chooseUniqueSlug,
   publicProfileUrl, publicStoreUrl, publicProductUrl, assertHasPublicProducts,
-  renderProductPage, renderStorePage, renderProfilePage, renderRedirectHtml
+  renderProductPage, buildProductSeoDescription, renderStorePage, renderProfilePage, renderRedirectHtml
 } from '../scripts/generate-public-pages.mjs';
 
 test('decodes Firestore primitive, array and map values', () => {
@@ -45,6 +45,27 @@ test('renders crawlable product HTML with canonical, social metadata and Product
   assert.ok(html.includes('og:image'));
   assert.ok(html.includes('internal-id-123'));
   assert.ok(html.includes('href="https://app.darnamall.tn/@houssem/delices/"'));
+});
+
+test('builds useful product descriptions from real product and store fields without inventing attributes', () => {
+  const description = buildProductSeoDescription({
+    product: { name: 'كعابر اللوز', details: 'حلويات تونسية باللوز', category: 'Pâtisserie' },
+    store: { store: 'Kaark warka', city: 'Zaghouan' }
+  });
+  assert.ok(description.includes('حلويات تونسية باللوز'));
+  assert.ok(description.includes('Pâtisserie'));
+  assert.ok(description.includes('Zaghouan'));
+  assert.ok(!description.includes('500 g'));
+});
+
+test('uses a truthful fallback description when product details are missing', () => {
+  const description = buildProductSeoDescription({
+    product: { name: 'كعك ورقة' },
+    store: { store: 'Kaark warka' }
+  });
+  assert.ok(description.includes('كعك ورقة'));
+  assert.ok(description.includes('Kaark warka'));
+  assert.ok(description.includes('DARNA MALL'));
 });
 
 test('renders profile and store pages linking to their hierarchical children', () => {
