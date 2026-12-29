@@ -40,7 +40,7 @@ jobs:
           GIT_CONFIG_KEY_0: init.defaultObjectFormat
           GIT_CONFIG_VALUE_0: sha256
         with:
-          ref: refs/pull/\${{ github.event.pull_request.number }}/head
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
       - uses: actions/setup-node@v4
         with:
           node-version: 22
