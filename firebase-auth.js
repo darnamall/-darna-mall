@@ -400,12 +400,15 @@ async function saveUserProfile(profile){
  const oldUsername=String(previous.username||"").trim().replace(/^@/,"").toLowerCase();
  const data={...profile,username,photoURL,coverURL,uid:currentUser.uid,updatedAt:serverTimestamp()};
  const userRef=doc(db,"users",currentUser.uid),usernameRef=username?doc(db,"usernames",username):null,oldUsernameRef=oldUsername&&oldUsername!==username?doc(db,"usernames",oldUsername):null;
+ if(username){
+  const legacyMatches=await getDocs(query(collection(db,"publicProfiles"),where("username","==",username),limit(3)));
+  if(legacyMatches.docs.some(item=>item.id!==currentUser.uid))throw new Error("username-taken");
+ }
  await runTransaction(db,async transaction=>{
-  let reserved=null,matches=null,oldReserved=null;
-  if(username){reserved=await transaction.get(usernameRef);matches=await transaction.get(query(collection(db,"publicProfiles"),where("username","==",username),limit(3)))}
+  let reserved=null,oldReserved=null;
+  if(username)reserved=await transaction.get(usernameRef);
   if(oldUsernameRef)oldReserved=await transaction.get(oldUsernameRef);
   if(reserved?.exists()&&reserved.data().uid!==currentUser.uid)throw new Error("username-taken");
-  if(matches?.docs.some(item=>item.id!==currentUser.uid))throw new Error("username-taken");
   transaction.set(userRef,data,{merge:true});
   transaction.set(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL,coverURL,username,bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
   if(username&&!reserved?.exists())transaction.set(usernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
