@@ -32,7 +32,7 @@ export function slug(value, fallback = 'produit') {
 }
 export function usernameSlug(value, fallback = 'vendeur') {
   const result = String(value || '').trim().replace(/^@/, '').toLowerCase().slice(0, 24);
-  return /^[a-z0-9_]{3,24}$/.test(result) ? result : fallback;
+  return /^[a-z0-9_]{3,24}$/.test(result) || /^vendeur-[a-z0-9]{1,16}$/.test(result) ? result : fallback;
 }
 export function chooseUniqueSlug(value, stableId, used) {
   const base = slug(value);
