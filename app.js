@@ -76,16 +76,14 @@ let noticeTimer;function notice(message){const n=$('#notice');n.textContent=mess
 // DARNA MALL public access mode. Set to 'maintenance' only during a planned outage.
 // Public mode is intentional: the 26 December 2026 launch date has passed.
 const APP_ACCESS_MODE='public'; // 'public' | 'maintenance'
-const splash=$('#splash'),app=$('#app'),launchGate=$('#launchGate');
+const splash=$('#splash'),app=$('#app');
 function showAppAfterLaunch(){
- if(launchGate)launchGate.hidden=true;
  splash?.remove();
  if(app)app.hidden=false;
 }
 if(APP_ACCESS_MODE==='maintenance'){
  splash?.remove();
  if(app)app.hidden=true;
- if(launchGate)launchGate.hidden=false;
 }else{
  showAppAfterLaunch();
 }
