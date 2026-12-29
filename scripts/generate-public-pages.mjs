@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'darna-mall-216';
 const ORIGIN = 'https://app.darnamall.tn';
@@ -241,8 +242,8 @@ async function main() {
     if (safeGeneratedPath(oldPath) && !pages.has(oldPath)) await rm(new URL('../' + oldPath, import.meta.url), { force: true });
   }
   for (const [path, html] of pages) {
-    const target = new URL('../' + path, import.meta.url);
-    await mkdir(dirname(target.pathname), { recursive: true });
+    const target = fileURLToPath(new URL('../' + path, import.meta.url));
+    await mkdir(dirname(target), { recursive: true });
     await writeFile(target, html, 'utf8');
   }
   await writeFile(MANIFEST, JSON.stringify({ version: 1, generatedAt: new Date().toISOString(), entries, aliases: [...uniqueAliases.values()] }, null, 2) + '\n', 'utf8');
