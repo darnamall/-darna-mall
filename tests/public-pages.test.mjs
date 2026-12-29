@@ -15,6 +15,7 @@ test('decodes Firestore primitive, array and map values', () => {
 
 test('builds the approved public URL hierarchy without exposing document IDs', () => {
   assert.equal(publicProfileUrl('houssem'), 'https://app.darnamall.tn/@houssem/');
+  assert.equal(publicProfileUrl('vendeur-f6x1ati1'), 'https://app.darnamall.tn/@vendeur-f6x1ati1/');
   assert.equal(publicStoreUrl('houssem', 'Gaming Store'), 'https://app.darnamall.tn/@houssem/gaming-store/');
   assert.equal(publicProductUrl('houssem', 'Gaming Store', 'Cable USB Type C'), 'https://app.darnamall.tn/@houssem/gaming-store/cable-usb-type-c');
 });
