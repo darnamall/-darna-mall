@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T19:14:07.908Z",
+  "generatedAt": "2026-12-29T19:15:07.764Z",
   "entries": [
     {
       "key": "profile:Q8RQ1CSGNaSCa5PxK6TDF6x1Ati1",
       "type": "profile",
       "path": "@vendeur-f6x1ati1/index.html",
-      "url": "https://app.darnamall.tn/@vendeur/",
+      "url": "https://app.darnamall.tn/@vendeur-f6x1ati1/",
       "ownerUid": "Q8RQ1CSGNaSCa5PxK6TDF6x1Ati1"
     },
     {
       "key": "store:0K7fdKZIGQz2CuUYjdfK",
       "type": "store",
       "path": "@vendeur-f6x1ati1/lora-collection/index.html",
-      "url": "https://app.darnamall.tn/@vendeur/lora-collection/",
+      "url": "https://app.darnamall.tn/@vendeur-f6x1ati1/lora-collection/",
       "ownerUid": "Q8RQ1CSGNaSCa5PxK6TDF6x1Ati1",
       "storeId": "0K7fdKZIGQz2CuUYjdfK",
       "slug": "lora-collection",
@@ -97,14 +97,14 @@
       "key": "profile:5zA01yDm8Ccm1FMwppBREX9wktG2",
       "type": "profile",
       "path": "@vendeur-ex9wktg2/index.html",
-      "url": "https://app.darnamall.tn/@vendeur/",
+      "url": "https://app.darnamall.tn/@vendeur-ex9wktg2/",
       "ownerUid": "5zA01yDm8Ccm1FMwppBREX9wktG2"
     },
     {
       "key": "store:ycYUWxPKIGL4QB942BQL",
       "type": "store",
       "path": "@vendeur-ex9wktg2/gaming-store/index.html",
-      "url": "https://app.darnamall.tn/@vendeur/gaming-store/",
+      "url": "https://app.darnamall.tn/@vendeur-ex9wktg2/gaming-store/",
       "ownerUid": "5zA01yDm8Ccm1FMwppBREX9wktG2",
       "storeId": "ycYUWxPKIGL4QB942BQL",
       "slug": "gaming-store",
