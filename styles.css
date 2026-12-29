@@ -2285,3 +2285,17 @@ body.dark-mode .drawer-store-item,body.dark-mode .drawer-my-boutique-create,body
 .market-search-card strong,.market-search-card small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .market-search-card small{font-size:12px;color:var(--muted,#6c776e)}
 .market-search-card>b{margin-inline-start:auto;color:var(--gold,#c9a45d)}
+
+/* DARNA MALL gallery gestures and related products */
+.product-gallery-main{overflow:hidden;border-radius:18px;touch-action:pan-y}
+.product-gallery-main .product-detail-image{transition:transform .22s ease;transform-origin:center;cursor:zoom-in}
+.product-gallery-main .product-detail-image.is-zoomed{transform:scale(1.7);cursor:zoom-out}
+.related-products{margin-top:22px;padding-top:16px;border-top:1px solid var(--line,#e1e6df)}
+.related-products h3{margin:0 0 12px}
+.related-products-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.related-product-card{display:grid;gap:6px;min-width:0;padding:9px;border:1px solid var(--line,#e0e6df);border-radius:13px;background:var(--surface,#fff);color:var(--text,#18362c);text-align:start;cursor:pointer}
+.related-product-card img,.related-product-placeholder{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;background:var(--surface-alt,#edf1eb)}
+.related-product-placeholder{display:grid;place-items:center;color:var(--gold,#c9a45d);font-size:26px}
+.related-product-card strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.related-product-card small{font-size:12px;color:var(--muted,#6c776e)}
+@media(min-width:640px){.related-products-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
