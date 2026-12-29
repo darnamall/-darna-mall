@@ -70,6 +70,7 @@ test('builds useful product descriptions from real product and store fields with
     store: { store: 'Kaark warka', city: 'Zaghouan' }
   });
   assert.ok(description.includes('حلويات تونسية باللوز'));
+  assert.ok(description.startsWith('كعابر اللوز'));
   assert.ok(description.includes('Pâtisserie'));
   assert.ok(description.includes('Zaghouan'));
   assert.ok(!description.includes('500 g'));
