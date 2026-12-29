@@ -100,6 +100,7 @@ export default {
     const owner = store.ownerUid ? fields(await getDoc("publicProfiles/" + encodeURIComponent(store.ownerUid))) : null;
     const name = String(product.name || "Produit DARNA MALL").slice(0, 120);
     const shop = String(store.store || "DARNA MALL").slice(0, 120);
+    // Reuse this validated Cloudinary-only list for both preview markup and Product JSON-LD.
     const images = [...new Set([product.imageUrl, ...(Array.isArray(product.images) ? product.images : [])]
       .filter(value => typeof value === "string" && value.startsWith("https://res.cloudinary.com/")))];
     const image = images[0] || "https://app.darnamall.tn/Logodanrnamall.webp";
