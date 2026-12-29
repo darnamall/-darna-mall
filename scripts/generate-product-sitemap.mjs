@@ -39,6 +39,33 @@ export function xmlEscape(value) {
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'
   })[char]);
 }
+async function listPublishedStores() {
+  const documents = [];
+  let cursor = '';
+  for (;;) {
+    const structuredQuery = {
+      from: [{ collectionId: 'stores' }],
+      where: { fieldFilter: { field: { fieldPath: 'published' }, op: 'EQUAL', value: { booleanValue: true } } },
+      orderBy: [{ field: { fieldPath: '__name__' }, direction: 'ASCENDING' }],
+      limit: 1000
+    };
+    if (cursor) structuredQuery.startAt = { values: [{ referenceValue: cursor }], before: false };
+    const response = await fetch(API_ROOT + ':runQuery', {
+      method: 'POST',
+      headers: { accept: 'application/json', 'content-type': 'application/json' },
+      body: JSON.stringify({ structuredQuery })
+    });
+    if (!response.ok) throw new Error('Firestore published-store query failed (' + response.status + ')');
+    const rows = await response.json();
+    const page = (Array.isArray(rows) ? rows : []).map(row => row.document).filter(Boolean);
+    documents.push(...page);
+    if (page.length < 1000) break;
+    const nextCursor = page[page.length - 1].name;
+    if (!nextCursor || nextCursor === cursor) throw new Error('Firestore store pagination did not advance');
+    cursor = nextCursor;
+  }
+  return documents;
+}
 async function listDocuments(collectionPath) {
   const documents = [];
   let pageToken = '';
@@ -68,7 +95,7 @@ function timestampDate(value) {
   return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
 }
 async function main() {
-  const stores = await listDocuments('stores');
+  const stores = await listPublishedStores();
   const profileCache = new Map();
   const urls = new Map();
   for (const storeDoc of stores) {
