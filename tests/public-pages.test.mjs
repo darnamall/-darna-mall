@@ -56,7 +56,8 @@ test('does not label the marketplace logo as the product image when no product p
     storeUrl: 'https://app.darnamall.tn/@houssem/boutique-test/',
     appUrl: 'https://app.darnamall.tn/'
   });
-  const jsonText = html.split('<script type="application/ld+json">')[1].split('</script>')[0];\n  const json = JSON.parse(jsonText);
+  const jsonText = html.split('<script type="application/ld+json">')[1].split('</script>')[0];
+  const json = JSON.parse(jsonText);
   const product = json['@graph'].find(item => item['@type'] === 'Product');
   assert.equal('image' in product, false);
   assert.ok(!html.includes('class="product-image"'));
