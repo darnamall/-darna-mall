@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T19:14:07.908Z",
+  "entries": [
+    {
+      "key": "profile:Q8RQ1CSGNaSCa5PxK6TDF6x1Ati1",
+      "type": "profile",
+      "path": "@vendeur-f6x1ati1/index.html",
+      "url": "https://app.darnamall.tn/@vendeur/",
+      "ownerUid": "Q8RQ1CSGNaSCa5PxK6TDF6x1Ati1"
+    },
+    {
+      "key": "store:0K7fdKZIGQz2CuUYjdfK",
+      "type": "store",
+      "path": "@vendeur-f6x1ati1/lora-collection/index.html",
+      "url": "https://app.darnamall.tn/@vendeur/lora-collection/",
+      "ownerUid": "Q8RQ1CSGNaSCa5PxK6TDF6x1Ati1",
+      "storeId": "0K7fdKZIGQz2CuUYjdfK",
+      "slug": "lora-collection",
+      "slugBase": "lora-collection"
+    },
+    {
+      "key": "profile:ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "type": "profile",
+      "path": "@darna_mall/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2"
+    },
+    {
+      "key": "store:1rHucIp0bEFHniNtSmuv",
+      "type": "store",
+      "path": "@darna_mall/chocolat-royal-s-r/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/chocolat-royal-s-r/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "1rHucIp0bEFHniNtSmuv",
+      "slug": "chocolat-royal-s-r",
+      "slugBase": "chocolat-royal-s-r"
+    },
+    {
+      "key": "store:SY9oWx67QuY6ZOKAOhli",
+      "type": "store",
+      "path": "@darna_mall/kaark-warka/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/kaark-warka/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "SY9oWx67QuY6ZOKAOhli",
+      "slug": "kaark-warka",
+      "slugBase": "kaark-warka"
+    },
+    {
+      "key": "store:VvadezS92rgAS2LBTmUs",
+      "type": "store",
+      "path": "@darna_mall/dose-gourmande/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/dose-gourmande/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "VvadezS92rgAS2LBTmUs",
+      "slug": "dose-gourmande",
+      "slugBase": "dose-gourmande"
+    },
+    {
+      "key": "store:ehcfsW7loh3uwecg25hG",
+      "type": "store",
+      "path": "@darna_mall/ma-maison-de-biscuit/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/ma-maison-de-biscuit/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "ehcfsW7loh3uwecg25hG",
+      "slug": "ma-maison-de-biscuit",
+      "slugBase": "ma-maison-de-biscuit"
+    },
+    {
+      "key": "store:zwRb9SVLKTJTlTmMkscY",
+      "type": "store",
+      "path": "@darna_mall/les-délices-de-nousa/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/les-délices-de-nousa/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "zwRb9SVLKTJTlTmMkscY",
+      "slug": "les-délices-de-nousa",
+      "slugBase": "les-délices-de-nousa"
+    },
+    {
+      "key": "profile:NYy1I1r3YKRT11sYcV7dQuHiwVu2",
+      "type": "profile",
+      "path": "@hosi123/index.html",
+      "url": "https://app.darnamall.tn/@hosi123/",
+      "ownerUid": "NYy1I1r3YKRT11sYcV7dQuHiwVu2"
+    },
+    {
+      "key": "store:JXs2swLvrrMYlfiebVku",
+      "type": "store",
+      "path": "@hosi123/deluxe/index.html",
+      "url": "https://app.darnamall.tn/@hosi123/deluxe/",
+      "ownerUid": "NYy1I1r3YKRT11sYcV7dQuHiwVu2",
+      "storeId": "JXs2swLvrrMYlfiebVku",
+      "slug": "deluxe",
+      "slugBase": "deluxe"
+    },
+    {
+      "key": "profile:5zA01yDm8Ccm1FMwppBREX9wktG2",
+      "type": "profile",
+      "path": "@vendeur-ex9wktg2/index.html",
+      "url": "https://app.darnamall.tn/@vendeur/",
+      "ownerUid": "5zA01yDm8Ccm1FMwppBREX9wktG2"
+    },
+    {
+      "key": "store:ycYUWxPKIGL4QB942BQL",
+      "type": "store",
+      "path": "@vendeur-ex9wktg2/gaming-store/index.html",
+      "url": "https://app.darnamall.tn/@vendeur/gaming-store/",
+      "ownerUid": "5zA01yDm8Ccm1FMwppBREX9wktG2",
+      "storeId": "ycYUWxPKIGL4QB942BQL",
+      "slug": "gaming-store",
+      "slugBase": "gaming-store"
+    },
+    {
+      "key": "product:1rHucIp0bEFHniNtSmuv:tYGTLJuGUSEdrnDDs3IF",
+      "type": "product",
+      "path": "@darna_mall/chocolat-royal-s-r/بوكس-شوكولاتة-ملكي-فاخر-25-قطعة/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/chocolat-royal-s-r/بوكس-شوكولاتة-ملكي-فاخر-25-قطعة/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "1rHucIp0bEFHniNtSmuv",
+      "productId": "tYGTLJuGUSEdrnDDs3IF",
+      "slug": "بوكس-شوكولاتة-ملكي-فاخر-25-قطعة",
+      "slugBase": "بوكس-شوكولاتة-ملكي-فاخر-25-قطعة"
+    },
+    {
+      "key": "product:SY9oWx67QuY6ZOKAOhli:Q9A6KiqahEqICqELvVBy",
+      "type": "product",
+      "path": "@darna_mall/kaark-warka/كعك-ورقة/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/kaark-warka/كعك-ورقة/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "SY9oWx67QuY6ZOKAOhli",
+      "productId": "Q9A6KiqahEqICqELvVBy",
+      "slug": "كعك-ورقة",
+      "slugBase": "كعك-ورقة"
+    },
+    {
+      "key": "product:SY9oWx67QuY6ZOKAOhli:fD9PFGIBUOSdgJCtD1vh",
+      "type": "product",
+      "path": "@darna_mall/kaark-warka/كعابر-اللوز/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/kaark-warka/كعابر-اللوز/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "SY9oWx67QuY6ZOKAOhli",
+      "productId": "fD9PFGIBUOSdgJCtD1vh",
+      "slug": "كعابر-اللوز",
+      "slugBase": "كعابر-اللوز"
+    },
+    {
+      "key": "product:SY9oWx67QuY6ZOKAOhli:z4rfUm26PaVhEQG1OkPk",
+      "type": "product",
+      "path": "@darna_mall/kaark-warka/بقلاوة-بالفاكية/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/kaark-warka/بقلاوة-بالفاكية/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "SY9oWx67QuY6ZOKAOhli",
+      "productId": "z4rfUm26PaVhEQG1OkPk",
+      "slug": "بقلاوة-بالفاكية",
+      "slugBase": "بقلاوة-بالفاكية"
+    },
+    {
+      "key": "product:VvadezS92rgAS2LBTmUs:pmeX0cr1sXnOM7SMnLaq",
+      "type": "product",
+      "path": "@darna_mall/dose-gourmande/pack-spécial-réveillon-30-pièces/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/dose-gourmande/pack-spécial-réveillon-30-pièces/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "VvadezS92rgAS2LBTmUs",
+      "productId": "pmeX0cr1sXnOM7SMnLaq",
+      "slug": "pack-spécial-réveillon-30-pièces",
+      "slugBase": "pack-spécial-réveillon-30-pièces"
+    },
+    {
+      "key": "product:ehcfsW7loh3uwecg25hG:p3QodGjh5fZEs4UjKaAZ",
+      "type": "product",
+      "path": "@darna_mall/ma-maison-de-biscuit/الصابلي-وبول-ات-الشوكولا/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/ma-maison-de-biscuit/الصابلي-وبول-ات-الشوكولا/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "ehcfsW7loh3uwecg25hG",
+      "productId": "p3QodGjh5fZEs4UjKaAZ",
+      "slug": "الصابلي-وبول-ات-الشوكولا",
+      "slugBase": "الصابلي-وبول-ات-الشوكولا"
+    },
+    {
+      "key": "product:zwRb9SVLKTJTlTmMkscY:0KHtaE1InGBTwAuCH9Bh",
+      "type": "product",
+      "path": "@darna_mall/les-délices-de-nousa/pack-brik-danouni-15-pièces/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/les-délices-de-nousa/pack-brik-danouni-15-pièces/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "zwRb9SVLKTJTlTmMkscY",
+      "productId": "0KHtaE1InGBTwAuCH9Bh",
+      "slug": "pack-brik-danouni-15-pièces",
+      "slugBase": "pack-brik-danouni-15-pièces"
+    },
+    {
+      "key": "product:JXs2swLvrrMYlfiebVku:1pnEKKrOWmvcCBloYuUA",
+      "type": "product",
+      "path": "@hosi123/deluxe/gâteau-l-absolu-noisette-édition-nouvel-an/index.html",
+      "url": "https://app.darnamall.tn/@hosi123/deluxe/gâteau-l-absolu-noisette-édition-nouvel-an/",
+      "ownerUid": "NYy1I1r3YKRT11sYcV7dQuHiwVu2",
+      "storeId": "JXs2swLvrrMYlfiebVku",
+      "productId": "1pnEKKrOWmvcCBloYuUA",
+      "slug": "gâteau-l-absolu-noisette-édition-nouvel-an",
+      "slugBase": "gâteau-l-absolu-noisette-édition-nouvel-an"
+    },
+    {
+      "key": "product:JXs2swLvrrMYlfiebVku:c4rF8zeyJJODces0Lo1Z",
+      "type": "product",
+      "path": "@hosi123/deluxe/gâteau-intense-pistache-édition-nouvel-an/index.html",
+      "url": "https://app.darnamall.tn/@hosi123/deluxe/gâteau-intense-pistache-édition-nouvel-an/",
+      "ownerUid": "NYy1I1r3YKRT11sYcV7dQuHiwVu2",
+      "storeId": "JXs2swLvrrMYlfiebVku",
+      "productId": "c4rF8zeyJJODces0Lo1Z",
+      "slug": "gâteau-intense-pistache-édition-nouvel-an",
+      "slugBase": "gâteau-intense-pistache-édition-nouvel-an"
+    },
+    {
+      "key": "product:JXs2swLvrrMYlfiebVku:jPbDdGZcutfHcgXQHK2z",
+      "type": "product",
+      "path": "@hosi123/deluxe/gâteau-rocher-praliné-édition-nouvel-an/index.html",
+      "url": "https://app.darnamall.tn/@hosi123/deluxe/gâteau-rocher-praliné-édition-nouvel-an/",
+      "ownerUid": "NYy1I1r3YKRT11sYcV7dQuHiwVu2",
+      "storeId": "JXs2swLvrrMYlfiebVku",
+      "productId": "jPbDdGZcutfHcgXQHK2z",
+      "slug": "gâteau-rocher-praliné-édition-nouvel-an",
+      "slugBase": "gâteau-rocher-praliné-édition-nouvel-an"
+    }
+  ],
+  "aliases": []
+}
