@@ -1,20 +1,29 @@
-name: DARNA MALL product sitemap
+name: DARNA MALL hierarchical public pages
 
 on:
   pull_request:
     paths:
-      - "scripts/generate-product-sitemap.mjs"
-      - "tests/product-sitemap.test.mjs"
-      - "cloudflare-workers/darna-mall-social-preview/worker.js"
+      - "scripts/generate-public-pages.mjs"
+      - "tests/public-pages.test.mjs"
+      - "product-seo.js"
+      - "app.js"
+      - "profile-follow.js"
+      - "index.html"
+      - "robots.txt"
       - ".github/workflows/product-sitemap.yml"
   push:
     branches: [main]
     paths:
-      - "scripts/generate-product-sitemap.mjs"
-      - "tests/product-sitemap.test.mjs"
+      - "scripts/generate-public-pages.mjs"
+      - "tests/public-pages.test.mjs"
+      - "product-seo.js"
+      - "app.js"
+      - "profile-follow.js"
+      - "index.html"
+      - "robots.txt"
       - ".github/workflows/product-sitemap.yml"
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -35,13 +44,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check scripts/generate-product-sitemap.mjs
-      - run: node --check cloudflare-workers/darna-mall-social-preview/worker.js
-      - run: node --test tests/product-sitemap.test.mjs
-      - name: Preview sitemap from public Firestore data
-        run: node scripts/generate-product-sitemap.mjs
-      - name: Validate generated XML
-        run: python -c "import xml.etree.ElementTree as ET; ET.parse('sitemap-products.xml'); print('Product sitemap XML is valid')"
+      - run: node --check scripts/generate-public-pages.mjs
+      - run: node --check product-seo.js
+      - run: node --check app.js
+      - run: node --check profile-follow.js
+      - run: node --test tests/public-pages.test.mjs
+      - name: Generate a preview from public Firestore data
+        run: node scripts/generate-public-pages.mjs
+      - name: Validate sitemap XML and generated public pages
+        run: |
+          python -c "import xml.etree.ElementTree as ET; [ET.parse(p) for p in ('sitemap.xml','sitemap-public.xml','sitemap-products.xml')]; print('All sitemap XML files are valid')"
+          test -s .darna-public-pages-manifest.json
+          test -n "$(find . -path './@*/*' -name index.html -type f -print -quit)"
+
   generate:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -54,18 +69,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check scripts/generate-product-sitemap.mjs
-      - run: node --test tests/product-sitemap.test.mjs
-      - name: Generate public product sitemap
-        run: node scripts/generate-product-sitemap.mjs
-      - name: Commit sitemap when changed
+      - run: node --check scripts/generate-public-pages.mjs
+      - run: node --check product-seo.js
+      - run: node --test tests/public-pages.test.mjs
+      - name: Generate public profiles, stores, products and sitemaps
+        run: node scripts/generate-public-pages.mjs
+      - name: Commit generated pages and sitemaps when changed
         run: |
-          if git diff --quiet -- sitemap-products.xml; then
-            echo "Product sitemap is already up to date."
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Public pages and sitemaps are already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap-products.xml
-          git commit -m "chore(seo): refresh public product sitemap"
+          git add -A
+          git commit -m "chore(seo): refresh hierarchical public pages"
           git push
