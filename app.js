@@ -665,12 +665,17 @@ async function openSellerSpaceAuthenticated(selectedStoreId=null,createNew=false
  $$('#sellerProductList [data-delete-product]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm(lang==='ar'?'هل تريد حذف هذا المنتج؟':'Supprimer ce produit ?'))return;try{await window.DarnaAuth.removeProduct(storeId,b.dataset.deleteProduct);notice(lang==='ar'?'تم حذف المنتج.':'Produit supprimé.');openSellerSpaceAuthenticated(storeId);renderMarketplace()}catch(error){notice(error.message||(lang==='ar'?'تعذر حذف المنتج':'Échec de la suppression'))}}));
 }
 
-function promotionProductUrl(storeId,productId){
- return 'https://app.darnamall.tn/p/'+encodeURIComponent(storeId)+'/'+encodeURIComponent(productId);
+function promotionProductUrl(storeId,productId,store,product,owner,ownerStores,products){
+ const hierarchical=window.DarnaProductSeoShareUrl?.(storeId,store,product,owner,ownerStores,products);
+ if(hierarchical)return hierarchical;
+ const url=new URL('/','https://app.darnamall.tn');
+ url.searchParams.set('product',String(storeId||''));
+ url.searchParams.set('id',String(productId||product?.id||''));
+ return url.href;
 }
 async function shareProductLink(storeId,product){
  const A=window.DarnaAuth,store=publicStores[storeId]||await A?.getPublicStore(storeId)||{},owner=await A?.getPublicProfile(store.ownerUid||storeId).catch(()=>null),ownerStores=await A?.listOwnerStores(store.ownerUid||storeId).catch(()=>[])||[],products=storeProducts[storeId]||await A?.listProducts(storeId)||[];
- const url=window.DarnaProductSeoShareUrl?.(storeId,store,product,owner,ownerStores,products)||promotionProductUrl(storeId,product.id);
+ const url=window.DarnaProductSeoShareUrl?.(storeId,store,product,owner,ownerStores,products)||promotionProductUrl(storeId,product.id,store,product,owner,ownerStores,products);
  const title=product.name||'DARNA MALL',textValue=lang==='ar'?'اكتشف هذا المنتج على DARNA MALL':'Découvrez ce produit sur DARNA MALL';
  try{
   if(navigator.share){await navigator.share({title,text:textValue,url})}
@@ -760,7 +765,7 @@ async function buildPromotionPoster(store,product,storeId){
 async function openProductPromotion(storeId,productId){
  const product=(storeProducts[storeId]||[]).find(item=>String(item.id)===String(productId)),store=publicStores[storeId]||{};
  if(!product||product.available===false){notice(lang==='ar'?'هذا المنتج غير متاح للترويج.':'Ce produit ne peut pas être promu.');return}
- const link=promotionProductUrl(storeId,productId),caption=lang==='ar'?'اكتشفوا '+product.name+' من '+(store.store||'متجرنا')+' على DARNA MALL.':'Découvrez '+product.name+' chez '+(store.store||'notre boutique')+' sur DARNA MALL.';
+ const A=window.DarnaAuth,owner=await A?.getPublicProfile(store.ownerUid||storeId).catch(()=>null),ownerStores=await A?.listOwnerStores(store.ownerUid||storeId).catch(()=>[])||[],products=storeProducts[storeId]||await A?.listProducts(storeId)||[],link=window.DarnaProductSeoShareUrl?.(storeId,store,product,owner,ownerStores,products)||promotionProductUrl(storeId,productId,store,product,owner,ownerStores,products),caption=lang==='ar'?'اكتشفوا '+product.name+' من '+(store.store||'متجرنا')+' على DARNA MALL.':'Découvrez '+product.name+' chez '+(store.store||'notre boutique')+' sur DARNA MALL.';
  showSellerView('<div class="promotion-studio"><p class="eyebrow">DARNA MALL · SOCIAL PROMOTION</p><h2 id="viewTitle">'+(lang==='ar'?'إنشاء إعلان منتجك':'Créer votre publicité')+'</h2><p class="view-subtitle">'+(lang==='ar'?'نصمّم إعلانك تلقائياً بهوية دارنا مول.':'Votre visuel est généré automatiquement aux couleurs de DARNA MALL.')+'</p><div class="promotion-poster-preview" id="promotionPosterPreview"><span>'+(lang==='ar'?'جاري تصميم الإعلان…':'Création du visuel…')+'</span></div><p class="promotion-product-meta"><strong>'+safeText(product.name)+'</strong><span>'+money(Number(product.discountPrice||product.price||0))+' TND</span></p><label class="promotion-caption-label">'+(lang==='ar'?'نص المنشور':'Texte de la publication')+'<textarea id="promotionCaption" rows="3" maxlength="500">'+safeText(caption)+'</textarea></label><div class="promotion-actions"><button class="primary-action" id="promotionDownload" type="button" disabled>'+(lang==='ar'?'حفظ صورة الإعلان':'Télécharger le visuel')+'</button><button class="secondary-action" id="promotionShareImage" type="button" disabled>'+(lang==='ar'?'مشاركة الصورة':'Partager l’image')+'</button><button class="secondary-action" id="promotionFacebook" type="button">'+(lang==='ar'?'فتح Facebook':'Ouvrir Facebook')+'</button><button class="secondary-action" id="promotionCopyLink" type="button">'+(lang==='ar'?'نسخ رابط المنتج':'Copier le lien produit')+'</button></div><p class="settings-hint">'+(lang==='ar'?'شارك صورة الإعلان PNG من قائمة المشاركة في الهاتف؛ رابط Facebook وحده لا يرفق الصورة تلقائياً.':'Partagez le visuel PNG via le menu de partage du téléphone ; le lien Facebook seul ne joint pas automatiquement l’image.')+'</p></div>');
  const preview=$('#promotionPosterPreview'),download=$('#promotionDownload'),share=$('#promotionShareImage');
  let posterFile=null;
