@@ -89,7 +89,8 @@ service cloud.firestore {
         && data.storeId is string && data.storeId.size() > 0
         && data.sellerUid is string && data.sellerUid.size() > 0
         && exists(/databases/$(database)/documents/stores/$(data.storeId))
-        && get(/databases/$(database)/documents/stores/$(data.storeId)).data.ownerUid == data.sellerUid
+        && (get(/databases/$(database)/documents/stores/$(data.storeId)).data.ownerUid == data.sellerUid
+          || (!get(/databases/$(database)/documents/stores/$(data.storeId)).data.keys().hasAny(['ownerUid']) && data.storeId == data.sellerUid))
         && data.storeName is string && data.storeName.size() <= 70
         && data.customerUid == request.auth.uid
         && data.customerName is string && data.customerName.size() > 0 && data.customerName.size() <= 80
@@ -709,7 +710,8 @@ service cloud.firestore {
         return request.resource.data.keys().hasOnly(['storeId','sellerUid','customerUid','storeName','customerName','productId','productName','imageUrl','originalPrice','offerPrice','status','lastOfferBy','negotiationCount','createdAt','updatedAt'])
           && request.resource.data.storeId is string && request.resource.data.storeId.size() > 0
           && exists(/databases/$(database)/documents/stores/$(request.resource.data.storeId))
-          && get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid == request.resource.data.sellerUid
+          && (get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.ownerUid == request.resource.data.sellerUid
+            || (!get(/databases/$(database)/documents/stores/$(request.resource.data.storeId)).data.keys().hasAny(['ownerUid']) && request.resource.data.storeId == request.resource.data.sellerUid))
           && request.resource.data.customerUid == request.auth.uid && request.resource.data.customerUid != request.resource.data.sellerUid
           && request.resource.data.storeName is string && request.resource.data.storeName.size() <= 70
           && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 80
