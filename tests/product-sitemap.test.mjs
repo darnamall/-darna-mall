@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeFirestoreValue, decodeFields, productCanonicalUrl, slug, xmlEscape } from '../scripts/generate-product-sitemap.mjs';
+import { assertNonEmptyUrls, decodeFirestoreValue, decodeFields, productCanonicalUrl, slug, xmlEscape } from '../scripts/generate-product-sitemap.mjs';
 
 test('decodes Firestore primitive, array and map values', () => {
   assert.equal(decodeFirestoreValue({ stringValue: 'Sac' }), 'Sac');
@@ -16,4 +16,12 @@ test('creates the same stable query permalink shape used by product-seo.js', () 
 test('uses safe fallback slugs and escapes XML values', () => {
   assert.equal(slug('  '), 'produit');
   assert.equal(xmlEscape('A&B <C> "D"'), 'A&amp;B &lt;C&gt; &quot;D&quot;');
+});
+
+test('refuses to generate an empty product sitemap', () => {
+  assert.throws(
+    () => assertNonEmptyUrls(new Map()),
+    /Refusing to write an empty product sitemap/
+  );
+  assert.equal(assertNonEmptyUrls(new Map([['https://app.darnamall.tn/?product=p', '<url/>']])).size, 1);
 });
