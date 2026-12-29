@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://app.darnamall.tn/sitemap.xml
+Sitemap: https://app.darnamall.tn/sitemap-products.xml
