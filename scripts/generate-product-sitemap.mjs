@@ -34,6 +34,12 @@ export function productCanonicalUrl(storeId, store, product, owner = null) {
   url.searchParams.set('product', productPath);
   return url.href;
 }
+export function assertNonEmptyUrls(urls) {
+  if (!urls || urls.size === 0) {
+    throw new Error('Refusing to write an empty product sitemap: no public product URLs were found');
+  }
+  return urls;
+}
 export function xmlEscape(value) {
   return String(value ?? '').replace(/[<>&"']/g, char => ({
     '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'
@@ -118,6 +124,7 @@ async function main() {
       urls.set(loc, '<url><loc>' + xmlEscape(loc) + '</loc>' + (lastmod ? '<lastmod>' + lastmod + '</lastmod>' : '') + imageXml + '</url>');
     }
   }
+  assertNonEmptyUrls(urls);
   const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + [...urls.values()].join('\n') + '\n</urlset>\n';
   await writeFile(OUTPUT, body, 'utf8');
   console.log('Generated ' + urls.size + ' public product URLs in sitemap-products.xml');
