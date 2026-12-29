@@ -46,6 +46,13 @@ Le projet utilise Firebase `darna-mall-216`.
 
 > قواعد Firestore لا تُنشر تلقائياً عند تحديث هذا المستودع. يجب نشرها من Firebase Console.
 
+## Favoris synchronisés
+
+- Les favoris des visiteurs non connectés restent stockés localement sur leur appareil.
+- Après connexion, les favoris locaux sont fusionnés avec les favoris Firestore du compte.
+- Les favoris du compte connecté sont synchronisés entre les appareils via `users/{uid}/favorites/{storeId_productId}`.
+- La règle Firestore correspondante doit être publiée depuis Firebase Console pour activer la synchronisation distante.
+
 ## Cloudinary
 
 صور المنتجات تُرفع إلى Cloudinary باستخدام:
@@ -60,7 +67,7 @@ Le projet utilise Firebase `darna-mall-216`.
 
 ## تطوير واختبار
 
-- اللغة الافتراضية: العربية (من اليمين إلى اليسار)، والفرنسية متاحة عبر زر تبديل اللغة (من اليسار إلى اليمين).
+- اللغة الافتراضية: الفرنسية (من اليسار إلى اليمين)، والعربية متاحة عبر زر تبديل اللغة (من اليمين إلى اليسار).
 - التصفح عام، بينما إنشاء الطلبات والدردشة وإدارة المتجر تتطلب تسجيل الدخول.
 - لتثبيت التطبيق افتح رابط GitHub Pages في Chrome أو Safari، وليس متصفح Facebook أو Instagram الداخلي.
 - يتم التحقق من صياغة JavaScript بواسطة GitHub Actions عبر `node --check app.js` و`node --input-type=module --check < firebase-auth.js`.

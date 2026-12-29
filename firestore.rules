@@ -289,6 +289,15 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if signedIn() && request.auth.uid == userId;
       }
+      match /favorites/{favoriteId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn() && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['storeId','productId','createdAt'])
+          && request.resource.data.storeId is string && request.resource.data.storeId.size() > 0 && request.resource.data.storeId.size() <= 128
+          && request.resource.data.productId is string && request.resource.data.productId.size() > 0 && request.resource.data.productId.size() <= 128
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == userId;
+      }
     }
     match /publicProfiles/{profileUid} {
       allow read: if true;
