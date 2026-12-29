@@ -1,5 +1,9 @@
 name: Validate Firestore rules
 on:
+  pull_request:
+    paths:
+      - 'firestore.rules'
+      - '.github/workflows/validate-firestore.yml'
   push:
     paths:
       - 'firestore.rules'
