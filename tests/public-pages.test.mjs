@@ -22,7 +22,7 @@ test('builds the approved public URL hierarchy without exposing document IDs', (
 test('creates deterministic unique slugs only when names collide', () => {
   const used = new Set();
   assert.equal(chooseUniqueSlug('Cable USB Type C', 'product-001', used), 'cable-usb-type-c');
-  assert.equal(chooseUniqueSlug('Cable USB Type C', 'product-002', used), 'cable-usb-type-c-oduct002');
+  assert.equal(chooseUniqueSlug('Cable USB Type C', 'product-002', used), 'cable-usb-type-c-duct002');
   assert.equal(usernameSlug('@houssem_1'), 'houssem_1');
   assert.equal(usernameSlug('bad name', 'vendeur-test'), 'vendeur-test');
   assert.equal(slug('  '), 'produit');
