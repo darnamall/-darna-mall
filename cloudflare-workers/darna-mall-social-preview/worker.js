@@ -32,14 +32,20 @@ function appProductUrl(storeId, store, product, owner) {
   url.searchParams.set("product", path);
   return url.href;
 }
-function htmlPage({ name, shop, description, image, canonical, price, product, store }) {
+function htmlPage({ name, shop, description, image, images, canonical, price, product, store }) {
+  const availability = product.available === true
+    ? "https://schema.org/InStock"
+    : product.available === false
+      ? "https://schema.org/OutOfStock"
+      : undefined;
   const productJson = {
     "@context": "https://schema.org", "@type": "Product", name, description,
-    image: [...new Set([image, ...(Array.isArray(product.images) ? product.images : [])].filter(Boolean))],
+    image: images.length ? images : [image],
     sku: String(product.id), category: product.category || store.category || undefined,
     offers: {
       "@type": "Offer", url: canonical, priceCurrency: "TND", price: Number(price).toFixed(3),
-      availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
+      ...(availability ? { availability } : {}),
+      itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: shop }
     }
   };
@@ -102,7 +108,7 @@ export default {
     if (!Number.isFinite(price) || price <= 0) return new Response("Product price unavailable", { status: 404 });
     const description = String(product.details || ("Découvrez " + name + " chez " + shop + " sur DARNA MALL.")).replace(/\s+/g, " ").slice(0, 300);
     const canonical = appProductUrl(storeId, store, product, owner);
-    const html = htmlPage({ name, shop, description, image, canonical, price, product, store });
+    const html = htmlPage({ name, shop, description, image, images, canonical, price, product, store });
     return new Response(request.method === "HEAD" ? null : html, {
       headers: {
         "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60, s-maxage=300",
