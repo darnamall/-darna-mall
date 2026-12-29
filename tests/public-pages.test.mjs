@@ -47,6 +47,22 @@ test('renders crawlable product HTML with canonical, social metadata and Product
   assert.ok(html.includes('href="https://app.darnamall.tn/@houssem/delices/"'));
 });
 
+test('does not label the marketplace logo as the product image when no product photo exists', () => {
+  const html = renderProductPage({
+    product: { id: 'without-photo', name: 'Produit sans photo', price: 12, available: true },
+    store: { store: 'Boutique test' },
+    owner: { username: 'houssem' },
+    url: 'https://app.darnamall.tn/@houssem/boutique-test/produit-sans-photo/',
+    storeUrl: 'https://app.darnamall.tn/@houssem/boutique-test/',
+    appUrl: 'https://app.darnamall.tn/'
+  });
+  const json = JSON.parse(html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/)[1]);
+  const product = json['@graph'].find(item => item['@type'] === 'Product');
+  assert.equal('image' in product, false);
+  assert.ok(!html.includes('class="product-image"'));
+  assert.ok(html.includes('og:image'));
+});
+
 test('builds useful product descriptions from real product and store fields without inventing attributes', () => {
   const description = buildProductSeoDescription({
     product: { name: 'كعابر اللوز', details: 'حلويات تونسية باللوز', category: 'Pâtisserie' },
