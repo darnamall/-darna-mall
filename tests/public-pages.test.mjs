@@ -37,29 +37,29 @@ test('renders crawlable product HTML with canonical, social metadata and Product
     storeUrl: 'https://app.darnamall.tn/@houssem/delices/',
     appUrl: 'https://app.darnamall.tn/?product=store123&id=product123'
   });
-  assert.match(html, /<h1>Gâteau pistache<\\/h1>/);
-  assert.match(html, /rel="canonical" href="https:\\/\\/app\\.darnamall\\.tn\\/@houssem\\/delices\\/gateau-pistache\\//);
-  assert.match(html, /"@type":"Product"/);
-  assert.match(html, /"priceCurrency":"TND"/);
-  assert.match(html, /og:image/);
-  assert.match(html, /internal-id-123/);
-  assert.match(html, /href="https:\\/\\/app\\.darnamall\\.tn\\/@houssem\\/delices\\//);
+  assert.ok(html.includes('<h1>Gâteau pistache</h1>'));
+  assert.ok(html.includes('rel="canonical" href="https://app.darnamall.tn/@houssem/delices/gateau-pistache/"'));
+  assert.ok(html.includes('"@type":"Product"'));
+  assert.ok(html.includes('"priceCurrency":"TND"'));
+  assert.ok(html.includes('og:image'));
+  assert.ok(html.includes('internal-id-123'));
+  assert.ok(html.includes('href="https://app.darnamall.tn/@houssem/delices/"'));
 });
 
 test('renders profile and store pages linking to their hierarchical children', () => {
   const profile = renderProfilePage({ owner: { username: 'houssem', name: 'Houssem' }, url: 'https://app.darnamall.tn/@houssem/', stores: [{ name: 'Gaming Store', url: 'https://app.darnamall.tn/@houssem/gaming-store/' }] });
-  assert.match(profile, /ProfilePage/);
-  assert.match(profile, /href="https:\\/\\/app\\.darnamall\\.tn\\/@houssem\\/gaming-store\\//);
+  assert.ok(profile.includes('"@type":"ProfilePage"'));
+  assert.ok(profile.includes('href="https://app.darnamall.tn/@houssem/gaming-store/"'));
   const store = renderStorePage({ store: { store: 'Gaming Store' }, owner: { username: 'houssem' }, url: 'https://app.darnamall.tn/@houssem/gaming-store/', products: [{ name: 'Cable', url: 'https://app.darnamall.tn/@houssem/gaming-store/cable/' }] });
-  assert.match(store, /"@type":"Store"/);
-  assert.match(store, /href="https:\\/\\/app\\.darnamall\\.tn\\/@houssem\\/gaming-store\\/cable\\//);
+  assert.ok(store.includes('"@type":"Store"'));
+  assert.ok(store.includes('href="https://app.darnamall.tn/@houssem/gaming-store/cable/"'));
 });
 
 test('keeps a visible redirect for a renamed public URL', () => {
   const html = renderRedirectHtml('https://app.darnamall.tn/@houssem/gaming-store/cable/');
-  assert.match(html, /http-equiv="refresh"/);
-  assert.match(html, /location\\.replace/);
-  assert.match(html, /rel="canonical"/);
+  assert.ok(html.includes('http-equiv="refresh"'));
+  assert.ok(html.includes('location.replace'));
+  assert.ok(html.includes('rel="canonical"'));
 });
 
 test('refuses to overwrite sitemaps when no public products are returned', () => {
