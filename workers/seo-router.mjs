@@ -254,20 +254,57 @@ async function dynamicPage(url) {
   const found = item.products.find(row => row.productSlug === productSlug);
   return found ? renderProduct(item, found.product, found.productSlug) : null;
 }
+export function manifestPathForRequest(url) {
+  const parts = url.pathname.split("/").filter(Boolean).map(part => decodeURIComponent(part));
+  if (!parts.length || !/^@[a-z0-9_]{3,24}$/i.test(parts[0]) || parts.length > 3) return "";
+  return parts.join("/") + "/index.html";
+}
 async function maybeRedirectOldUsername(url, username) {
-  let aliasDoc = null;
-  try { aliasDoc = await getDocument("usernames/" + username); }
-  catch { return null; } // The existing usernames collection is already publicly readable.
-  if (!aliasDoc) return null;
-  const alias = decodeFields(aliasDoc.fields || {});
-  if (!alias.uid) return null;
-  const profileDoc = await getDocument("publicProfiles/" + alias.uid);
-  if (!profileDoc) return null;
-  const profile = decodeFields(profileDoc.fields || {});
-  const current = usernameSlug(profile.username, "");
-  if (!current || current === username) return null;
-  const target = redirectedUsernameUrl(url, current);
-  return Response.redirect(target.toString(), 301);
+  let uid = "";
+  try {
+    const reservation = await getDocument("usernames/" + username);
+    uid = reservation ? String(decodeFields(reservation.fields || {}).uid || "") : "";
+  } catch { /* Fall back to the last generated manifest for legacy accounts. */ }
+  if (uid) {
+    const profileDoc = await getDocument("publicProfiles/" + uid);
+    if (profileDoc) {
+      const profile = decodeFields(profileDoc.fields || {});
+      const current = usernameSlug(profile.username, "");
+      if (current && current !== username) {
+        const target = redirectedUsernameUrl(url, current);
+        return Response.redirect(target.toString(), 301);
+      }
+      if (current === username) return null;
+    }
+  }
+  // Older username changes may have deleted their reservation before this fix.
+  // The generated manifest retains stable owner/store/product IDs for those paths.
+  try {
+    const response = await fetch("https://raw.githubusercontent.com/darnamall/app.darnamall.tn/main/.darna-public-pages-manifest.json");
+    if (!response.ok) return null;
+    const manifest = await response.json();
+    const oldPath = manifestPathForRequest(url);
+    const alias = (manifest.aliases || []).find(item => item.path === oldPath);
+    if (alias) {
+      const current = (manifest.entries || []).find(item => item.key === alias.key);
+      if (current?.url) {
+        const target = new URL(current.url);
+        target.search = url.search;
+        return Response.redirect(target.toString(), 301);
+      }
+    }
+    const previous = (manifest.entries || []).find(item => item.path === oldPath);
+    if (!previous?.ownerUid) return null;
+    const profileDoc = await getDocument("publicProfiles/" + previous.ownerUid);
+    if (!profileDoc) return null;
+    const profile = decodeFields(profileDoc.fields || {});
+    const current = usernameSlug(profile.username, "");
+    if (!current || current === username) return null;
+    const target = redirectedUsernameUrl(url, current);
+    return Response.redirect(target.toString(), 301);
+  } catch {
+    return null;
+  }
 }
 export default {
   async fetch(request) {
