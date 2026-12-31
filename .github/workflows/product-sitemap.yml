@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/generate-public-pages.mjs"
       - "workers/seo-router.mjs"
+      - "scripts/verify-live-seo.mjs"
       - "tests/public-pages.test.mjs"
       - "product-seo.js"
       - "app.js"
@@ -46,7 +47,7 @@ jobs:
         with:
           node-version: 22
       - run: node --check scripts/generate-public-pages.mjs
-      - run: node --check workers/seo-router.mjs
+      - run: node --check workers/seo-router.mjs\n      - run: node --check scripts/verify-live-seo.mjs
       - run: node --check product-seo.js
       - run: node --check app.js
       - run: node --check profile-follow.js
