@@ -133,7 +133,7 @@ test('uses the newest real modification timestamp for lastmod', () => {
   assert.equal(lastModified('not-a-date',null),'');
 });
 
-import { slug as edgeSlug, usernameSlug as edgeUsernameSlug, uniqueSlug as edgeUniqueSlug, dateOnly as edgeDateOnly, isPublicProduct as edgeIsPublicProduct, productPublicUrl, redirectedUsernameUrl } from '../workers/seo-router.mjs';
+import { slug as edgeSlug, usernameSlug as edgeUsernameSlug, uniqueSlug as edgeUniqueSlug, dateOnly as edgeDateOnly, isPublicProduct as edgeIsPublicProduct, productPublicUrl, redirectedUsernameUrl, manifestPathForRequest } from '../workers/seo-router.mjs';
 
 test('edge URL helpers preserve the approved profile/store/product URL structure', () => {
   assert.equal(productPublicUrl('Houssem','Gaming Store','Cable USB Type C'),'https://app.darnamall.tn/@houssem/gaming-store/cable-usb-type-c');
@@ -153,4 +153,10 @@ test('edge lastmod uses the latest valid timestamp', () => {
 test('username redirect preserves store/product suffix and query string', () => {
   const target=redirectedUsernameUrl(new URL('https://app.darnamall.tn/@old-name/shop/item?ref=share'),'new_name');
   assert.equal(target.toString(),'https://app.darnamall.tn/@new_name/shop/item?ref=share');
+});
+
+test('manifest lookup resolves historical profile, store and product paths', () => {
+  assert.equal(manifestPathForRequest(new URL('https://app.darnamall.tn/@old/')),'@old/index.html');
+  assert.equal(manifestPathForRequest(new URL('https://app.darnamall.tn/@old/shop/')),'@old/shop/index.html');
+  assert.equal(manifestPathForRequest(new URL('https://app.darnamall.tn/@old/shop/item')),'@old/shop/item/index.html');
 });
