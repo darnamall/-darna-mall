@@ -107,7 +107,7 @@ export function renderRedirectHtml(targetUrl) {
 }
 export function buildProductSeoDescription({ product, store }) {
   const name=String(product?.name||'Produit DARNA MALL').replace(/\\s+/g,' ').trim(), shop=String(store?.store||'Boutique DARNA MALL').replace(/\\s+/g,' ').trim(), details=String(product?.details||'').replace(/\\s+/g,' ').trim(), rawCategory=String(product?.category||store?.category||'').trim(), city=String(store?.city||'').trim(), language=contentLanguage(name,details,shop,city).lang, category=readableCategory(rawCategory,language), price=formatProductPrice(product);
-  const lead=details?name+' — '+details:(language==='ar'?'اكتشف '+name+' في متجر '+shop+' على دارنا مول.':'Découvrez '+name+' dans la boutique '+shop+' sur DARNA MALL.');
+  const lead=details?name+' — '+details:(language==='ar'?'اكتشف '+name+' في متجر '+shop+' على DARNA MALL.':'Découvrez '+name+' dans la boutique '+shop+' sur DARNA MALL.');
   const context=language==='ar'?[category?'التصنيف: '+category+'.':'',price?'السعر: '+price+'.':'',city?'المدينة: '+city+'.':''].filter(Boolean).join(' '):[category?'Catégorie : '+category+'.':'',price?'Prix : '+price+'.':'',city?'Ville : '+city+'.':''].filter(Boolean).join(' ');
   const cleanLead=lead.replace(/\\s+/g,' ').trim(), cleanContext=context.replace(/\\s+/g,' ').trim();
   const leadLimit=Math.max(60,300-cleanContext.length-(cleanContext?1:0));
