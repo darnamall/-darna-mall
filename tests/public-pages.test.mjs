@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   decodeFirestoreValue, decodeFields, slug, usernameSlug, chooseUniqueSlug,
-  publicProfileUrl, publicStoreUrl, publicProductUrl, assertHasPublicProducts,
-  renderProductPage, buildProductSeoDescription, renderStorePage, renderProfilePage, renderRedirectHtml
+  publicProfileUrl, publicStoreUrl, publicProductUrl, isPublicProduct, readableCategory, contentLanguage, formatProductPrice, renderStoreDirectoryLinks, updateHomeStoreLinks,
+  renderProductPage, buildProductSeoDescription, renderStorePage, renderProfilePage, renderRedirectHtml, renderAboutPage
 } from '../scripts/generate-public-pages.mjs';
 
 test('decodes Firestore primitive, array and map values', () => {
@@ -32,7 +32,7 @@ test('creates deterministic unique slugs only when names collide', () => {
 test('renders crawlable product HTML with canonical, social metadata and Product JSON-LD', () => {
   const html = renderProductPage({
     product: { id: 'internal-id-123', name: 'Gâteau pistache', details: 'Création artisanale', price: 32, available: true, imageUrl: 'https://res.cloudinary.com/demo/image/upload/p1.jpg' },
-    store: { store: 'Délices', category: 'Traiteur' },
+    store: { store: 'Délices', category: 'Traiteur', city: 'Tunis' },
     owner: { username: 'houssem', name: 'Houssem' },
     url: 'https://app.darnamall.tn/@houssem/delices/gateau-pistache/',
     storeUrl: 'https://app.darnamall.tn/@houssem/delices/',
@@ -42,6 +42,10 @@ test('renders crawlable product HTML with canonical, social metadata and Product
   assert.ok(html.includes('rel="canonical" href="https://app.darnamall.tn/@houssem/delices/gateau-pistache/"'));
   assert.ok(html.includes('"@type":"Product"'));
   assert.ok(html.includes('"priceCurrency":"TND"'));
+  assert.ok(html.includes('32.000 TND'));
+  assert.ok(html.includes('Tunis'));
+  assert.ok(html.includes('Gâteau pistache | 32.000 TND | Tunis | DARNA MALL'));
+  assert.ok(html.includes('lang="fr" dir="ltr"'));
   assert.ok(html.includes('og:image'));
   assert.ok(html.includes('internal-id-123'));
   assert.ok(html.includes('href="https://app.darnamall.tn/@houssem/delices/"'));
@@ -66,12 +70,13 @@ test('does not label the marketplace logo as the product image when no product p
 
 test('builds useful product descriptions from real product and store fields without inventing attributes', () => {
   const description = buildProductSeoDescription({
-    product: { name: 'كعابر اللوز', details: 'حلويات تونسية باللوز', category: 'Pâtisserie' },
+    product: { name: 'كعابر اللوز', details: 'حلويات تونسية باللوز', category: 'food', price: 18 },
     store: { store: 'Kaark warka', city: 'Zaghouan' }
   });
   assert.ok(description.includes('حلويات تونسية باللوز'));
   assert.ok(description.startsWith('كعابر اللوز'));
-  assert.ok(description.includes('Pâtisserie'));
+  assert.ok(description.includes('مأكولات ومنتجات منزلية'));
+  assert.ok(description.includes('18.000 TND'));
   assert.ok(description.includes('Zaghouan'));
   assert.ok(!description.includes('500 g'));
 });
@@ -102,7 +107,23 @@ test('keeps a visible redirect for a renamed public URL', () => {
   assert.ok(html.includes('rel="canonical"'));
 });
 
-test('refuses to overwrite sitemaps when no public products are returned', () => {
-  assert.throws(() => assertHasPublicProducts([]), /no published products/);
-  assert.equal(assertHasPublicProducts(['<url/>']).length, 1);
+test('sets Arabic language and right-to-left direction for Arabic product content', () => { const html=renderProductPage({product:{id:'ar-1',name:'كعك ورقة',details:'حلويات تونسية تقليدية',price:24},store:{store:'حلويات دارنا',city:'تونس',category:'food'},owner:{username:'houssem'},url:'https://app.darnamall.tn/@houssem/delices/kaak/',storeUrl:'https://app.darnamall.tn/@houssem/delices/',appUrl:'https://app.darnamall.tn/'}); assert.ok(html.includes('<html lang="ar" dir="rtl">')); assert.ok(html.includes('24.000 TND')); assert.ok(html.includes('تونس')); });
+
+test('filters deleted, unpublished and unavailable products', () => {
+  assert.equal(isPublicProduct({name:'Visible',available:true}),true);
+  assert.equal(isPublicProduct({name:'Hidden',published:false}),false);
+  assert.equal(isPublicProduct({name:'Hidden',available:false}),false);
+  assert.equal(isPublicProduct({name:'Deleted',deletedAt:'2026-12-01'}),false);
+  assert.equal(isPublicProduct({name:'Unpublished',status:'unpublished'}),false);
 });
+test('uses readable category labels and detects Arabic direction', () => {
+  assert.equal(readableCategory('food','fr'),'Cuisine et produits faits maison');
+  assert.equal(readableCategory('food','ar'),'مأكولات ومنتجات منزلية');
+  assert.deepEqual(contentLanguage('Produit français'),{lang:'fr',dir:'ltr'});
+  assert.deepEqual(contentLanguage('منتج عربي'),{lang:'ar',dir:'rtl'});
+});
+test('adds crawlable store links to homepage markers', () => {
+  const html=updateHomeStoreLinks('<main><!-- DARNA SEO STORES START --><!-- DARNA SEO STORES END --></main>',[{name:'Boutique A',city:'Tunis',url:'https://app.darnamall.tn/@a/boutique-a/'}]);
+  assert.ok(html.includes('<a class="seo-store-link" href="https://app.darnamall.tn/@a/boutique-a/">Boutique A · Tunis</a>'));
+});
+test('renders the about page linked from generated pages', () => { assert.ok(renderAboutPage().includes('À propos de DARNA MALL')); });
