@@ -298,7 +298,7 @@ async function main() {
 
   const publicBody = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     [sitemapUrl(ORIGIN + '/'), sitemapUrl(ORIGIN + '/about.html'), sitemapUrl(ORIGIN + '/privacy.html'), sitemapUrl(ORIGIN + '/terms.html'), ...publicUrls.values()].join('\n') + '\n</urlset>\n';
-  const productBody = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + productUrls.join('\n') + '\n</urlset>\n';
+  const productBody = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + [...productUrls.values()].join('\n') + '\n</urlset>\n';
   const indexBody = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>' + ORIGIN + '/sitemap-public.xml</loc></sitemap>\n<sitemap><loc>' + ORIGIN + '/sitemap-products.xml</loc></sitemap>\n</sitemapindex>\n';
   await writeFile(PUBLIC_SITEMAP, publicBody, 'utf8');
   await writeFile(PRODUCT_SITEMAP, productBody, 'utf8');
