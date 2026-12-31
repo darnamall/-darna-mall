@@ -334,6 +334,15 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
+    // Historical usernames stay reserved and resolve to the owner's current public profile.
+    match /usernameAliases/{username} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt is timestamp;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
     match /stores/{storeId} {
       // Owners must be able to GET their own store document even before it exists, so first-time store creation can proceed.
       allow get: if (signedIn() && (storeId == request.auth.uid || resource.data.ownerUid == request.auth.uid)) || isAdmin() || resource.data.published == true;
