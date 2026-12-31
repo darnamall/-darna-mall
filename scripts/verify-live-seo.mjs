@@ -46,6 +46,7 @@ const manifestResponse = await fetch("https://raw.githubusercontent.com/darnamal
 if (manifestResponse.status !== 200) throw new Error("Could not read the generated public-page manifest");
 const manifest = await manifestResponse.json();
 const aliases = manifest.aliases || [];
+const currentUrlSet = new Set(pageUrls.map(url => new URL(url).toString()));
 await mapLimit(aliases, 5, async alias => {
   const oldPath = String(alias.path || "").replace(/^\/+/, "").replace(/\/index\.html$/, "");
   if (!oldPath.startsWith("@")) throw new Error("Invalid legacy path in manifest: " + alias.path);
@@ -55,6 +56,6 @@ await mapLimit(aliases, 5, async alias => {
   const location = response.headers.get("location");
   if (!location) throw new Error(oldUrl + " returned 301 without a Location header");
   const target = new URL(location, oldUrl).toString();
-  if (!pageUrls.includes(target)) throw new Error(oldUrl + " redirects outside the current sitemap: " + target);
+  if (!currentUrlSet.has(target)) throw new Error(oldUrl + " redirects outside the current sitemap: " + target);
 });
 console.log("Live SEO verification passed: " + pageUrls.length + " unique public URLs returned HTTP 200 and " + aliases.length + " legacy URLs returned HTTP 301.");
