@@ -9,6 +9,8 @@ const PRODUCT_SITEMAP = new URL('../sitemap-products.xml', import.meta.url);
 const PUBLIC_SITEMAP = new URL('../sitemap-public.xml', import.meta.url);
 const SITEMAP_INDEX = new URL('../sitemap.xml', import.meta.url);
 const MANIFEST = new URL('../.darna-public-pages-manifest.json', import.meta.url);
+const HOME_PAGE = new URL('../index.html', import.meta.url);
+const ABOUT_PAGE = new URL('../about.html', import.meta.url);
 
 export function decodeFirestoreValue(value) {
   if (!value || typeof value !== 'object') return value;
@@ -55,10 +57,16 @@ export function publicStoreUrl(username, storeSlug) {
 export function publicProductUrl(username, storeSlug, productSlug) {
   return publicStoreUrl(username, storeSlug) + slug(productSlug);
 }
-export function assertHasPublicProducts(products) {
-  if (!products || products.length === 0) throw new Error('Refusing to replace public page sitemaps: no published products were found');
-  return products;
+export function isPublicProduct(product) {
+  return Boolean(product && product.available !== false && product.published !== false && product.isPublished !== false && !product.deletedAt && product.status !== 'deleted' && product.status !== 'unpublished' && String(product.name || '').trim());
 }
+export function contentLanguage(...values) { return values.some(value => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(String(value || ''))) ? { lang: 'ar', dir: 'rtl' } : { lang: 'fr', dir: 'ltr' }; }
+const CATEGORY_LABELS = { food:{fr:'Cuisine et produits faits maison',ar:'مأكولات ومنتجات منزلية'}, craft:{fr:'Artisanat et créations',ar:'صناعات يدوية وحرفية'}, fashion:{fr:'Mode et accessoires',ar:'أزياء وإكسسوارات'}, local:{fr:'Produits locaux',ar:'منتجات محلية'}, services:{fr:'Services et événements',ar:'خدمات ومناسبات'}, traiteur:{fr:'Traiteur et cuisine',ar:'إعداد الطعام والتموين'}, couture:{fr:'Couture et retouches',ar:'خياطة وتعديلات'}, clothing:{fr:'Vêtements et accessoires',ar:'ملابس وإكسسوارات'} };
+export function readableCategory(value, language='fr') { const raw=String(value||'').trim(); return CATEGORY_LABELS[raw.toLowerCase()]?.[language] || raw; }
+export function formatProductPrice(product) { const value=priceOf(product); return Number.isFinite(value)&&value>0 ? value.toFixed(3)+' TND' : ''; }
+export function renderStoreDirectoryLinks(stores=[]) { return stores.map(item=>'<a class="seo-store-link" href="'+htmlEscape(item.url)+'">'+htmlEscape(item.name)+(item.city?' · '+htmlEscape(item.city):'')+'</a>').join(''); }
+export function updateHomeStoreLinks(html,stores) { const start='<!-- DARNA SEO STORES START -->',end='<!-- DARNA SEO STORES END -->',a=html.indexOf(start),b=html.indexOf(end); if(a<0||b<a) throw new Error('Homepage SEO store-link markers are missing'); return html.slice(0,a+start.length)+renderStoreDirectoryLinks(stores)+html.slice(b); }
+export function renderAboutPage() { const body='<section class="hero"><p class="eyebrow">DARNA MALL · À PROPOS</p><h1>Le marché près de vous</h1><p class="muted">La marketplace tunisienne qui rapproche les clients des boutiques, créateurs et petits projets locaux.</p></section><section class="panel"><h2>Notre mission</h2><p>DARNA MALL permet aux entrepreneurs, artisans et vendeurs de présenter leurs boutiques et leurs produits en ligne, et aux clients de découvrir des offres locales depuis un seul espace.</p><h2>Pour les vendeurs</h2><p>Chaque vendeur peut créer sa boutique, présenter ses produits avec leurs prix, descriptions et photos, puis échanger avec ses clients.</p><h2>Pour les clients</h2><p>La découverte des boutiques et des produits est accessible publiquement. La connexion est nécessaire pour les fonctionnalités liées au compte, aux commandes et aux conversations.</p><p class="muted" lang="ar" dir="rtl">دارنا مول منصة تونسية تجمع أصحاب المشاريع والمتاجر بالحرفاء، وتتيح اكتشاف المنتجات والمتاجر المحلية من مكان واحد.</p></section>'; return shell({title:'À propos de DARNA MALL | Marketplace tunisienne',description:'Découvrez DARNA MALL, la marketplace tunisienne qui rapproche les clients des boutiques, créateurs et petits projets locaux.',url:ORIGIN+'/about.html',jsonLd:{'@context':'https://schema.org','@type':'AboutPage',name:'À propos de DARNA MALL',url:ORIGIN+'/about.html'},body}); }
 export function htmlEscape(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
@@ -85,9 +93,9 @@ function imagesOf(product) {
   return [...new Set([product.imageUrl, ...(Array.isArray(product.images) ? product.images : [])]
     .filter(value => typeof value === 'string' && value.startsWith('https://res.cloudinary.com/')))];
 }
-function shell({ title, description, url, image, type = 'website', jsonLd, body }) {
+function shell({ title, description, url, image, type = 'website', jsonLd, body, lang = 'fr', dir = 'ltr' }) {
   const t = htmlEscape(title), d = htmlEscape(description), u = htmlEscape(url), img = htmlEscape(image || ORIGIN + '/Logodanrnamall.webp');
-  return '<!doctype html>\n<html lang="fr" dir="ltr">\n<head>\n<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d32"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n' +
+  return '<!doctype html>\n<html lang="' + htmlEscape(lang) + '" dir="' + htmlEscape(dir) + '">\n<head>\n<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d32"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n' +
     '<title>' + t + '</title><meta name="description" content="' + d + '"><link rel="canonical" href="' + u + '"><link rel="alternate" hreflang="x-default" href="' + u + '">\n' +
     '<meta property="og:type" content="' + htmlEscape(type) + '"><meta property="og:site_name" content="DARNA MALL"><meta property="og:title" content="' + t + '"><meta property="og:description" content="' + d + '"><meta property="og:url" content="' + u + '"><meta property="og:image" content="' + img + '">\n' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + t + '"><meta name="twitter:description" content="' + d + '"><meta name="twitter:image" content="' + img + '"><script type="application/ld+json">' + safeJson(jsonLd) + '</script>\n' +
@@ -98,22 +106,15 @@ export function renderRedirectHtml(targetUrl) {
   return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="' + target + '"><meta http-equiv="refresh" content="0;url=' + target + '"><title>Page déplacée · DARNA MALL</title></head><body><p>Cette page a changé d’adresse. <a href="' + target + '">Continuer vers DARNA MALL</a>.</p><script>location.replace(' + safeJson(targetUrl) + ')</script></body></html>\n';
 }
 export function buildProductSeoDescription({ product, store }) {
-  const name = String(product?.name || 'Produit DARNA MALL').replace(/\\s+/g, ' ').trim();
-  const shop = String(store?.store || 'Boutique DARNA MALL').replace(/\\s+/g, ' ').trim();
-  const details = String(product?.details || '').replace(/\\s+/g, ' ').trim();
-  const category = String(product?.category || store?.category || '').replace(/\\s+/g, ' ').trim();
-  const city = String(store?.city || '').replace(/\\s+/g, ' ').trim();
-  const lead = details ? name + ' — ' + details : ('Découvrez ' + name + ' dans la boutique ' + shop + ' sur DARNA MALL.');
-  const context = [
-    category ? 'Catégorie : ' + category + '.' : '',
-    city ? 'Boutique située à ' + city + '.' : '',
-    'Consultez le prix, la disponibilité et les informations du vendeur sur DARNA MALL.'
-  ].filter(Boolean).join(' ');
-  return (lead + ' ' + context).replace(/\\s+/g, ' ').trim().slice(0, 300);
+  const name=String(product?.name||'Produit DARNA MALL').replace(/\\s+/g,' ').trim(), shop=String(store?.store||'Boutique DARNA MALL').replace(/\\s+/g,' ').trim(), details=String(product?.details||'').replace(/\\s+/g,' ').trim(), rawCategory=String(product?.category||store?.category||'').trim(), city=String(store?.city||'').trim(), language=contentLanguage(name,details,shop,city).lang, category=readableCategory(rawCategory,language), price=formatProductPrice(product);
+  const lead=details?name+' — '+details:(language==='ar'?'اكتشف '+name+' في متجر '+shop+' على دارنا مول.':'Découvrez '+name+' dans la boutique '+shop+' sur DARNA MALL.');
+  const context=language==='ar'?[category?'التصنيف: '+category+'.':'',price?'السعر: '+price+'.':'',city?'المدينة: '+city+'.':''].filter(Boolean).join(' '):[category?'Catégorie : '+category+'.':'',price?'Prix : '+price+'.':'',city?'Ville : '+city+'.':''].filter(Boolean).join(' ');
+  return (lead+(context?' '+context:'')).replace(/\\s+/g,' ').trim().slice(0,300);
 }
 export function renderProductPage({ product, store, owner, url, storeUrl, appUrl }) {
   const name = String(product.name || 'Produit DARNA MALL').trim();
   const shop = String(store.store || 'Boutique DARNA MALL').trim();
+  const language = contentLanguage(name, product.details, product.category, shop, store.city);
   const description = buildProductSeoDescription({ product, store });
   const category = String(product.category || store.category || '').trim();
   const city = String(store.city || '').trim();
@@ -150,7 +151,8 @@ export function renderProductPage({ product, store, owner, url, storeUrl, appUrl
     (hasPrice ? '<p class="price">' + htmlEscape(price.toFixed(3)) + ' TND</p>' : '') +
     '<p class="muted">Disponible · ' + htmlEscape(shop) + (city ? ' · ' + htmlEscape(city) : '') + '</p>' +
     '<a class="button" href="' + htmlEscape(appUrl) + '">Voir et commander sur DARNA MALL</a><a class="button secondary" href="' + htmlEscape(storeUrl) + '">Voir la boutique</a></section>';
-  return shell({ title: name + ' | ' + shop + ' | DARNA MALL', description, url, image: socialImage, type: 'product', jsonLd, body });
+  const title = [name, hasPrice ? price.toFixed(3) + ' TND' : '', city, 'DARNA MALL'].filter(Boolean).join(' | ');
+  return shell({ title, description, url, image: socialImage, type: 'product', jsonLd, body, ...language });
 }
 export function renderStorePage({ store, owner, url, products }) {
   const shop = String(store.store || 'Boutique DARNA MALL').trim();
@@ -159,7 +161,8 @@ export function renderStorePage({ store, owner, url, products }) {
   const cards = products.map(item => '<a class="item" href="' + htmlEscape(item.url) + '">' + (item.image ? '<img src="' + htmlEscape(item.image) + '" alt="' + htmlEscape(item.name) + '">' : '') + '<strong>' + htmlEscape(item.name) + '</strong><small>' + (item.price > 0 ? htmlEscape(item.price.toFixed(3)) + ' TND · ' : '') + 'Découvrir le produit</small></a>').join('');
   const body = '<section class="hero"><p class="eyebrow">Boutique tunisienne</p><h1>' + htmlEscape(shop) + '</h1><p class="muted">' + htmlEscape(store.category || '') + (store.city ? ' · ' + htmlEscape(store.city) : '') + '</p></section>' +
     '<section class="panel"><p>' + htmlEscape(description) + '</p><p class="muted">Boutique de <a href="' + htmlEscape(publicProfileUrl(owner.username)) + '">@' + htmlEscape(owner.username) + '</a></p><div class="grid">' + (cards || '<p class="muted">Aucun produit disponible pour le moment.</p>') + '</div></section>';
-  return shell({ title: shop + ' | DARNA MALL', description, url, image, jsonLd: { '@context': 'https://schema.org', '@type': 'Store', name: shop, description, url, image, ...(store.city ? { address: { '@type': 'PostalAddress', addressLocality: store.city, addressCountry: 'TN' } } : {}), parentOrganization: { '@type': 'Organization', name: 'DARNA MALL' } }, body });
+  const language = contentLanguage(shop, store.description, store.category, store.city);
+  return shell({ title: shop + ' | DARNA MALL', description, url, image, ...language, jsonLd: { '@context': 'https://schema.org', '@type': 'Store', name: shop, description, url, image, ...(store.city ? { address: { '@type': 'PostalAddress', addressLocality: store.city, addressCountry: 'TN' } } : {}), parentOrganization: { '@type': 'Organization', name: 'DARNA MALL' } }, body });
 }
 export function renderProfilePage({ owner, url, stores }) {
   const name = String(owner.name || owner.displayName || ('@' + owner.username));
@@ -168,7 +171,8 @@ export function renderProfilePage({ owner, url, stores }) {
   const cards = stores.map(item => '<a class="item" href="' + htmlEscape(item.url) + '">' + (item.image ? '<img src="' + htmlEscape(item.image) + '" alt="' + htmlEscape(item.name) + '">' : '') + '<strong>' + htmlEscape(item.name) + '</strong><small>' + htmlEscape(item.category || '') + (item.city ? ' · ' + htmlEscape(item.city) : '') + '</small></a>').join('');
   const body = '<section class="hero"><p class="eyebrow">Profil public DARNA MALL</p><h1>' + htmlEscape(name) + '</h1><p class="muted">@' + htmlEscape(owner.username) + '</p></section>' +
     '<section class="panel">' + (owner.photoURL ? '<img class="product-image" style="max-width:180px;max-height:180px;border-radius:50%" src="' + htmlEscape(owner.photoURL) + '" alt="' + htmlEscape(name) + '">' : '') + '<p>' + htmlEscape(description) + '</p><h2>Ses boutiques</h2><div class="grid">' + (cards || '<p class="muted">Aucune boutique publiée pour le moment.</p>') + '</div></section>';
-  return shell({ title: name + ' (@' + owner.username + ') | DARNA MALL', description, url, image, jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', name, url, mainEntity: { '@type': 'Person', name, description, image, url } }, body });
+  const language = contentLanguage(name, owner.bio);
+  return shell({ title: name + ' (@' + owner.username + ') | DARNA MALL', description, url, image, ...language, jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', name, url, mainEntity: { '@type': 'Person', name, description, image, url } }, body });
 }
 async function firestoreGet(path) {
   const response = await fetch(API_ROOT + '/' + path.split('/').map(encodeURIComponent).join('/'), { headers: { accept: 'application/json' } });
@@ -213,7 +217,6 @@ function sitemapImage(url, title) { return '<image:image><image:loc>' + xmlEscap
 
 async function main() {
   const storeDocs = await listPublishedStores();
-  if (!storeDocs.length) throw new Error('No published stores found; keeping generated pages and sitemaps unchanged');
   const previous = await readManifest(), previousByKey = new Map(previous.entries.map(entry => [entry.key, entry]));
   const profiles = new Map(), grouped = new Map(), pages = new Map(), entries = [], productUrls = [], publicUrls = new Map(), storeRows = [];
 
@@ -251,7 +254,7 @@ async function main() {
     const productDocs = await listDocuments('stores/' + item.id + '/products'), productCards = [], usedProductSlugs = new Set();
     for (const doc of productDocs) {
       const id = idOf(doc), product = { id, ...decodeFields(doc.fields || {}) };
-      if (product.available === false || !String(product.name || '').trim()) continue;
+      if (!isPublicProduct(product)) continue;
       const productSlug = chooseUniqueSlug(product.name, id, usedProductSlugs);
       const path = '@' + item.owner.username + '/' + item.storeSlug + '/' + productSlug + '/index.html';
       const url = publicProductUrl(item.owner.username, item.storeSlug, productSlug) + '/';
@@ -267,8 +270,6 @@ async function main() {
     }
     pages.set(item.storePath, renderStorePage({ store: item.store, owner: item.owner, url: item.storeUrl, products: productCards }));
   }
-  assertHasPublicProducts(productUrls);
-
   const currentByKey = new Map(entries.map(entry => [entry.key, entry])), aliases = [];
   for (const alias of previous.aliases) if (currentByKey.has(alias.key) && safeGeneratedPath(alias.path) && !pages.has(alias.path)) aliases.push(alias);
   for (const old of previous.entries) {
@@ -289,9 +290,13 @@ async function main() {
     await writeFile(target, html, 'utf8');
   }
   await writeFile(MANIFEST, JSON.stringify({ version: 1, generatedAt: new Date().toISOString(), entries, aliases: [...uniqueAliases.values()] }, null, 2) + '\n', 'utf8');
+  const directoryRows = storeRows.map(item => ({ name: item.store.store || 'Boutique', city: item.store.city || '', url: item.storeUrl }));
+  const currentHome = await readFile(HOME_PAGE, 'utf8');
+  await writeFile(HOME_PAGE, updateHomeStoreLinks(currentHome, directoryRows), 'utf8');
+  await writeFile(ABOUT_PAGE, renderAboutPage(), 'utf8');
 
   const publicBody = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    [sitemapUrl(ORIGIN + '/'), sitemapUrl(ORIGIN + '/privacy.html'), sitemapUrl(ORIGIN + '/terms.html'), ...publicUrls.values()].join('\n') + '\n</urlset>\n';
+    [sitemapUrl(ORIGIN + '/'), sitemapUrl(ORIGIN + '/about.html'), sitemapUrl(ORIGIN + '/privacy.html'), sitemapUrl(ORIGIN + '/terms.html'), ...publicUrls.values()].join('\n') + '\n</urlset>\n';
   const productBody = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + productUrls.join('\n') + '\n</urlset>\n';
   const indexBody = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>' + ORIGIN + '/sitemap-public.xml</loc></sitemap>\n<sitemap><loc>' + ORIGIN + '/sitemap-products.xml</loc></sitemap>\n</sitemapindex>\n';
   await writeFile(PUBLIC_SITEMAP, publicBody, 'utf8');
