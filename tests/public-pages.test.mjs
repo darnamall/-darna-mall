@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   decodeFirestoreValue, decodeFields, slug, usernameSlug, chooseUniqueSlug,
   publicProfileUrl, publicStoreUrl, publicProductUrl, isPublicProduct, readableCategory, contentLanguage, formatProductPrice, renderStoreDirectoryLinks, updateHomeStoreLinks,
-  renderProductPage, buildProductSeoDescription, renderStorePage, renderProfilePage, renderRedirectHtml, renderAboutPage
+  renderProductPage, buildProductSeoDescription, renderStorePage, renderProfilePage, renderRedirectHtml, renderAboutPage, lastModified
 } from '../scripts/generate-public-pages.mjs';
 
 test('decodes Firestore primitive, array and map values', () => {
@@ -127,3 +127,8 @@ test('adds crawlable store links to homepage markers', () => {
   assert.ok(html.includes('<a class="seo-store-link" href="https://app.darnamall.tn/@a/boutique-a/">Boutique A · Tunis</a>'));
 });
 test('renders the about page linked from generated pages', () => { assert.ok(renderAboutPage().includes('À propos de DARNA MALL')); });
+
+test('uses the newest real modification timestamp for lastmod', () => {
+  assert.equal(lastModified('2026-12-20T10:00:00Z','2026-12-31T08:00:00Z','2026-12-25T00:00:00Z'),'2026-12-31');
+  assert.equal(lastModified('not-a-date',null),'');
+});
