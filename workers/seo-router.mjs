@@ -255,7 +255,9 @@ async function dynamicPage(url) {
   return found ? renderProduct(item, found.product, found.productSlug) : null;
 }
 async function maybeRedirectOldUsername(url, username) {
-  const aliasDoc = await getDocument("usernameAliases/" + username);
+  let aliasDoc = null;
+  try { aliasDoc = await getDocument("usernameAliases/" + username); }
+  catch { return null; } // Keep current public pages available until the alias Firestore rule is published.
   if (!aliasDoc) return null;
   const alias = decodeFields(aliasDoc.fields || {});
   if (!alias.uid) return null;
