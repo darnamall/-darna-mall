@@ -122,9 +122,9 @@ test('uses readable category labels and detects Arabic direction', () => {
   assert.deepEqual(contentLanguage('Produit français'),{lang:'fr',dir:'ltr'});
   assert.deepEqual(contentLanguage('منتج عربي'),{lang:'ar',dir:'rtl'});
 });
-test('adds crawlable store links to homepage markers', () => {
-  const html=updateHomeStoreLinks('<main><!-- DARNA SEO STORES START --><!-- DARNA SEO STORES END --></main>',[{name:'Boutique A',city:'Tunis',url:'https://app.darnamall.tn/@a/boutique-a/'}]);
-  assert.ok(html.includes('<a class="seo-store-link" href="https://app.darnamall.tn/@a/boutique-a/">Boutique A · Tunis</a>'));
+test('does not inject a visible store directory into the homepage', () => {
+  const html='<main><div id="stores"></div></main>';
+  assert.equal(updateHomeStoreLinks(html,[{name:'Boutique A',city:'Tunis',url:'https://app.darnamall.tn/@a/boutique-a/'}]),html);
 });
 test('renders the about page linked from generated pages', () => { assert.ok(renderAboutPage().includes('À propos de DARNA MALL')); });
 
