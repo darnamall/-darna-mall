@@ -1,6 +1,12 @@
 User-agent: *
 Allow: /
 
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
 Sitemap: https://app.darnamall.tn/sitemap.xml
 Sitemap: https://app.darnamall.tn/sitemap-public.xml
 Sitemap: https://app.darnamall.tn/sitemap-products.xml

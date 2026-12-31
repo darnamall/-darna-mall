@@ -1,0 +1,26 @@
+name: Generate DARNA MALL favicons
+on:
+  push:
+    branches: [main]
+    paths: ["index.html","scripts/generate-favicons.py",".github/workflows/generate-favicons.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow
+      - run: python scripts/generate-favicons.py Logodanrnamall.webp
+      - name: Commit generated icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add favicon.ico favicon-48.png favicon-96.png favicon-144.png apple-touch-icon.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore(branding): generate official favicon assets"
+          git push
