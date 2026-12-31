@@ -415,7 +415,8 @@ async function saveUserProfile(profile){
   if(username&&!reserved?.exists())transaction.set(usernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
   // Keep the old username reservation permanently and record it as an alias.
   // This prevents another account from taking a URL that must continue redirecting.
-  if(oldUsernameRef&&oldReserved?.exists()&&oldReserved.data().uid===currentUser.uid){
+  if(oldUsernameRef&&(!oldReserved?.exists()||oldReserved.data().uid===currentUser.uid)){
+   if(!oldReserved?.exists())transaction.set(oldUsernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
    transaction.set(usernameAliasRef,{uid:currentUser.uid,createdAt:serverTimestamp()},{merge:true});
   }
   // If the owner switches back to a previously used username, it becomes canonical again.
