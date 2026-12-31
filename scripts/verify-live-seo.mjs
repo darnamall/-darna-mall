@@ -47,7 +47,7 @@ if (manifestResponse.status !== 200) throw new Error("Could not read the generat
 const manifest = await manifestResponse.json();
 const aliases = manifest.aliases || [];
 await mapLimit(aliases, 5, async alias => {
-  const oldPath = String(alias.path || "").replace(/^\\/+/, "").replace(/\\/index\\.html$/, "");
+  const oldPath = String(alias.path || "").replace(/^\/+/, "").replace(/\/index\.html$/, "");
   if (!oldPath.startsWith("@")) throw new Error("Invalid legacy path in manifest: " + alias.path);
   const oldUrl = ORIGIN + "/" + oldPath;
   const response = await fetch(oldUrl, { redirect: "manual", cache: "no-store" });
