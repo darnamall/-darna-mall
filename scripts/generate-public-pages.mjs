@@ -258,7 +258,7 @@ async function main() {
       if (!isPublicProduct(product)) continue;
       const productSlug = chooseUniqueSlug(product.name, id, usedProductSlugs);
       const path = '@' + item.owner.username + '/' + item.storeSlug + '/' + productSlug + '/index.html';
-      const url = publicProductUrl(item.owner.username, item.storeSlug, productSlug) + '/';
+      const url = publicProductUrl(item.owner.username, item.storeSlug, productSlug);
       const appUrl = ORIGIN + '/?product=' + encodeURIComponent(item.id) + '&id=' + encodeURIComponent(id);
       const images = imagesOf(product), image = images[0] || '';
       const price = priceOf(product);
