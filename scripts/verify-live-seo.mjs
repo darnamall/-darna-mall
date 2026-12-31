@@ -10,7 +10,7 @@ async function readSitemap(path) {
   return xml;
 }
 function locations(xml) {
-  return [...xml.matchAll(/<loc>([\\s\\S]*?)<\\/loc>/g)].map(match =>
+  return [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(match =>
     match[1].replaceAll("&amp;", "&").replaceAll("&lt;", "<").replaceAll("&gt;", ">")
       .replaceAll("&quot;", '"').replaceAll("&apos;", "'"));
 }
