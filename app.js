@@ -490,6 +490,8 @@ function renderSeasonSchedule(settings){
  const now=Date.now(),items=Array.isArray(settings?.occasions)?settings.occasions:[];
  const active=items.filter(item=>{
   if(item.enabled===false)return false;
+  const eventLabel=[item.name,item.category,item.theme].filter(Boolean).join(' ').toLocaleLowerCase();
+  if(String(item.category||'').toLowerCase()==='birthday'||/birthday|anniversaire|عيد.?ميلاد/.test(eventLabel))return false;
   const start=festivalDateValue(item.startAt||item.start,false),end=festivalDateValue(item.endAt||item.end,true);
   return Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<=end;
  });
@@ -499,6 +501,7 @@ function renderSeasonSchedule(settings){
   if(boundaries.length){const next=Math.min(...boundaries);window.__darnaFestivalTimer=setTimeout(()=>renderMarketplace(),Math.min(Math.max(1000,next-now+250),2147483647))}
  }
  section.hidden=active.length===0;
+ section.style.display=active.length?'':'none';
  section.setAttribute('aria-hidden',active.length?'false':'true');
  const heading=section.querySelector('[data-i18n="seasonTitle"]'),copy=section.querySelector('.zone-subtitle');
  let badge=section.querySelector('.season-active-events');
