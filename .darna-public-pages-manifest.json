@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T01:23:14.919Z",
+  "generatedAt": "2026-12-31T07:29:51.987Z",
   "entries": [
     {
       "key": "profile:Q8RQ1CSGNaSCa5PxK6TDF6x1Ati1",
@@ -39,12 +39,12 @@
     {
       "key": "store:SY9oWx67QuY6ZOKAOhli",
       "type": "store",
-      "path": "@darna_mall/kaark-warka/index.html",
-      "url": "https://app.darnamall.tn/@darna_mall/kaark-warka/",
+      "path": "@darna_mall/kaak-warka/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/kaak-warka/",
       "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
       "storeId": "SY9oWx67QuY6ZOKAOhli",
-      "slug": "kaark-warka",
-      "slugBase": "kaark-warka"
+      "slug": "kaak-warka",
+      "slugBase": "kaak-warka"
     },
     {
       "key": "store:VvadezS92rgAS2LBTmUs",
@@ -124,8 +124,8 @@
     {
       "key": "product:SY9oWx67QuY6ZOKAOhli:Q9A6KiqahEqICqELvVBy",
       "type": "product",
-      "path": "@darna_mall/kaark-warka/كعك-ورقة/index.html",
-      "url": "https://app.darnamall.tn/@darna_mall/kaark-warka/كعك-ورقة/",
+      "path": "@darna_mall/kaak-warka/كعك-ورقة/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/kaak-warka/كعك-ورقة/",
       "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
       "storeId": "SY9oWx67QuY6ZOKAOhli",
       "productId": "Q9A6KiqahEqICqELvVBy",
@@ -135,8 +135,8 @@
     {
       "key": "product:SY9oWx67QuY6ZOKAOhli:fD9PFGIBUOSdgJCtD1vh",
       "type": "product",
-      "path": "@darna_mall/kaark-warka/كعابر-اللوز/index.html",
-      "url": "https://app.darnamall.tn/@darna_mall/kaark-warka/كعابر-اللوز/",
+      "path": "@darna_mall/kaak-warka/كعابر-اللوز/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/kaak-warka/كعابر-اللوز/",
       "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
       "storeId": "SY9oWx67QuY6ZOKAOhli",
       "productId": "fD9PFGIBUOSdgJCtD1vh",
@@ -146,8 +146,8 @@
     {
       "key": "product:SY9oWx67QuY6ZOKAOhli:z4rfUm26PaVhEQG1OkPk",
       "type": "product",
-      "path": "@darna_mall/kaark-warka/بقلاوة-بالفاكية/index.html",
-      "url": "https://app.darnamall.tn/@darna_mall/kaark-warka/بقلاوة-بالفاكية/",
+      "path": "@darna_mall/kaak-warka/بقلاوة-بالفاكية/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/kaak-warka/بقلاوة-بالفاكية/",
       "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
       "storeId": "SY9oWx67QuY6ZOKAOhli",
       "productId": "z4rfUm26PaVhEQG1OkPk",
@@ -221,5 +221,22 @@
       "slugBase": "gâteau-rocher-praliné-édition-nouvel-an"
     }
   ],
-  "aliases": []
+  "aliases": [
+    {
+      "key": "store:SY9oWx67QuY6ZOKAOhli",
+      "path": "@darna_mall/kaark-warka/index.html"
+    },
+    {
+      "key": "product:SY9oWx67QuY6ZOKAOhli:Q9A6KiqahEqICqELvVBy",
+      "path": "@darna_mall/kaark-warka/كعك-ورقة/index.html"
+    },
+    {
+      "key": "product:SY9oWx67QuY6ZOKAOhli:fD9PFGIBUOSdgJCtD1vh",
+      "path": "@darna_mall/kaark-warka/كعابر-اللوز/index.html"
+    },
+    {
+      "key": "product:SY9oWx67QuY6ZOKAOhli:z4rfUm26PaVhEQG1OkPk",
+      "path": "@darna_mall/kaark-warka/بقلاوة-بالفاكية/index.html"
+    }
+  ]
 }
