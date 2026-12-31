@@ -42,4 +42,19 @@ await mapLimit(pageUrls, 10, async url => {
   const response = await fetch(url, { redirect: "manual", cache: "no-store" });
   if (response.status !== 200) throw new Error(url + " returned HTTP " + response.status);
 });
-console.log("Live SEO verification passed: " + pageUrls.length + " unique public URLs returned HTTP 200.");
+const manifestResponse = await fetch("https://raw.githubusercontent.com/darnamall/app.darnamall.tn/main/.darna-public-pages-manifest.json", { cache: "no-store" });
+if (manifestResponse.status !== 200) throw new Error("Could not read the generated public-page manifest");
+const manifest = await manifestResponse.json();
+const aliases = manifest.aliases || [];
+await mapLimit(aliases, 5, async alias => {
+  const oldPath = String(alias.path || "").replace(/^\/+/, "").replace(/\/index\.html$/, "");
+  if (!oldPath.startsWith("@")) throw new Error("Invalid legacy path in manifest: " + alias.path);
+  const oldUrl = ORIGIN + "/" + oldPath;
+  const response = await fetch(oldUrl, { redirect: "manual", cache: "no-store" });
+  if (response.status !== 301) throw new Error(oldUrl + " should return HTTP 301 but returned " + response.status);
+  const location = response.headers.get("location");
+  if (!location) throw new Error(oldUrl + " returned 301 without a Location header");
+  const target = new URL(location, oldUrl).toString();
+  if (!pageUrls.includes(target)) throw new Error(oldUrl + " redirects outside the current sitemap: " + target);
+});
+console.log("Live SEO verification passed: " + pageUrls.length + " unique public URLs returned HTTP 200 and " + aliases.length + " legacy URLs returned HTTP 301.");
