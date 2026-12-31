@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   decodeFirestoreValue, decodeFields, slug, usernameSlug, chooseUniqueSlug,
   publicProfileUrl, publicStoreUrl, publicProductUrl, isPublicProduct, readableCategory, contentLanguage, formatProductPrice, renderStoreDirectoryLinks, updateHomeStoreLinks,
-  renderProductPage, buildProductSeoDescription, renderStorePage, renderProfilePage, renderRedirectHtml, renderAboutPage
+  renderProductPage, buildProductSeoDescription, renderStorePage, renderProfilePage, renderRedirectHtml, renderAboutPage, lastModified
 } from '../scripts/generate-public-pages.mjs';
 
 test('decodes Firestore primitive, array and map values', () => {
@@ -34,12 +34,12 @@ test('renders crawlable product HTML with canonical, social metadata and Product
     product: { id: 'internal-id-123', name: 'Gâteau pistache', details: 'Création artisanale', price: 32, available: true, imageUrl: 'https://res.cloudinary.com/demo/image/upload/p1.jpg' },
     store: { store: 'Délices', category: 'Traiteur', city: 'Tunis' },
     owner: { username: 'houssem', name: 'Houssem' },
-    url: 'https://app.darnamall.tn/@houssem/delices/gateau-pistache/',
+    url: 'https://app.darnamall.tn/@houssem/delices/gateau-pistache',
     storeUrl: 'https://app.darnamall.tn/@houssem/delices/',
     appUrl: 'https://app.darnamall.tn/?product=store123&id=product123'
   });
   assert.ok(html.includes('<h1>Gâteau pistache</h1>'));
-  assert.ok(html.includes('rel="canonical" href="https://app.darnamall.tn/@houssem/delices/gateau-pistache/"'));
+  assert.ok(html.includes('rel="canonical" href="https://app.darnamall.tn/@houssem/delices/gateau-pistache"'));
   assert.ok(html.includes('"@type":"Product"'));
   assert.ok(html.includes('"priceCurrency":"TND"'));
   assert.ok(html.includes('32.000 TND'));
@@ -127,3 +127,36 @@ test('adds crawlable store links to homepage markers', () => {
   assert.ok(html.includes('<a class="seo-store-link" href="https://app.darnamall.tn/@a/boutique-a/">Boutique A · Tunis</a>'));
 });
 test('renders the about page linked from generated pages', () => { assert.ok(renderAboutPage().includes('À propos de DARNA MALL')); });
+
+test('uses the newest real modification timestamp for lastmod', () => {
+  assert.equal(lastModified('2026-12-20T10:00:00Z','2026-12-31T08:00:00Z','2026-12-25T00:00:00Z'),'2026-12-31');
+  assert.equal(lastModified('not-a-date',null),'');
+});
+
+import { slug as edgeSlug, usernameSlug as edgeUsernameSlug, uniqueSlug as edgeUniqueSlug, dateOnly as edgeDateOnly, isPublicProduct as edgeIsPublicProduct, productPublicUrl, redirectedUsernameUrl, manifestPathForRequest } from '../workers/seo-router.mjs';
+
+test('edge URL helpers preserve the approved profile/store/product URL structure', () => {
+  assert.equal(productPublicUrl('Houssem','Gaming Store','Cable USB Type C'),'https://app.darnamall.tn/@houssem/gaming-store/cable-usb-type-c');
+  assert.equal(edgeUsernameSlug('@houssem_1'),'houssem_1');
+  assert.equal(edgeSlug('Cable USB Type C'),'cable-usb-type-c');
+  assert.equal(edgeIsPublicProduct({name:'Visible',published:true}),true);
+  assert.equal(edgeIsPublicProduct({name:'Hidden',published:false}),false);
+  const used=new Set();
+  assert.equal(edgeUniqueSlug('Gaming Store','store-001',used),'gaming-store');
+  assert.equal(edgeUniqueSlug('Gaming Store','store-002',used),'gaming-store-tore002');
+});
+
+test('edge lastmod uses the latest valid timestamp', () => {
+  assert.equal(edgeDateOnly('2026-12-20T10:00:00Z','2026-12-31T08:00:00Z'),'2026-12-31');
+});
+
+test('username redirect preserves store/product suffix and query string', () => {
+  const target=redirectedUsernameUrl(new URL('https://app.darnamall.tn/@old-name/shop/item?ref=share'),'new_name');
+  assert.equal(target.toString(),'https://app.darnamall.tn/@new_name/shop/item?ref=share');
+});
+
+test('manifest lookup resolves historical profile, store and product paths', () => {
+  assert.equal(manifestPathForRequest(new URL('https://app.darnamall.tn/@old/')),'@old/index.html');
+  assert.equal(manifestPathForRequest(new URL('https://app.darnamall.tn/@old/shop/')),'@old/shop/index.html');
+  assert.equal(manifestPathForRequest(new URL('https://app.darnamall.tn/@old/shop/item')),'@old/shop/item/index.html');
+});

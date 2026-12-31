@@ -412,7 +412,11 @@ async function saveUserProfile(profile){
   transaction.set(userRef,data,{merge:true});
   transaction.set(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL,coverURL,username,bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
   if(username&&!reserved?.exists())transaction.set(usernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
-  if(oldReserved?.exists()&&oldReserved.data().uid===currentUser.uid)transaction.delete(oldUsernameRef);
+  // Keep the previous username reserved by the same stable UID.
+  // The edge router resolves this historical reservation to the current public profile.
+  if(oldUsernameRef&&(!oldReserved?.exists()||oldReserved.data().uid===currentUser.uid)&&!oldReserved?.exists()){
+   transaction.set(oldUsernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
+  }
  });
  return data;
 }
