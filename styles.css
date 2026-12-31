@@ -2305,3 +2305,17 @@ body.dark-mode .drawer-store-item,body.dark-mode .drawer-my-boutique-create,body
 .feed-order-product{border:1px solid var(--gold,#c9a45d);border-radius:999px;padding:9px 14px;background:var(--gold,#c9a45d);color:#17372c;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 .feed-order-product:focus-visible,.feed-view-product:focus-visible{outline:3px solid var(--gold,#c9a45d);outline-offset:3px}
 @media(max-width:420px){.feed-product-actions{width:100%;margin-inline-start:0}.feed-order-product,.feed-view-product{flex:1;justify-content:center}}
+
+/* DARNA MALL fixed top chrome: header and animated brand banner stay together */
+.app-chrome{position:sticky;top:0;z-index:60;background:var(--paper,#f7f8f2);isolation:isolate;box-shadow:0 5px 18px rgba(9,48,36,.08)}
+.app-chrome .topbar{background:var(--paper,#f7f8f2)}
+.brand-banner{height:auto;aspect-ratio:4/1;max-height:120px;overflow:hidden;margin:0 -22px;background:#07553f;border-top:2px solid #d8bd76;border-bottom:2px solid #d8bd76;line-height:0}
+.brand-banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.drawer-link#awardsQuickBtn,.drawer-link#favoritesQuickBtn{border:1px solid rgba(198,164,90,.22);background:linear-gradient(100deg,#f5f2e8,#fff);margin:3px 0}
+.drawer-link#awardsQuickBtn>span:first-child,.drawer-link#favoritesQuickBtn>span:first-child{font-size:20px}
+.drawer-link#favoritesQuickBtn{color:#174638}
+.view-layer{z-index:40}
+@media(max-width:620px){
+ .app-chrome .topbar{height:65px}
+ .brand-banner{margin:0 -16px;max-height:none}
+}
