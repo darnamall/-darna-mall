@@ -293,6 +293,11 @@ export default {
             canonical.pathname = canonical.pathname.replace(/\/+$/, "");
             return Response.redirect(canonical.toString(), 301);
           }
+          if (parts.length === 1 && !url.pathname.endsWith("/")) {
+            const canonical = new URL(url.toString());
+            canonical.pathname += "/";
+            return Response.redirect(canonical.toString(), 301);
+          }
           if (parts.length === 2 && !url.pathname.endsWith("/")) {
             const canonical = new URL(url.toString());
             canonical.pathname += "/";
