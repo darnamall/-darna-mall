@@ -48,13 +48,17 @@
   <span class="splash-foot">TUNISIA · MADE WITH ♥</span>
 </div>
 <div id="app" class="app-shell">
+<div class="app-chrome">
 <header class="topbar">
   <button id="menuBtn" class="icon-btn menu-trigger settings-trigger" type="button" aria-label="القائمة" aria-controls="sideDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="brand" href="#" aria-label="DARNA MALL"><img src="./Logodanrnamall.webp" alt="DARNA MALL"></a>
   <button id="languageToggle" class="language-toggle" type="button" aria-label="التبديل إلى الفرنسية">FR</button>
-  <button id="awardsQuickBtn" class="header-awards" type="button" aria-label="DARNA AWARDS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7-3h6"/></svg><span data-i18n="awards">الجوائز</span></button>
-  <button id="addBtn" class="icon-btn header-action" type="button" aria-label="Panier" title="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button><button id="favoritesQuickBtn" class="icon-btn header-action" type="button" aria-label="Favoris" title="Favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.6Z"/></svg></button>
+  <button id="addBtn" class="icon-btn header-action" type="button" aria-label="Panier" title="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button>
 </header>
+<div class="brand-banner" aria-label="DARNA MALL">
+  <img src="./assets/darna-mall-top-banner.webp" alt="DARNA MALL — تسوّق الآن" width="480" height="120" fetchpriority="high">
+</div>
+</div>
 <main>
   <section class="home-featured-hero" aria-label="في الواجهة">
     <div class="home-featured-top"><div><p class="eyebrow" data-i18n="featuredEyebrow">اختيارات هذا الأسبوع</p><h1 data-i18n="featuredBannerTitle">في الواجهة</h1><p class="home-featured-caption" data-i18n="featuredHeroCopy">اكتشف اختيارات مميزة من المتاجر التونسية.</p></div><span class="featured-live"><i></i> DARNA MALL</span></div>
@@ -104,6 +108,8 @@
     
   </div>
   <p class="drawer-caption" data-i18n="drawerYourSpace">VOTRE ESPACE</p>
+  <button id="awardsQuickBtn" class="drawer-link" type="button"><span>🏆</span><span data-i18n="awards">Récompenses</span><b>›</b></button>
+  <button id="favoritesQuickBtn" class="drawer-link" type="button"><span>♡</span><span data-i18n="favorites">Favoris</span><b>›</b></button>
   <button class="drawer-link drawer-my-boutique-toggle" id="drawerMyBoutiqueToggle" type="button" aria-expanded="false" aria-controls="drawerMyBoutiquesList"><span>♙</span><span id="drawerMyBoutiqueLabel">My Boutique</span><b id="drawerMyBoutiqueChevron">⌄</b></button>
   <div class="drawer-my-boutiques-list" id="drawerMyBoutiquesList" hidden><p class="drawer-my-boutiques-status">Chargement de vos boutiques…</p></div>
   <button class="drawer-link" data-page="orders" type="button"><span>▤</span><span data-i18n="drawerOrders">Mes commandes</span><b>›</b></button>
