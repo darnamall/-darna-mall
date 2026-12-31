@@ -4,7 +4,9 @@ on:
   pull_request:
     paths:
       - "scripts/generate-public-pages.mjs"
+      - "firebase-auth.js"
       - "workers/seo-router.mjs"
+      - "scripts/verify-live-seo.mjs"
       - "tests/public-pages.test.mjs"
       - "product-seo.js"
       - "app.js"
@@ -15,6 +17,9 @@ on:
   push:
     branches: [main]
     paths:
+      - "firebase-auth.js"
+      - "workers/seo-router.mjs"
+      - "scripts/verify-live-seo.mjs"
       - "scripts/generate-public-pages.mjs"
       - "tests/public-pages.test.mjs"
       - "product-seo.js"
@@ -47,6 +52,7 @@ jobs:
           node-version: 22
       - run: node --check scripts/generate-public-pages.mjs
       - run: node --check workers/seo-router.mjs
+      - run: node --check scripts/verify-live-seo.mjs
       - run: node --check product-seo.js
       - run: node --check app.js
       - run: node --check profile-follow.js
@@ -72,6 +78,8 @@ jobs:
         with:
           node-version: 22
       - run: node --check scripts/generate-public-pages.mjs
+      - run: node --check workers/seo-router.mjs
+      - run: node --check scripts/verify-live-seo.mjs
       - run: node --check product-seo.js
       - run: node --test tests/public-pages.test.mjs
       - name: Generate public profiles, stores, products and sitemaps
@@ -87,3 +95,5 @@ jobs:
           git add -A
           git commit -m "chore(seo): refresh hierarchical public pages"
           git push
+      - name: Verify live sitemap URLs and HTTP 200 responses
+        run: node scripts/verify-live-seo.mjs
