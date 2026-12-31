@@ -1123,7 +1123,37 @@ function openAwardsGuide(){
  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
  document.addEventListener('keydown',onKey);backdrop.querySelector('.awards-guide-close').focus();
 }
-$('#awardsQuickBtn').addEventListener('click',openAwardsGuide);
+$('#awardsQuickBtn').addEventListener('click',()=>{closeDrawer();openAwardsGuide()});
+
+async function openFavoritesPage(){
+ const auth=window.DarnaAuth,user=auth?.getUser?.();
+ if(!user){closeDrawer();requireLogin(openFavoritesPage);return}
+ closeDrawer();
+ showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">'+(lang==='ar'?'المفضلة':'Mes favoris')+'</h2><p class="view-subtitle">'+(lang==='ar'?'المنتجات التي احتفظت بها':'Les produits que vous avez enregistrés.')+'</p><div id="favoritesList" class="store-product-list"><p class="empty-state">'+(lang==='ar'?'جارٍ التحميل…':'Chargement…')+'</p></div>');
+ const host=$('#favoritesList');
+ try{
+  const keys=await auth.listFavoriteKeys();
+  if(!keys.length){host.innerHTML='<p class="empty-state">'+(lang==='ar'?'لم تحفظ أي منتج في المفضلة بعد.':'Vous n’avez pas encore de favoris.')+'</p>';return}
+  const stores=await auth.listPublicStores();
+  const rows=[];
+  for(const store of stores){
+   const prefix=String(store.id)+'_';
+   const ids=keys.filter(key=>key.startsWith(prefix)).map(key=>({key,id:key.slice(prefix.length)}));
+   if(!ids.length)continue;
+   const products=storeProducts[store.id]||await auth.listProducts(store.id);
+   for(const item of ids){const product=products.find(p=>String(p.id)===item.id);if(product)rows.push({key:item.key,store,product})}
+  }
+  if(!rows.length){host.innerHTML='<p class="empty-state">'+(lang==='ar'?'لم تعد المنتجات المحفوظة متاحة.':'Vos produits favoris ne sont plus disponibles.')+'</p>';return}
+  host.innerHTML=rows.map(({key,store,product})=>{
+   const image=(Array.isArray(product.images)?product.images[0]:product.image)||'';
+   const price=Number(product.discountPrice||product.price||0).toFixed(3);
+   return '<article class="store-product"><img class="store-product-art" src="'+safeImage(image,180)+'" alt=""><div class="store-product-copy"><span>'+safeText(store.name||'DARNA MALL')+'</span><h3>'+safeText(product.name||'Produit')+'</h3><strong>'+price+' TND</strong></div><button type="button" class="text-link" data-favorite-open="'+safeText(store.id)+'" data-product-id="'+safeText(product.id)+'">'+(lang==='ar'?'عرض':'Voir')+'</button><button type="button" class="text-link" data-favorite-remove="'+safeText(key)+'" aria-label="'+(lang==='ar'?'إزالة من المفضلة':'Retirer des favoris')+'">♡</button></article>';
+  }).join('');
+  host.querySelectorAll('[data-favorite-open]').forEach(button=>button.addEventListener('click',()=>{finishCloseView();openProduct(button.dataset.favoriteOpen,button.dataset.productId)}));
+  host.querySelectorAll('[data-favorite-remove]').forEach(button=>button.addEventListener('click',async()=>{try{await auth.removeFavorite(button.dataset.favoriteRemove);button.closest('.store-product')?.remove();if(!host.children.length)host.innerHTML='<p class="empty-state">'+(lang==='ar'?'لم تحفظ أي منتج في المفضلة بعد.':'Vous n’avez pas encore de favoris.')+'</p>'}catch(error){notice(lang==='ar'?'تعذر تحديث المفضلة.':'Impossible de modifier vos favoris.')}}));
+ }catch(error){console.error('DARNA favorites:',error);host.innerHTML='<p class="empty-state">'+(lang==='ar'?'تعذر تحميل المفضلة.':'Impossible de charger vos favoris.')+'</p>'}
+}
+$('#favoritesQuickBtn').addEventListener('click',openFavoritesPage);
 async function openLoyaltyPage(){
  const auth=window.DarnaAuth;
  showView('<p class="eyebrow">DARNA MALL · FIDÉLITÉ</p><h2 id="viewTitle">'+(lang==='ar'?'الوفاء والمكافآت':'Fidélité & récompenses')+'</h2><p class="view-subtitle">'+(lang==='ar'?'جارٍ تحميل برامج المتاجر المشاركة…':'Chargement des programmes des boutiques…')+'</p>');
