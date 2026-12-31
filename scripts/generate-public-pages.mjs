@@ -81,9 +81,8 @@ function dateValue(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
 }
-function lastModified(...values) {
-  for (const value of values) { const date = dateValue(value); if (date) return date; }
-  return '';
+export function lastModified(...values) {
+  return values.map(dateValue).filter(Boolean).sort().at(-1) || '';
 }
 function priceOf(product) {
   const regular = Number(product.price || 0), discount = Number(product.discountPrice || 0);
@@ -220,7 +219,7 @@ function sitemapImage(url, title) { return '<image:image><image:loc>' + xmlEscap
 async function main() {
   const storeDocs = await listPublishedStores();
   const previous = await readManifest(), previousByKey = new Map(previous.entries.map(entry => [entry.key, entry]));
-  const profiles = new Map(), grouped = new Map(), pages = new Map(), entries = [], productUrls = [], publicUrls = new Map(), storeRows = [];
+  const profiles = new Map(), grouped = new Map(), pages = new Map(), entries = [], productUrls = new Map(), publicUrls = new Map(), storeRows = [];
 
   for (const doc of storeDocs) {
     const id = idOf(doc), store = { id, ...decodeFields(doc.fields || {}) };
@@ -266,8 +265,8 @@ async function main() {
       entries.push({ key: 'product:' + item.id + ':' + id, type: 'product', path, url, ownerUid: item.owner.uid, storeId: item.id, productId: id, slug: productSlug, slugBase: slug(product.name) });
       productCards.push({ name: product.name, image, price, url });
       const imageXml = images.map(source => sitemapImage(source, product.name)).join('');
-      const modified = lastModified(product.updatedAt, product.createdAt, item.store.updatedAt);
-      productUrls.push('<url><loc>' + xmlEscape(url) + '</loc>' + (modified ? '<lastmod>' + modified + '</lastmod>' : '') + imageXml + '</url>');
+      const modified = lastModified(product.updatedAt, product.createdAt);
+      productUrls.set(url, '<url><loc>' + xmlEscape(url) + '</loc>' + (modified ? '<lastmod>' + modified + '</lastmod>' : '') + imageXml + '</url>');
       pages.set(path, renderProductPage({ product, store: item.store, owner: item.owner, url, storeUrl: item.storeUrl, appUrl }));
     }
     pages.set(item.storePath, renderStorePage({ store: item.store, owner: item.owner, url: item.storeUrl, products: productCards }));
@@ -304,7 +303,7 @@ async function main() {
   await writeFile(PUBLIC_SITEMAP, publicBody, 'utf8');
   await writeFile(PRODUCT_SITEMAP, productBody, 'utf8');
   await writeFile(SITEMAP_INDEX, indexBody, 'utf8');
-  console.log('Generated ' + entries.length + ' public profile, store and product pages; ' + uniqueAliases.size + ' legacy redirects; ' + productUrls.length + ' product sitemap entries.');
+  console.log('Generated ' + entries.length + ' public profile, store and product pages; ' + uniqueAliases.size + ' legacy redirects; ' + productUrls.size + ' product sitemap entries.');
 }
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], 'file://').href) {
   main().catch(error => { console.error(error); process.exitCode = 1; });
