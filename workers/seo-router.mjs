@@ -256,8 +256,8 @@ async function dynamicPage(url) {
 }
 async function maybeRedirectOldUsername(url, username) {
   let aliasDoc = null;
-  try { aliasDoc = await getDocument("usernameAliases/" + username); }
-  catch { return null; } // Keep current public pages available until the alias Firestore rule is published.
+  try { aliasDoc = await getDocument("usernames/" + username); }
+  catch { return null; } // The existing usernames collection is already publicly readable.
   if (!aliasDoc) return null;
   const alias = decodeFields(aliasDoc.fields || {});
   if (!alias.uid) return null;
