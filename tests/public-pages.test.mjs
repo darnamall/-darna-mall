@@ -32,7 +32,7 @@ test('creates deterministic unique slugs only when names collide', () => {
 test('renders crawlable product HTML with canonical, social metadata and Product JSON-LD', () => {
   const html = renderProductPage({
     product: { id: 'internal-id-123', name: 'Gâteau pistache', details: 'Création artisanale', price: 32, available: true, imageUrl: 'https://res.cloudinary.com/demo/image/upload/p1.jpg' },
-    store: { store: 'Délices', category: 'Traiteur' },
+    store: { store: 'Délices', category: 'Traiteur', city: 'Tunis' },
     owner: { username: 'houssem', name: 'Houssem' },
     url: 'https://app.darnamall.tn/@houssem/delices/gateau-pistache/',
     storeUrl: 'https://app.darnamall.tn/@houssem/delices/',
@@ -43,6 +43,8 @@ test('renders crawlable product HTML with canonical, social metadata and Product
   assert.ok(html.includes('"@type":"Product"'));
   assert.ok(html.includes('"priceCurrency":"TND"'));
   assert.ok(html.includes('32.000 TND'));
+  assert.ok(html.includes('Tunis'));
+  assert.ok(html.includes('Gâteau pistache | 32.000 TND | Tunis | DARNA MALL'));
   assert.ok(html.includes('lang="fr" dir="ltr"'));
   assert.ok(html.includes('og:image'));
   assert.ok(html.includes('internal-id-123'));
@@ -104,6 +106,8 @@ test('keeps a visible redirect for a renamed public URL', () => {
   assert.ok(html.includes('location.replace'));
   assert.ok(html.includes('rel="canonical"'));
 });
+
+test('sets Arabic language and right-to-left direction for Arabic product content', () => { const html=renderProductPage({product:{id:'ar-1',name:'كعك ورقة',details:'حلويات تونسية تقليدية',price:24},store:{store:'حلويات دارنا',city:'تونس',category:'food'},owner:{username:'houssem'},url:'https://app.darnamall.tn/@houssem/delices/kaak/',storeUrl:'https://app.darnamall.tn/@houssem/delices/',appUrl:'https://app.darnamall.tn/'}); assert.ok(html.includes('<html lang="ar" dir="rtl">')); assert.ok(html.includes('24.000 TND')); assert.ok(html.includes('تونس')); });
 
 test('filters deleted, unpublished and unavailable products', () => {
   assert.equal(isPublicProduct({name:'Visible',available:true}),true);
