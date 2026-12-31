@@ -18,16 +18,16 @@ function decodeFields(fields = {}) {
   return Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, decodeValue(value)]));
 }
 function docId(document) { return String(document.name || "").split("/").pop(); }
-function slug(value, fallback = "produit") {
+export function slug(value, fallback = "produit") {
   const result = String(value || "").normalize("NFKC").trim().toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 90);
   return result || fallback;
 }
-function usernameSlug(value, fallback = "vendeur") {
+export function usernameSlug(value, fallback = "vendeur") {
   const result = String(value || "").trim().replace(/^@/, "").toLowerCase().slice(0, 24);
   return /^[a-z0-9_]{3,24}$/.test(result) || /^vendeur-[a-z0-9]{1,16}$/.test(result) ? result : fallback;
 }
-function uniqueSlug(value, stableId, used) {
+export function uniqueSlug(value, stableId, used) {
   const base = slug(value), suffix = String(stableId || "item").replace(/[^a-zA-Z0-9]/g, "").slice(-7).toLowerCase() || "item";
   let candidate = base;
   if (used.has(candidate)) {
@@ -44,7 +44,7 @@ function escapeXml(value) {
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 }
-function dateOnly(...values) {
+export function dateOnly(...values) {
   const dates = values.map(value => {
     if (!value) return "";
     const date = new Date(value);
@@ -56,7 +56,7 @@ function priceOf(product) {
   const regular = Number(product.price || 0), discount = Number(product.discountPrice || 0);
   return discount > 0 && regular > 0 && discount < regular ? discount : regular;
 }
-function isPublicProduct(product) {
+export function isPublicProduct(product) {
   return Boolean(product && product.available !== false && product.published !== false &&
     product.isPublished !== false && !product.deletedAt && product.status !== "deleted" &&
     product.status !== "unpublished" && String(product.name || "").trim());
@@ -142,6 +142,12 @@ async function loadCatalogue() {
   }
   return rows;
 }
+export function productPublicUrl(username, storeSlug, productSlug) { return ORIGIN + "/@" + usernameSlug(username) + "/" + slug(storeSlug, "boutique") + "/" + slug(productSlug); }
+export function redirectedUsernameUrl(input, currentUsername) {
+  const target = new URL(input.toString());
+  target.pathname = target.pathname.replace(/^\/@[^/]+/i, "/@" + usernameSlug(currentUsername, ""));
+  return target;
+}
 function sitemapEntry(url, lastmod) {
   return "<url><loc>" + escapeXml(url) + "</loc>" + (lastmod ? "<lastmod>" + lastmod + "</lastmod>" : "") + "</url>";
 }
@@ -164,7 +170,7 @@ async function sitemapResponse(kind) {
     const storeUrl = profileUrl + item.storeSlug + "/";
     publicUrls.set(storeUrl, sitemapEntry(storeUrl, dateOnly(item.store.updatedAt, item.store.createdAt)));
     for (const { product, productSlug } of item.products) {
-      const url = profileUrl + item.storeSlug + "/" + productSlug;
+      const url = productPublicUrl(item.owner.username, item.storeSlug, productSlug);
       const lastmod = dateOnly(product.updatedAt, product.createdAt);
       productUrls.set(url, "<url><loc>" + escapeXml(url) + "</loc>" +
         (lastmod ? "<lastmod>" + lastmod + "</lastmod>" : "") + imageEntries(product) + "</url>");
@@ -215,7 +221,7 @@ function renderStore(item, url) {
 }
 function renderProduct(item, product, productSlug) {
   const storeUrl = ORIGIN + "/@" + item.owner.username + "/" + item.storeSlug + "/";
-  const url = storeUrl + productSlug, name = String(product.name || "Produit DARNA MALL");
+  const url = productPublicUrl(item.owner.username, item.storeSlug, productSlug), name = String(product.name || "Produit DARNA MALL");
   const description = String(product.details || ("Découvrez " + name + " dans la boutique " + item.store.store + " sur DARNA MALL.")).slice(0, 300);
   const price = priceOf(product), images = [...new Set([product.imageUrl, ...(Array.isArray(product.images) ? product.images : [])]
     .filter(value => typeof value === "string" && value.startsWith("https://res.cloudinary.com/")))];
@@ -258,8 +264,7 @@ async function maybeRedirectOldUsername(url, username) {
   const profile = decodeFields(profileDoc.fields || {});
   const current = usernameSlug(profile.username, "");
   if (!current || current === username) return null;
-  const target = new URL(url.toString());
-  target.pathname = target.pathname.replace(/^\/@[^/]+/i, "/@" + current);
+  const target = redirectedUsernameUrl(url, current);
   return Response.redirect(target.toString(), 301);
 }
 export default {
