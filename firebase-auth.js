@@ -399,28 +399,24 @@ async function saveUserProfile(profile){
  if(username&&!/^[a-z0-9_]{3,24}$/.test(username))throw new Error("invalid-username");
  const oldUsername=String(previous.username||"").trim().replace(/^@/,"").toLowerCase();
  const data={...profile,username,photoURL,coverURL,uid:currentUser.uid,updatedAt:serverTimestamp()};
- const userRef=doc(db,"users",currentUser.uid),usernameRef=username?doc(db,"usernames",username):null,oldUsernameRef=oldUsername&&oldUsername!==username?doc(db,"usernames",oldUsername):null,usernameAliasRef=oldUsername&&oldUsername!==username?doc(db,"usernameAliases",oldUsername):null,restoredAliasRef=username?doc(db,"usernameAliases",username):null;
+ const userRef=doc(db,"users",currentUser.uid),usernameRef=username?doc(db,"usernames",username):null,oldUsernameRef=oldUsername&&oldUsername!==username?doc(db,"usernames",oldUsername):null;
  if(username){
   const legacyMatches=await getDocs(query(collection(db,"publicProfiles"),where("username","==",username),limit(3)));
   if(legacyMatches.docs.some(item=>item.id!==currentUser.uid))throw new Error("username-taken");
  }
  await runTransaction(db,async transaction=>{
-  let reserved=null,oldReserved=null,restoredAlias=null;
+  let reserved=null,oldReserved=null;
   if(username)reserved=await transaction.get(usernameRef);
   if(oldUsernameRef)oldReserved=await transaction.get(oldUsernameRef);
-  if(restoredAliasRef)restoredAlias=await transaction.get(restoredAliasRef);
   if(reserved?.exists()&&reserved.data().uid!==currentUser.uid)throw new Error("username-taken");
   transaction.set(userRef,data,{merge:true});
   transaction.set(publicRef,{uid:currentUser.uid,name:String(profile.name??previous.name??currentUser.displayName??"").slice(0,80),displayName:String(currentUser.displayName||"").slice(0,80),photoURL,coverURL,username,bio:String(profile.bio??previous.bio??"").slice(0,240),updatedAt:serverTimestamp()},{merge:true});
   if(username&&!reserved?.exists())transaction.set(usernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
-  // Keep the old username reservation permanently and record it as an alias.
-  // This prevents another account from taking a URL that must continue redirecting.
-  if(oldUsernameRef&&(!oldReserved?.exists()||oldReserved.data().uid===currentUser.uid)){
-   if(!oldReserved?.exists())transaction.set(oldUsernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
-   transaction.set(usernameAliasRef,{uid:currentUser.uid,createdAt:serverTimestamp()},{merge:true});
+  // Keep the previous username reserved by the same stable UID.
+  // The edge router resolves this historical reservation to the current public profile.
+  if(oldUsernameRef&&(!oldReserved?.exists()||oldReserved.data().uid===currentUser.uid)&&!oldReserved?.exists()){
+   transaction.set(oldUsernameRef,{uid:currentUser.uid,createdAt:serverTimestamp()});
   }
-  // If the owner switches back to a previously used username, it becomes canonical again.
-  if(restoredAlias?.exists()&&restoredAlias.data().uid===currentUser.uid)transaction.delete(restoredAliasRef);
  });
  return data;
 }
