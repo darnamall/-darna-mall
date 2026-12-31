@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function optimizeImageUrl(value,width=900){
  const raw=String(value||'').trim();if(!raw)return '';
  try{
