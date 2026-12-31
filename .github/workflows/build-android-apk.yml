@@ -59,31 +59,31 @@ jobs:
         id: version
         run: |
           python3 - <<'PY'
-          import json, re
+          import json, os, re
           from pathlib import Path
 
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
-          code_match = re.search(r"versionCode\\s+(\\d+)", text)
-          name_match = re.search(r"versionName\\s+'(\\d+)\\.(\\d+)\\.(\\d+)'", text)
+          code_match = re.search(r"versionCode\s+(\d+)", text)
+          name_match = re.search(r"versionName\s+'(\d+)\.(\d+)\.(\d+)'", text)
           if not code_match or not name_match:
               raise SystemExit("Could not read Android versionCode/versionName")
           code = int(code_match.group(1)) + 1
           major, minor, patch = map(int, name_match.groups())
           version = f"{major}.{minor}.{patch + 1}"
-          text = re.sub(r"versionCode\\s+\\d+", f"versionCode {code}", text, count=1)
-          text = re.sub(r"versionName\\s+'[^']+'", f"versionName '{version}'", text, count=1)
+          text = re.sub(r"versionCode\s+\d+", f"versionCode {code}", text, count=1)
+          text = re.sub(r"versionName\s+'[^']+'", f"versionName '{version}'", text, count=1)
           gradle.write_text(text)
 
           manifest_path = Path("android/twa-manifest.json")
           manifest = json.loads(manifest_path.read_text())
           manifest["appVersion"] = version
           manifest["appVersionCode"] = code
-          manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
-          with open("$GITHUB_OUTPUT", "a") as output:
-              output.write(f"version={version}\\n")
-              output.write(f"version_code={code}\\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"version={version}\n")
+              output.write(f"version_code={code}\n")
           print(f"Building DARNA MALL {version} (versionCode {code})")
           PY
 
