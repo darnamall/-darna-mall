@@ -274,7 +274,8 @@ async function maybeRedirectOldUsername(url, username) {
         const target = redirectedUsernameUrl(url, current);
         return Response.redirect(target.toString(), 301);
       }
-      if (current === username) return null;
+      // Same username can still have an old store or product slug in the manifest.
+      // Continue below so those historical paths also receive a real HTTP 301.
     }
   }
   // Older username changes may have deleted their reservation before this fix.
