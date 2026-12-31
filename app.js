@@ -1039,15 +1039,18 @@ function openDrawer(){
   document.body.style.right='0';
   document.body.style.width='100%';
   document.body.style.overflow='hidden';
+  drawer.inert=false;
   drawerBackdrop.hidden=false;
   drawer.classList.add('open');
   drawer.setAttribute('aria-hidden','false');
   $('#menuBtn').setAttribute('aria-expanded','true');
+  $('#drawerClose').focus({preventScroll:true});
 }
 function closeDrawer(){
   if(!drawer.classList.contains('open'))return;
   drawer.classList.remove('open');
   drawer.setAttribute('aria-hidden','true');
+  drawer.inert=true;
   drawerBackdrop.hidden=true;
   $('#menuBtn').setAttribute('aria-expanded','false');
   document.body.style.position='';
@@ -1057,6 +1060,7 @@ function closeDrawer(){
   document.body.style.width='';
   document.body.style.overflow='';
   window.scrollTo(0,drawerScrollY);
+  $('#menuBtn').focus({preventScroll:true});
 }
 
 $('#menuBtn').addEventListener('click',openDrawer);
