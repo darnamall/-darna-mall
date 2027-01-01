@@ -2406,3 +2406,13 @@ body.dark-mode .home-search-results-head button,body.dark-mode .home-search-resu
 
 /* Place every full-screen in-app view above the sticky home header. */
 body.view-open #viewLayer{z-index:70!important}
+
+
+/* Refined featured carousel spacing and rounded banner cards */
+.home-featured-hero{padding-inline:14px}
+.home-featured-hero .featured-carousel{padding-inline:0;gap:10px}
+.home-featured-hero .featured-slide{flex-basis:clamp(220px,28vw,270px);border-radius:23px}
+@media(max-width:700px){
+ .home-featured-hero{padding-inline:11px}
+ .home-featured-hero .featured-slide{flex-basis:78vw;border-radius:21px}
+}
