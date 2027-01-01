@@ -1281,3 +1281,16 @@ window.DarnaAuth?.ready?.then(user=>{if(user)setTimeout(()=>maybePromptPushActiv
 window.addEventListener('hashchange',openSharedProductRoute);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 })();
+$$('[data-home-scroll]').forEach(button=>button.addEventListener('click',()=>{
+ const target=document.querySelector('.'+button.dataset.homeScroll)||document.getElementById(button.dataset.homeScroll);
+ target?.scrollIntoView({behavior:'smooth',block:'start'});
+}));
+$$('[data-home-action="live"]').forEach(button=>button.addEventListener('click',()=>$('#liveNav')?.click()));
+(function setupHomePromoRail(){
+ const rail=$('.mall-promo-rail'),dots=$$('.mall-promo-dots i');
+ if(!rail||dots.length<2)return;
+ let timer=null;
+ const sync=()=>{const index=Math.max(0,Math.min(dots.length-1,Math.round(rail.scrollLeft/(rail.clientWidth*.88))));dots.forEach((dot,i)=>dot.classList.toggle('active',i===index))};
+ const start=()=>{clearInterval(timer);timer=setInterval(()=>{const next=(Math.round(rail.scrollLeft/(rail.clientWidth*.88))+1)%dots.length;rail.scrollTo({left:next*rail.clientWidth*.88,behavior:'smooth'})},4800)};
+ rail.addEventListener('scroll',sync,{passive:true});rail.addEventListener('touchstart',()=>clearInterval(timer),{passive:true});rail.addEventListener('touchend',start,{passive:true});start();
+})();
