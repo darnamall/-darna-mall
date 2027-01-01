@@ -2478,3 +2478,21 @@ body.dark-mode .home-search-results-head button,body.dark-mode .home-search-resu
 .brand-banner .bslide:before,.brand-banner .bdots{display:none!important}
 .brand-banner .b-gif-slide{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;background:#07553f!important;cursor:pointer!important}
 .brand-banner .b-gif-slide img{display:block!important;width:100%!important;height:68px!important;object-fit:contain!important;object-position:center!important}
+
+
+/* Restore document scrolling whenever the navigation drawer is closed.
+   The drawer alone is allowed to lock the page while it is visibly open. */
+html{overflow-y:auto!important;min-height:100%}
+body:not(.drawer-open):not(.seller-fullscreen){
+  position:static!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:100vh!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  touch-action:pan-y!important;
+}
+#app.app-shell{height:auto!important;min-height:100vh!important;overflow:visible!important}
