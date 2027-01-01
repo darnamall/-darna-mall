@@ -1278,7 +1278,16 @@ $$('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
  if(p==='settings'){$('#settingsLang').addEventListener('click',()=>{lang=lang==='fr'?'ar':'fr';localStorage.setItem('darna-lang',lang);applyLanguage();notice(translations[lang].settingsSaved);closeView()});$('#settingsTheme').addEventListener('click',()=>{setDark(!document.body.classList.contains('dark-mode'));$('#settingsTheme').textContent=document.body.classList.contains('dark-mode')?'ON':'OFF'})}
 }));
 
-renderMarketplace().then(openSharedProductRoute);
+let marketplaceBooted=false;
+function bootMarketplace(){
+ if(marketplaceBooted)return;
+ const auth=window.DarnaAuth;
+ if(!auth?.ready)return;
+ marketplaceBooted=true;
+ auth.ready.then(()=>renderMarketplace().then(openSharedProductRoute)).catch(error=>{marketplaceBooted=false;console.error('DARNA marketplace startup failed:',error)});
+}
+window.addEventListener('darna-auth-changed',bootMarketplace);
+bootMarketplace();
 window.DarnaAuth?.ready?.then(user=>{if(user)setTimeout(()=>maybePromptPushActivation(user),1800)}).catch(()=>{});
 window.addEventListener('hashchange',openSharedProductRoute);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
