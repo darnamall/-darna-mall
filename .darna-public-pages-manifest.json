@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T15:39:37.884Z",
+  "generatedAt": "2027-01-01T19:09:14.693Z",
   "entries": [
     {
       "key": "profile:Q8RQ1CSGNaSCa5PxK6TDF6x1Ati1",
@@ -65,6 +65,16 @@
       "storeId": "ehcfsW7loh3uwecg25hG",
       "slug": "ma-maison-de-biscuit",
       "slugBase": "ma-maison-de-biscuit"
+    },
+    {
+      "key": "store:pFRWejVkFbaAEWA7TrO3",
+      "type": "store",
+      "path": "@darna_mall/el-hleli-store/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/el-hleli-store/",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "pFRWejVkFbaAEWA7TrO3",
+      "slug": "el-hleli-store",
+      "slugBase": "el-hleli-store"
     },
     {
       "key": "store:zwRb9SVLKTJTlTmMkscY",
@@ -175,6 +185,28 @@
       "productId": "p3QodGjh5fZEs4UjKaAZ",
       "slug": "الصابلي-وبول-ات-الشوكولا",
       "slugBase": "الصابلي-وبول-ات-الشوكولا"
+    },
+    {
+      "key": "product:pFRWejVkFbaAEWA7TrO3:NSsjxGWmQxUFXMJFAF9w",
+      "type": "product",
+      "path": "@darna_mall/el-hleli-store/trench-prestige/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/el-hleli-store/trench-prestige",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "pFRWejVkFbaAEWA7TrO3",
+      "productId": "NSsjxGWmQxUFXMJFAF9w",
+      "slug": "trench-prestige",
+      "slugBase": "trench-prestige"
+    },
+    {
+      "key": "product:pFRWejVkFbaAEWA7TrO3:hPXTWzVk4o0Yjnluxsk1",
+      "type": "product",
+      "path": "@darna_mall/el-hleli-store/pull-torsade/index.html",
+      "url": "https://app.darnamall.tn/@darna_mall/el-hleli-store/pull-torsade",
+      "ownerUid": "ES6pCePOc5XTYfh3Bo9A81cwqAj2",
+      "storeId": "pFRWejVkFbaAEWA7TrO3",
+      "productId": "hPXTWzVk4o0Yjnluxsk1",
+      "slug": "pull-torsade",
+      "slugBase": "pull-torsade"
     },
     {
       "key": "product:zwRb9SVLKTJTlTmMkscY:0KHtaE1InGBTwAuCH9Bh",
