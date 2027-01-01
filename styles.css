@@ -2708,3 +2708,17 @@ body.drawer-open .side-drawer{
   height:100dvh!important;
   max-height:100dvh!important;
 }
+
+
+/* Final scroll behavior: keep only the top bar pinned; banner scrolls with home content */
+body:not(.seller-fullscreen):not(.view-open):not(.drawer-open) #app.app-shell>.topbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:1000!important;
+}
+body:not(.seller-fullscreen) #app.app-shell>#brandBanner{
+  position:relative!important;
+  top:auto!important;
+  z-index:auto!important;
+  flex-shrink:0!important;
+}
