@@ -2527,3 +2527,52 @@ body:not(.seller-fullscreen) #app.app-shell>#brandBanner{
     top:68px!important;
   }
 }
+
+
+/* FINAL SCROLL FIX: use the document as the customer scroll viewport.
+   Sticky header/banner cannot stay pinned reliably inside the nested #app scroller on mobile WebViews. */
+html,body{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body:not(.seller-fullscreen){
+  position:static!important;
+  height:auto!important;
+  min-height:100dvh!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body:not(.seller-fullscreen) #app.app-shell{
+  position:relative!important;
+  display:block!important;
+  height:auto!important;
+  min-height:100dvh!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding-top:0!important;
+  -webkit-overflow-scrolling:auto!important;
+  overscroll-behavior-y:auto!important;
+}
+body:not(.seller-fullscreen) #app.app-shell>.topbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:1000!important;
+  width:100%!important;
+  margin:0!important;
+}
+body:not(.seller-fullscreen) #app.app-shell>#brandBanner{
+  position:sticky!important;
+  top:var(--darna-sticky-header-height,76px)!important;
+  z-index:990!important;
+}
+@media(max-width:620px){
+  body:not(.seller-fullscreen) #app.app-shell>.topbar{
+    height:68px!important;
+    min-height:68px!important;
+  }
+  body:not(.seller-fullscreen) #app.app-shell>#brandBanner{
+    top:68px!important;
+  }
+}
