@@ -1506,85 +1506,55 @@ body.seller-fullscreen{overflow-x:hidden!important}
 .product-detail-description,.product-detail-sizes{margin:14px 0;padding:13px 14px;border:1px solid #e2e9e2;border-radius:13px;background:#f7faf7}
 .product-detail-description h3,.product-detail-sizes h3{margin:0 0 7px;color:#173d32;font-size:14px;font-weight:850}
 .product-detail-description p,.product-detail-sizes p{margin:0;color:#596b60;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Unified scrolling model
+   Customer home: the document owns vertical scrolling.
+   Seller full-screen views: #viewLayer owns vertical scrolling. */
+html{
+  width:100%;
+  min-height:100%;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+body:not(.seller-fullscreen){
+  position:relative;
+  width:100%;
+  height:auto;
+  min-height:100dvh;
+  overflow-x:clip;
+  overflow-y:visible;
+  touch-action:pan-y;
+}
+body:not(.seller-fullscreen) #app.app-shell{
+  display:block;
+  position:relative;
+  width:100%;
+  max-width:1100px;
+  height:auto;
+  min-height:100dvh;
+  max-height:none;
+  margin:0 auto;
+  overflow:visible;
+  touch-action:pan-y;
+  padding-bottom:calc(132px + env(safe-area-inset-bottom));
+}
+body:not(.seller-fullscreen) #app.app-shell>main{
+  display:block;
+  height:auto;
+  min-height:0;
+  overflow:visible;
+  touch-action:pan-y;
+}
+/* Keep the top navigation visible while the document scrolls. */
+body:not(.seller-fullscreen) #app.app-shell>.topbar{
+  position:sticky;
+  top:0;
+  z-index:60;
+  background:var(--paper);
+}
+body:not(.seller-fullscreen) #app.app-shell>.site-footer{display:flex}
 
-/* Correct mobile page gestures: vertical scrolling and pinch zoom stay enabled */
-html,body{
- max-width:100%;
- overflow-x:hidden!important;
-}
-body.seller-fullscreen{
- overflow-x:hidden!important;
- overflow-y:auto!important;
- touch-action:pan-y pinch-zoom;
-}
-body.seller-fullscreen .view-layer{
- position:fixed;
- inset:0;
- overflow-x:hidden!important;
- overflow-y:auto!important;
- overscroll-behavior-y:contain;
- -webkit-overflow-scrolling:touch;
- touch-action:pan-y pinch-zoom;
-}
-body.seller-fullscreen .view-panel{
- height:auto!important;
- min-height:100dvh!important;
- max-height:none!important;
- overflow:visible!important;
- touch-action:pan-y pinch-zoom;
-}
-body.seller-fullscreen .seller-workspace,
-body.seller-fullscreen .seller-workspace-main{
- overflow-x:clip!important;
- overflow-y:visible!important;
- touch-action:pan-y pinch-zoom;
-}
-@media(max-width:760px){
- body.seller-fullscreen .view-panel{
-  padding-bottom:calc(90px + env(safe-area-inset-bottom))!important;
- }
-}
-
-/* Natural one-finger vertical scrolling only; disable pinch zoom */
-body.seller-fullscreen,
-body.seller-fullscreen .view-layer,
-body.seller-fullscreen .view-panel,
-body.seller-fullscreen .seller-workspace,
-body.seller-fullscreen .seller-workspace-main{
- touch-action:pan-y!important;
-}
-
-/* Seller studio: native one-finger vertical scrolling */
-body.seller-fullscreen{
-  overflow:hidden!important;
-  overflow-x:hidden!important;
-}
-body.seller-fullscreen .view-layer{
-  position:fixed!important;
-  inset:0!important;
-  display:block!important;
-  overflow:hidden!important;
-  padding:0!important;
-  touch-action:auto!important;
-}
-body.seller-fullscreen .view-panel{
-  width:100%!important;
-  height:100dvh!important;
-  min-height:0!important;
-  max-height:none!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain;
-  touch-action:pan-y!important;
-}
-body.seller-fullscreen .seller-workspace,
-body.seller-fullscreen .seller-workspace-main{
-  overflow:visible!important;
-  touch-action:auto!important;
-}
-
-/* Final scroll ownership: the full-screen seller layer is the only scroll container */
+/* Seller full-screen pages use one dedicated scroll container. */
 body.seller-fullscreen{
   position:fixed!important;
   inset:0!important;
@@ -1599,7 +1569,7 @@ body.seller-fullscreen #viewLayer.view-layer{
   width:100%!important;
   height:100%!important;
   overflow-x:hidden!important;
-  overflow-y:scroll!important;
+  overflow-y:auto!important;
   -webkit-overflow-scrolling:touch!important;
   overscroll-behavior-y:contain!important;
   touch-action:pan-y!important;
@@ -1626,78 +1596,10 @@ body.seller-fullscreen .seller-workspace-main{
   overflow:visible!important;
   touch-action:auto!important;
 }
-
-/* Main customer app: restore ordinary one-finger vertical page scrolling */
-html{
-  height:auto!important;
-  min-height:100%!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  touch-action:pan-y!important;
-}
-body:not(.seller-fullscreen){
-  position:relative!important;
-  height:auto!important;
-  min-height:100dvh!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  touch-action:pan-y!important;
-}
-body:not(.seller-fullscreen) #app,
-body:not(.seller-fullscreen) #app>main{
-  height:auto!important;
-  min-height:100dvh!important;
-  overflow-x:hidden!important;
-  overflow-y:visible!important;
-  touch-action:pan-y!important;
-}
-body:not(.seller-fullscreen) .app-shell{
-  overflow:visible!important;
-  touch-action:pan-y!important;
-}
-
-/* Main customer app: use the document as the single vertical scroll owner.
-   This avoids a nested 100dvh scroll viewport in Android Trusted Web Activity. */
-html{
-  width:100%!important;
-  height:auto!important;
-  min-height:100%!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch;
-  touch-action:pan-y!important;
-}
-body:not(.seller-fullscreen){
-  position:relative!important;
-  width:100%!important;
-  height:auto!important;
-  min-height:100dvh!important;
-  overflow-x:hidden!important;
-  overflow-y:visible!important;
-  touch-action:pan-y!important;
-}
-body:not(.seller-fullscreen) #app.app-shell{
-  display:block!important;
-  position:relative!important;
-  width:100%!important;
-  max-width:none!important;
-  height:auto!important;
-  min-height:100dvh!important;
-  max-height:none!important;
-  margin:0 auto!important;
-  overflow:visible!important;
-  touch-action:pan-y!important;
-  padding-bottom:calc(132px + env(safe-area-inset-bottom))!important;
-}
-body:not(.seller-fullscreen) #app.app-shell>main{
-  display:block!important;
-  height:auto!important;
-  min-height:0!important;
-  overflow:visible!important;
-  touch-action:pan-y!important;
-}
-body:not(.seller-fullscreen) #app.app-shell>.site-footer{
-  display:flex;
+@media(max-width:760px){
+  body.seller-fullscreen .view-panel{
+    padding-bottom:calc(90px + env(safe-area-inset-bottom))!important;
+  }
 }
 
 
