@@ -1043,6 +1043,26 @@ async function openSupportCenter(){
 }
 const drawer=$('#sideDrawer'),drawerBackdrop=$('#drawerBackdrop');
 let drawerScrollY=0;
+/* Recover the document scroll if a previous full-screen/drawer state was left behind. */
+function restoreMainPageScroll(){
+ if(drawer.classList.contains('open')||!$('#viewLayer').hidden)return;
+ const body=document.body;
+ const wasFixed=body.style.position==='fixed';
+ const savedY=wasFixed?Math.abs(parseFloat(body.style.top)||0):(window.scrollY||window.pageYOffset||0);
+ body.classList.remove('drawer-open','seller-fullscreen','view-open');
+ body.style.position='';
+ body.style.top='';
+ body.style.left='';
+ body.style.right='';
+ body.style.width='';
+ body.style.height='';
+ body.style.overflow='';
+ drawerBackdrop.hidden=true;
+ if(wasFixed)window.scrollTo(0,savedY);
+}
+restoreMainPageScroll();
+window.addEventListener('pageshow',restoreMainPageScroll);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreMainPageScroll()});
 function openDrawer(){
   if(drawer.classList.contains('open'))return;
   drawerScrollY=window.scrollY||window.pageYOffset||0;
