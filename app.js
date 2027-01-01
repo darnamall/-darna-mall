@@ -79,6 +79,8 @@ function maybePromptPushActivation(user){
  });
 }
 window.addEventListener('darna-auth-changed',e=>{
+ // Firebase is an ES module and initializes after this classic script; load public data once auth is ready.
+ renderMarketplace().catch(error=>console.error('DARNA marketplace initial load:',error));
  if(e.detail?.user){
   maybeQueueWelcomeTour(e.detail.user);
   setTimeout(()=>maybePromptPushActivation(e.detail.user),1200);
