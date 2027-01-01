@@ -1143,6 +1143,8 @@ function openAwardsGuide(){
  document.addEventListener('keydown',onKey);backdrop.querySelector('.awards-guide-close').focus();
 }
 $('#awardsQuickBtn').addEventListener('click',openAwardsGuide);
+$('#drawerAwardsBtn')?.addEventListener('click',()=>{closeDrawer();openAwardsGuide()});
+document.querySelectorAll('.drawer-group-toggle').forEach(button=>button.addEventListener('click',()=>{const panel=document.getElementById(button.getAttribute('aria-controls'));const expanded=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!expanded));panel.hidden=expanded;button.querySelector('b').textContent=expanded?'⌄':'⌃'}));
 async function openLoyaltyPage(){
  const auth=window.DarnaAuth;
  showView('<p class="eyebrow">DARNA MALL · FIDÉLITÉ</p><h2 id="viewTitle">'+(lang==='ar'?'الوفاء والمكافآت':'Fidélité & récompenses')+'</h2><p class="view-subtitle">'+(lang==='ar'?'جارٍ تحميل برامج المتاجر المشاركة…':'Chargement des programmes des boutiques…')+'</p>');
