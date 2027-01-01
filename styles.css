@@ -2627,3 +2627,57 @@ body:not(.seller-fullscreen) #app.app-shell>main{
 @media(min-width:621px){
   body:not(.seller-fullscreen) #app.app-shell>#brandBanner{top:76px!important}
 }
+
+
+/* Internal pages: hide homepage chrome and let the selected page use the full screen */
+body.view-open:not(.seller-fullscreen) #app.app-shell>.topbar,
+body.view-open:not(.seller-fullscreen) #app.app-shell>#brandBanner{
+  display:none!important;
+}
+body.view-open:not(.seller-fullscreen){
+  overflow:hidden!important;
+}
+body.view-open:not(.seller-fullscreen) #viewLayer{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2000!important;
+  display:block!important;
+  width:100%!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:0!important;
+  background:var(--paper,#f8f8f4)!important;
+  backdrop-filter:none!important;
+}
+body.view-open:not(.seller-fullscreen) #viewLayer[hidden]{
+  display:none!important;
+}
+body.view-open:not(.seller-fullscreen) #viewLayer .view-panel{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:30px clamp(16px,4vw,48px) calc(32px + env(safe-area-inset-bottom))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+body.view-open:not(.seller-fullscreen) #viewClose{
+  position:fixed!important;
+  z-index:5!important;
+  top:14px!important;
+  right:16px!important;
+}
+body.rtl.view-open:not(.seller-fullscreen) #viewClose{
+  right:auto!important;
+  left:16px!important;
+}
