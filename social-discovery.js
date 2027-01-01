@@ -49,6 +49,32 @@ async function openSearch(){
  document.querySelectorAll("[data-search-tab]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.searchTab;run()}));
  $("#socialSearchForm").addEventListener("submit",e=>{e.preventDefault();run()});input.addEventListener("input",run);run();
 }
+
+async function searchInline(query){
+ const panel=$("#homeSearchResults"),productsHost=$("#homeSearchProductResults"),storesHost=$("#homeSearchStoreResults");
+ if(!panel||!productsHost||!storesHost)return;
+ const q=String(query||"").trim().toLocaleLowerCase();
+ if(!q){panel.hidden=true;productsHost.innerHTML="";storesHost.innerHTML="";return}
+ panel.hidden=false;
+ productsHost.innerHTML='<div class="social-empty">'+t("Recherche en cours…","جارٍ البحث…")+'</div>';
+ storesHost.innerHTML="";
+ await load();
+ if(!q)return;
+ const products=cache.filter(x=>[x.product.name,x.product.details,x.product.category,x.store.store,x.store.city,x.owner?.name,x.owner?.username].join(" ").toLocaleLowerCase().includes(q)).slice(0,8);
+ const stores=storeCache.filter(x=>[x.store,x.owner,x.city,x.category,x.description].join(" ").toLocaleLowerCase().includes(q)).slice(0,5);
+ productsHost.innerHTML=products.length?'<div class="home-search-section-title">'+t("Produits","المنتجات")+'</div>':"";
+ if(products.length)render(productsHost,products);
+ storesHost.innerHTML=stores.length?'<div class="home-search-section-title">'+t("Boutiques","المتاجر")+'</div><div class="market-search-grid">'+stores.map(s=>'<button type="button" class="market-search-card" data-inline-search-store="'+safe(s.id)+'">'+(s.imageUrl?'<img src="'+safe(s.imageUrl)+'" alt="">':'<span class="market-search-placeholder">✦</span>')+'<span><strong>'+safe(s.store||t("Boutique","متجر"))+'</strong><small>'+safe(s.category||"")+' · '+safe(s.city||"")+'</small></span><b>↗</b></button>').join("")+'</div>':"";
+ storesHost.querySelectorAll("[data-inline-search-store]").forEach(b=>b.addEventListener("click",()=>{panel.hidden=true;window.DarnaOpenStore?.(b.dataset.inlineSearchStore)}));
+ if(!products.length&&!stores.length)productsHost.innerHTML='<div class="social-empty">'+t("Aucun résultat trouvé.","لم يتم العثور على نتائج.")+'</div>';
+}
+const homeSearchInput=$("#homeSearchInput");
+let inlineSearchTimer=0;
+homeSearchInput?.addEventListener("input",()=>{clearTimeout(inlineSearchTimer);const value=homeSearchInput.value;inlineSearchTimer=setTimeout(()=>searchInline(value),180)});
+homeSearchInput?.addEventListener("focus",()=>{if(homeSearchInput.value.trim())searchInline(homeSearchInput.value)});
+$("#homeSearchClose")?.addEventListener("click",()=>{const p=$("#homeSearchResults");if(p)p.hidden=true});
+document.addEventListener("click",e=>{if(!e.target.closest("#homeSearch")&&!e.target.closest("#homeSearchResults")){const p=$("#homeSearchResults");if(p)p.hidden=true}});
+
 $("#feedNav")?.addEventListener("click",()=>openFeed());$("#favoritesQuickBtn")?.addEventListener("click",openFavorites);$("#searchNav")?.addEventListener("click",openSearch);$("#profileNav")?.addEventListener("click",()=>setActiveNav("profileNav"));
 window.DarnaSocial={openFeed,openFavorites,openSearch,refresh:load};
 new MutationObserver(()=>{const lang=document.documentElement.lang;const labels={feed:"Feed",favorites:lang==="ar"?"المفضلة":"Favoris",searchNavLabel:lang==="ar"?"البحث":"Recherche"};document.querySelectorAll("[data-i18n]").forEach(el=>{if(labels[el.dataset.i18n])el.textContent=labels[el.dataset.i18n]})}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
