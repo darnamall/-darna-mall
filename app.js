@@ -1055,6 +1055,7 @@ function openDrawer(){
   drawer.inert=false;
   drawerBackdrop.hidden=false;
   drawer.classList.add('open');
+  document.body.classList.add('drawer-open');
   drawer.setAttribute('aria-hidden','false');
   $('#menuBtn').setAttribute('aria-expanded','true');
   $('#drawerClose').focus({preventScroll:true});
@@ -1062,6 +1063,7 @@ function openDrawer(){
 function closeDrawer(){
   if(!drawer.classList.contains('open'))return;
   drawer.classList.remove('open');
+  document.body.classList.remove('drawer-open');
   drawer.setAttribute('aria-hidden','true');
   drawer.inert=true;
   drawerBackdrop.hidden=true;
