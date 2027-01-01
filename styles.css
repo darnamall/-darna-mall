@@ -2384,3 +2384,6 @@ body.dark-mode .home-search-results-head button,body.dark-mode .home-search-resu
 .brand-banner .b-gif-slide img{display:block!important;width:100%!important;height:68px!important;object-fit:contain!important;object-position:center!important}
 
 
+
+/* Place every full-screen in-app view above the sticky home header. */
+body.view-open #viewLayer{z-index:70!important}
