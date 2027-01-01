@@ -59,7 +59,24 @@
   <img src="./darna-mall-top-banner.gif" alt="DARNA MALL — تسوّق الآن" width="480" height="120" fetchpriority="high" onerror="this.closest('.brand-banner').hidden=true">
 </div>
 </div>
-<main>
+<main class="mall-home">
+  <section class="mall-discovery" aria-label="Découvrir DARNA MALL">
+    <label class="mall-searchbox" for="searchInput"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Rechercher un produit ou une boutique…" autocomplete="off"><kbd>⌕</kbd></label>
+    <div class="mall-promo-rail" aria-label="À découvrir">
+      <article class="mall-promo-card mall-promo-offers"><span class="mall-promo-kicker">LES BONNES AFFAIRES</span><h2>Les offres du moment</h2><p>Découvrez les sélections et les prix spéciaux des boutiques tunisiennes.</p><span class="mall-promo-mark">%</span><button type="button" data-home-scroll="promo-zone">Découvrir les offres <b>↗</b></button></article>
+      <article class="mall-promo-card mall-promo-live"><span class="mall-promo-kicker">SHOPPING EN DIRECT</span><h2>Vos boutiques, en live.</h2><p>Regardez, posez vos questions et découvrez les produits en temps réel.</p><span class="mall-promo-mark">◉</span><button type="button" data-home-action="live">Voir les lives <b>↗</b></button></article>
+      <article class="mall-promo-card mall-promo-local"><span class="mall-promo-kicker">LE MALL PRÈS DE VOUS</span><h2>Des créations tunisiennes.</h2><p>Explorez les boutiques, les nouveautés et les talents près de chez vous.</p><span class="mall-promo-mark">✦</span><button type="button" data-home-scroll="stores-section">Explorer les boutiques <b>↗</b></button></article>
+    </div>
+    <div class="mall-promo-dots" aria-hidden="true"><i class="active"></i><i></i><i></i></div>
+    <div class="mall-category-row" aria-label="Catégories">
+      <button class="category active" type="button" data-category="all"><span>✦</span><b>Tout</b></button>
+      <button class="category" type="button" data-category="food"><span>♨</span><b>Gourmand</b></button>
+      <button class="category" type="button" data-category="craft"><span>✿</span><b>Artisanat</b></button>
+      <button class="category" type="button" data-category="fashion"><span>◇</span><b>Mode</b></button>
+      <button class="category" type="button" data-category="local"><span>⌂</span><b>Maison</b></button>
+      <button class="category" type="button" data-category="services"><span>✧</span><b>Services</b></button>
+    </div>
+  </section>
   <section class="home-featured-hero" aria-label="في الواجهة">
     <div class="home-featured-top"><div><p class="eyebrow" data-i18n="featuredEyebrow">اختيارات هذا الأسبوع</p><h1 data-i18n="featuredBannerTitle">في الواجهة</h1><p class="home-featured-caption" data-i18n="featuredHeroCopy">اكتشف اختيارات مميزة من المتاجر التونسية.</p></div><span class="featured-live"><i></i> DARNA MALL</span></div>
     <div id="monthlyAward" class="monthly-award-host" aria-live="polite"></div>
@@ -85,13 +102,13 @@
   </section>
 
   <section id="expressHome" class="section-block express-home-section" aria-label="DARNA EXPRESS"><div class="express-loading" data-i18n="expressLoading">دارنا إكسبرس · جارٍ البحث عن المشاريع…</div></section>
-  <input id="searchInput" type="search" hidden aria-hidden="true" tabindex="-1">
+
 
   
 
   <div id="productGrid" hidden style="display:none"></div><p id="emptyState" hidden style="display:none"></p>
 
-   <section class="section-block stores-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="localCreators">صنّاع تونسيون</p><h2 data-i18n="storesTitle">متاجر تستحق الاكتشاف</h2></div><a href="#stores" data-i18n="seeAll">عرض الكل</a></div>
+   <section class="section-block stores-section" id="stores-section"><div class="section-heading"><div><p class="eyebrow" data-i18n="localCreators">صنّاع تونسيون</p><h2 data-i18n="storesTitle">متاجر تستحق الاكتشاف</h2></div><a href="#stores" data-i18n="seeAll">عرض الكل</a></div>
   <div class="store-grid" id="stores"></div></section>
 
   <section class="seller-banner"><div><p class="eyebrow" data-i18n="sellerEyebrow">عندك مشروع؟</p><h2 data-i18n="sellerTitle">متجرك يستحق<br>مكانه هنا.</h2><p data-i18n="sellerCopy">اعرض منتجاتك واعثر على حرفائك.</p><button type="button" id="sellerBtn" data-i18n="openShop">افتح متجري <span>↗</span></button></div><div class="banner-art">✳</div></section>
