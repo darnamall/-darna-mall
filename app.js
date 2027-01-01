@@ -135,6 +135,20 @@ const cartKey='darna-store-carts-v1';
 function getCarts(){try{return JSON.parse(localStorage.getItem(cartKey)||'{}')}catch(e){return {}}}
 function saveCarts(c){localStorage.setItem(cartKey,JSON.stringify(c))}
 const darnaViewStack=[];
+function syncDarnaChromeHeight(){
+ const chrome=document.querySelector('.app-chrome');
+ if(!chrome)return;
+ const update=()=>document.documentElement.style.setProperty('--darna-chrome-height',Math.ceil(chrome.getBoundingClientRect().height)+'px');
+ update();
+ if(window.ResizeObserver&&!chrome.__darnaResizeObserver){
+  chrome.__darnaResizeObserver=new ResizeObserver(update);
+  chrome.__darnaResizeObserver.observe(chrome);
+ }
+}
+syncDarnaChromeHeight();
+window.addEventListener('load',syncDarnaChromeHeight,{once:true});
+window.addEventListener('resize',syncDarnaChromeHeight,{passive:true});
+
 function showView(content){
  const layer=$('#viewLayer'),host=$('#viewContent');
  if(!layer.hidden){
