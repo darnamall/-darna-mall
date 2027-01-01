@@ -28,7 +28,7 @@ body.rtl .store-card{direction:rtl}
 .featured-footnote{font-size:10px;color:#78847e;margin:12px 2px 0}
 .store-four{background:linear-gradient(145deg,#c6b47c,#7d8650)}
 /* In-app views */
-.view-layer{position:fixed;inset:0;z-index:40;background:#102a22a8;backdrop-filter:blur(5px);display:grid;place-items:end center;padding:18px}
+.view-layer{position:fixed;top:var(--darna-chrome-height,0px);right:0;bottom:calc(70px + env(safe-area-inset-bottom));left:0;z-index:40;background:#102a22a8;backdrop-filter:blur(5px);display:grid;place-items:end center;padding:12px 18px;overflow:auto}
 .view-layer[hidden]{display:none}
 .view-panel{position:relative;width:min(100%,620px);max-height:min(86vh,780px);overflow:auto;background:#fbfcf8;border-radius:22px;padding:28px 22px 24px;box-shadow:0 22px 70px #071c1680}
 .view-close{position:absolute;right:15px;top:13px;border:0;border-radius:50%;width:34px;height:34px;background:#edf0e9;color:#173d32;font-size:24px}
@@ -54,9 +54,9 @@ body.rtl .view-panel{direction:rtl;text-align:right}body.rtl .view-close{right:a
 
 /* Side navigation, preferences and dark appearance */
 .menu-trigger{font-size:17px}
-.drawer-backdrop{position:fixed;inset:0;z-index:45;background:#071b15a8;backdrop-filter:blur(3px)}
+.drawer-backdrop{position:fixed;inset:0;z-index:89;background:#071b15a8;backdrop-filter:blur(3px)}
 .drawer-backdrop[hidden]{display:none}
-.side-drawer{position:fixed;z-index:46;top:0;bottom:0;left:0;width:min(86vw,350px);padding:20px 17px calc(22px + env(safe-area-inset-bottom));background:#fbfcf8;color:var(--ink);box-shadow:18px 0 50px #071c1630;transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column}
+.side-drawer{position:fixed;z-index:90;top:0;bottom:0;left:0;width:min(86vw,350px);padding:20px 17px calc(22px + env(safe-area-inset-bottom));background:#fbfcf8;color:var(--ink);box-shadow:18px 0 50px #071c1630;transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column}
 .side-drawer.open{transform:translateX(0)}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:19px;border-bottom:1px solid var(--line)}
 .drawer-head img{width:145px;height:48px;object-fit:contain;object-position:left center}
@@ -2318,4 +2318,14 @@ body.dark-mode .drawer-store-item,body.dark-mode .drawer-my-boutique-create,body
 @media(max-width:620px){
  .app-chrome .topbar{height:65px}
  .brand-banner{margin:0 -16px;max-height:none}
+}
+
+/* Layering fix: app views begin below the measured fixed header + GIF banner. */
+#viewLayer{scroll-padding-top:12px}
+#viewLayer .view-panel{max-height:100%;min-height:0}
+#viewLayer.live-fullscreen{top:0;right:0;bottom:0;left:0;z-index:100;padding:0;overflow:hidden}
+#viewLayer.live-fullscreen .view-panel{max-height:none}
+@media(max-width:620px){
+ #viewLayer{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+ #viewLayer .view-panel{width:100%;max-height:100%;border-radius:18px 18px 0 0}
 }
