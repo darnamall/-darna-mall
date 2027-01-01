@@ -351,6 +351,25 @@ body{background:radial-gradient(ellipse at 50% -18%,#e8efe5 0,transparent 48%),v
 .drawer-logout span:first-child{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#f8e8e3;font-size:17px}
 .drawer-logout:disabled{opacity:.55}
 .drawer-bottom{padding-top:15px}
+.drawer-menu-scroll{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 12px;scrollbar-width:thin}
+.drawer-awards-link{width:100%;min-height:49px;margin-top:13px;padding:0 13px;display:flex;align-items:center;gap:11px;border:1px solid #d7bd7b;border-radius:14px;background:linear-gradient(110deg,#55451f,#78602b);color:#fff4d2;text-align:left;font-size:12px}
+.drawer-awards-link>span{font-size:19px}.drawer-awards-link b{margin-left:auto;font-size:19px}
+.drawer-group-toggle{width:100%;min-height:47px;margin-top:3px;padding:8px 12px;display:flex;align-items:center;gap:12px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--ink);font-size:12px;font-weight:700;text-align:left}
+.drawer-group-toggle:hover,.drawer-group-toggle:focus-visible{background:#edf4ec;outline:0}
+.drawer-group-toggle>span:first-child{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#edf3eb;color:#1c634d;font-size:16px}
+.drawer-group-toggle>span:nth-child(2){flex:1}.drawer-group-toggle>b{color:#9aa99e;font-size:16px}
+.drawer-group-content{padding-left:10px;border-left:1px solid #e1e9df;margin-left:14px}
+.drawer-group-content[hidden],.drawer-my-boutiques-list[hidden]{display:none}
+.drawer-social-links{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.drawer-social-links .drawer-link{min-width:0;gap:7px;padding:8px 5px;font-size:10px}
+.drawer-social-links .drawer-link>span:first-child{width:25px;height:25px}
+body.dark-mode .drawer-group-toggle:hover,body.dark-mode .drawer-group-toggle:focus-visible{background:#20352a}
+body.dark-mode .drawer-group-toggle>span:first-child{background:#263b2e;color:#c8e2d0}
+body.dark-mode .drawer-group-content{border-color:#34483b}
+body.rtl .drawer-group-content{padding-left:0;padding-right:10px;margin-left:0;margin-right:14px;border-left:0;border-right:1px solid #e1e9df}
+body.rtl .drawer-awards-link,body.rtl .drawer-group-toggle{direction:rtl;text-align:right}
+body.rtl .drawer-awards-link b{margin-left:0;margin-right:auto}
+body.rtl .drawer-social-links{direction:rtl}
 body.rtl .topbar .brand img{object-position:center}
 body.rtl .drawer-profile{direction:rtl}
 body.rtl .drawer-profile-open{transform:scaleX(-1)}
