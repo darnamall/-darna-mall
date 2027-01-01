@@ -58,7 +58,8 @@ async function searchInline(query){
  panel.hidden=false;
  productsHost.innerHTML='<div class="social-empty">'+t("Recherche en cours…","جارٍ البحث…")+'</div>';
  storesHost.innerHTML="";
- await load();
+ if(loading){while(loading)await new Promise(resolve=>setTimeout(resolve,80));}
+ if(!cache.length&&!storeCache.length)await load();
  if(!q)return;
  const products=cache.filter(x=>[x.product.name,x.product.details,x.product.category,x.store.store,x.store.city,x.owner?.name,x.owner?.username].join(" ").toLocaleLowerCase().includes(q)).slice(0,8);
  const stores=storeCache.filter(x=>[x.store,x.owner,x.city,x.category,x.description].join(" ").toLocaleLowerCase().includes(q)).slice(0,5);
