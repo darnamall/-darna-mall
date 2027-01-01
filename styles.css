@@ -2343,8 +2343,8 @@ body.dark-mode .home-search input{color:#edf3ee}
  .topbar #addBtn,
 }
 
-/* Restore normal page flow: the header scrolls away with the page. */
-.topbar{position:static!important;top:auto!important;z-index:auto!important}
+/* Keep the main header fixed in view while the page content scrolls. */
+body:not(.seller-fullscreen) #app.app-shell>.topbar{position:sticky!important;top:0!important;z-index:60!important;background:var(--paper)!important}
 .home-search-results{position:absolute;z-index:45;top:calc(100% + 9px);inset-inline:0;width:100%;max-height:min(68vh,560px);overflow:auto;padding:14px;background:#fff;border:1px solid #e5ebe3;border-radius:18px;box-shadow:0 18px 48px rgba(12,42,29,.18);color:#193b2e}
 .home-search-results[hidden]{display:none!important}
 .home-search-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 10px;border-bottom:1px solid #edf0eb}
