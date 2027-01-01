@@ -352,7 +352,7 @@ function openCartOverview(){
 }
 let featuredIndex=0,featuredTimer=null,featuredUnsubscribe=null;
 let awardCeremonyRunning=false;
-function awardWeekNow(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Tunis",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),o=Object.fromEntries(p.map(x=>[x.type,x.value])),d=new Date(Date.UTC(+o.year,+o.month-1,+o.day)),thursday=new Date(d);thursday.setUTCDate(d.getUTCDate()+3-((d.getUTCDay()+6)%7));const isoYear=thursday.getUTCFullYear(),jan4=new Date(Date.UTC(isoYear,0,4)),week1=new Date(jan4);week1.setUTCDate(jan4.getUTCDate()-((jan4.getUTCDay()+6)%7));return isoYear+"-W"+String(1+Math.round((d-week1)/604800000)).padStart(2,"0")}
+function awardWeekNow(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Tunis",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),o=Object.fromEntries(p.map(x=>[x.type,x.value])),d=new Date(Date.UTC(+o.year,+o.month-1,+o.day)),thursday=new Date(d);thursday.setUTCDate(d.getUTCDate()+3-((d.getUTCDay()+6)%7));const isoYear=thursday.getUTCFullYear(),jan4=new Date(Date.UTC(isoYear,0,4)),week1=new Date(jan4);week1.setUTCDate(jan4.getUTCDate()-((jan4.getUTCDay()+6)%7));return isoYear+"-W"+String(1+Math.floor((thursday-week1)/604800000)).padStart(2,"0")}
 async function showWeeklyAwardCeremony(award){
  const api=window.DarnaAuth;
  if(awardCeremonyRunning||!api?.hasSeenWeeklyAwardCeremony||!api?.markWeeklyAwardCeremonySeen||award.status!=="active"||award.awardWeek!==awardWeekNow()||award.ceremonyEnabled===false)return;
