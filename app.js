@@ -494,6 +494,7 @@ function renderSeasonSchedule(settings){
   const start=festivalDateValue(item.startAt||item.start,false),end=festivalDateValue(item.endAt||item.end,true);
   return Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<=end;
  });
+ section.hidden=active.length===0;
  if(window.__darnaFestivalTimer)clearTimeout(window.__darnaFestivalTimer);
  if(settings?.autoActivate!==false){
   const boundaries=items.filter(item=>item.enabled!==false).flatMap(item=>{const start=festivalDateValue(item.startAt||item.start,false),end=festivalDateValue(item.endAt||item.end,true);return [start,end+1].filter(time=>Number.isFinite(time)&&time>now)});
