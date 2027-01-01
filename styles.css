@@ -2478,31 +2478,3 @@ body.dark-mode .home-search-results-head button,body.dark-mode .home-search-resu
 .brand-banner .bslide:before,.brand-banner .bdots{display:none!important}
 .brand-banner .b-gif-slide{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;background:#07553f!important;cursor:pointer!important}
 .brand-banner .b-gif-slide img{display:block!important;width:100%!important;height:68px!important;object-fit:contain!important;object-position:center!important}
-
-
-/* Android APK / WebView: make the app viewport itself the vertical scroll owner.
-   This avoids relying on document-body scrolling inside the installed app shell. */
-@media (max-width: 900px){
-  body:not(.seller-fullscreen){
-    height:100dvh!important;
-    min-height:0!important;
-    overflow:hidden!important;
-  }
-  body:not(.seller-fullscreen) #app.app-shell{
-    height:100dvh!important;
-    min-height:0!important;
-    max-height:100dvh!important;
-    overflow-x:hidden!important;
-    overflow-y:auto!important;
-    -webkit-overflow-scrolling:touch!important;
-    overscroll-behavior-y:contain!important;
-    touch-action:pan-y!important;
-    padding-bottom:calc(150px + env(safe-area-inset-bottom))!important;
-  }
-  body:not(.seller-fullscreen) #app.app-shell>main,
-  body:not(.seller-fullscreen) #app.app-shell>.site-footer{
-    overflow:visible!important;
-    height:auto!important;
-    min-height:0!important;
-  }
-}
