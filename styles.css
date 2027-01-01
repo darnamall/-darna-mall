@@ -2460,3 +2460,11 @@ body.dark-mode .home-search-results-head{border-color:#34463c}
 body.dark-mode .home-search-results-head strong,body.dark-mode .home-search-section-title{color:#cde5d3}
 body.dark-mode .home-search-results-head button,body.dark-mode .home-search-results .market-search-card{background:#22352b;color:#edf3ee;border-color:#34463c}
 @media(max-width:430px){.home-search-results{padding:10px}.home-search-results .social-feed-list{gap:7px}.home-search-results .social-post-image{height:94px}}
+
+
+/* Compact DARNA MALL animated brand banner */
+.brand-banner{height:68px!important;min-height:68px!important;max-height:68px!important;margin:10px 0 16px!important;border-radius:12px!important;overflow:hidden!important}
+.brand-banner .btrack,.brand-banner .bslide{height:68px!important;min-height:68px!important;max-height:68px!important;padding:0!important;gap:0!important}
+.brand-banner .bslide:before,.brand-banner .bdots{display:none!important}
+.brand-banner .b-gif-slide{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;background:#07553f!important;cursor:pointer!important}
+.brand-banner .b-gif-slide img{display:block!important;width:100%!important;height:68px!important;object-fit:contain!important;object-position:center!important}
