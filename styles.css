@@ -2305,3 +2305,63 @@ body.dark-mode .drawer-store-item,body.dark-mode .drawer-my-boutique-create,body
 .feed-order-product{border:1px solid var(--gold,#c9a45d);border-radius:999px;padding:9px 14px;background:var(--gold,#c9a45d);color:#17372c;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 .feed-order-product:focus-visible,.feed-view-product:focus-visible{outline:3px solid var(--gold,#c9a45d);outline-offset:3px}
 @media(max-width:420px){.feed-product-actions{width:100%;margin-inline-start:0}.feed-order-product,.feed-view-product{flex:1;justify-content:center}}
+
+
+/* DARNA MALL — refreshed storefront header and campaign carousel */
+.topbar{gap:12px;position:relative}
+.topbar .brand{margin:0;flex:0 0 auto}
+.topbar .home-search{order:2;display:flex;align-items:center;gap:9px;flex:1;max-width:390px;min-width:110px;height:42px;padding:0 13px;border:1px solid #e5e9e2;border-radius:13px;background:#fff;color:#1c5747;box-shadow:0 5px 18px rgba(18,61,50,.045)}
+.home-search>svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.home-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#172a24;font:500 12px "DM Sans",Arial,sans-serif}
+.home-search input::placeholder{color:#9aa69d}
+.topbar #languageToggle{order:3;flex:0 0 39px;width:39px;height:39px;border:1px solid #e4e9e1;border-radius:12px;background:#fff;color:#174536;font-weight:800}
+.topbar .header-awards{order:4}
+.topbar #addBtn{order:5}
+.topbar #favoritesQuickBtn{order:6}
+.brand-banner{position:relative;overflow:hidden;margin:18px 0 25px;border-radius:21px;background:#123d32;box-shadow:0 14px 32px rgba(15,48,38,.13);isolation:isolate}
+.btrack{display:flex;width:100%;transition:transform .65s cubic-bezier(.2,.75,.25,1);will-change:transform}
+.bslide{position:relative;display:flex;align-items:center;gap:clamp(16px,4vw,38px);flex:0 0 100%;width:100%;min-width:0;min-height:178px;padding:27px clamp(22px,6vw,62px);border:0;text-align:start;color:#fff;overflow:hidden}
+.bslide:before{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(255,255,255,.13);border-radius:50%;inset-inline-end:-55px;top:-90px;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 50px rgba(255,255,255,.025);pointer-events:none}
+.bslide>span:last-child{position:relative;z-index:1;display:grid;gap:7px}
+.bslide b{font-size:clamp(20px,3vw,29px);font-weight:800;letter-spacing:-.04em}
+.bslide small{font-size:clamp(11px,1.5vw,14px);color:rgba(255,255,255,.82)}
+.bslide em{display:inline-flex;align-items:center;gap:12px;width:max-content;margin-top:8px;padding:9px 14px;border:1px solid rgba(255,255,255,.35);border-radius:10px;color:#fff;font-size:11px;font-style:normal;font-weight:800}
+.banner-symbol{position:relative;z-index:1;display:grid;place-items:center;width:76px;height:76px;flex:0 0 76px;border:1px solid rgba(255,255,255,.3);border-radius:23px;background:rgba(255,255,255,.12);color:#f1d8a6;font-size:36px;font-weight:900;box-shadow:inset 0 0 22px rgba(255,255,255,.08)}
+.b-seller{background:radial-gradient(circle at 85% 20%,rgba(221,197,143,.2),transparent 35%),linear-gradient(115deg,#0d382d,#1b6049)}
+.b-promo{background:radial-gradient(circle at 86% 25%,rgba(255,220,190,.2),transparent 32%),linear-gradient(115deg,#762f2b,#b65342)}
+.b-brand{background:radial-gradient(circle at 80% 10%,rgba(222,198,143,.22),transparent 34%),linear-gradient(115deg,#123d32,#246b4f)}
+.b-live{background:radial-gradient(circle at 85% 20%,rgba(221,198,255,.22),transparent 34%),linear-gradient(115deg,#382b62,#694b91)}
+.b-brand .bslide small{font-family:"Tajawal","DM Sans",sans-serif;font-size:17px}
+.b-brand .banner-symbol{font-size:23px;letter-spacing:-3px}
+.bdots{position:absolute;z-index:2;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+.bdots button{width:7px;height:7px;padding:0;border:0;border-radius:20px;background:rgba(255,255,255,.48);transition:width .2s,background .2s}
+.bdots button.active{width:22px;background:#f0d59f}
+.bslide:focus-visible,.bdots button:focus-visible{outline:3px solid #f0d59f;outline-offset:-4px}
+body.dark-mode .topbar .home-search{background:#17251f;border-color:#34463c}
+body.dark-mode .home-search input{color:#edf3ee}
+@media(max-width:700px){
+ .topbar{height:68px;gap:7px;flex-wrap:nowrap}
+ .topbar .brand img{width:104px;height:42px}
+ .topbar .settings-trigger{flex-basis:35px;width:35px;height:35px}
+ .topbar .home-search{height:36px;min-width:70px;padding:0 8px;gap:5px}
+ .home-search>svg{width:16px;height:16px;flex-basis:16px}
+ .home-search input{font-size:10px}
+ .topbar #languageToggle{width:33px;height:34px;flex-basis:33px;padding:0;font-size:10px}
+ .topbar .header-awards{display:none}
+ .topbar .header-action{width:33px;height:34px;flex-basis:33px}
+ .brand-banner{margin:13px 0 20px;border-radius:17px}
+ .bslide{min-height:158px;padding:22px 20px 30px;gap:14px}
+ .banner-symbol{width:57px;height:57px;flex-basis:57px;border-radius:17px;font-size:27px}
+ .bslide b{font-size:19px}
+ .bslide small{font-size:10px;line-height:1.5}
+ .bslide em{font-size:10px;padding:8px 11px}
+ .b-brand .bslide small{font-size:15px}
+}
+@media(max-width:390px){
+ .topbar{gap:5px}
+ .topbar .brand img{width:88px}
+ .topbar .home-search{padding:0 6px}
+ .home-search input{font-size:9px}
+ .topbar .header-action{width:31px;height:32px;flex-basis:31px}
+}
+@media(prefers-reduced-motion:reduce){.btrack,.bdots button{transition:none!important}}
