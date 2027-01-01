@@ -61,6 +61,9 @@
 <section class="brand-banner" id="brandBanner" aria-label="DARNA MALL">
  <div class="btrack">
   <button class="bslide b-brand b-gif-slide" type="button" data-banner-go="stores" aria-label="Découvrir DARNA MALL"><img src="./darna-mall-top-banner.gif" alt="DARNA MALL — تسوّق الآن" width="480" height="120" fetchpriority="high"></button>
+  <button class="bslide b-promo b-gif-slide" type="button" data-banner-go="promo" aria-label="Découvrir les offres DARNA MALL"><img src="./darnamall-offres-banner-v2.gif" alt="DARNA MALL — Offres et promotions" width="480" height="120" loading="lazy"></button>
+  <button class="bslide b-live b-gif-slide" type="button" data-banner-go="live" aria-label="Découvrir DARNA LIVE"><img src="./darnamall-live-banner.gif" alt="DARNA LIVE — بثوث مباشرة" width="480" height="120" loading="lazy"></button>
+  <button class="bslide b-brand b-gif-slide" type="button" data-banner-go="chef" aria-label="Découvrir DARNA CHEF"><img src="./darna-chef-banner.gif" alt="DARNA CHEF — Cuisine tunisienne" width="480" height="120" loading="lazy"></button>
  </div>
  <div class="bdots" aria-label="Diapositives du bandeau"></div>
 </section>
@@ -231,7 +234,7 @@ document.getElementById('liveNav')?.addEventListener('click',function(event){
   function stop(){if(timer)clearInterval(timer);timer=null}
   function start(){stop();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>{if(!document.hidden)show(current+1)},5000)}
   dots.addEventListener('click',e=>{const b=e.target.closest('[data-dot]');if(!b)return;show(Number(b.dataset.dot));start()});
-  banner.addEventListener('click',e=>{const action=e.target.closest('[data-banner-go]')?.dataset.bannerGo;if(!action)return;if(action==='live')document.getElementById('liveNav')?.click();if(action==='seller')document.getElementById('sellerBtn')?.click();if(action==='promo')document.querySelector('.promo-zone')?.scrollIntoView({behavior:'smooth'});if(action==='stores')document.querySelector('.stores-section')?.scrollIntoView({behavior:'smooth'});});
+  banner.addEventListener('click',e=>{const action=e.target.closest('[data-banner-go]')?.dataset.bannerGo;if(!action)return;if(action==='live')document.getElementById('liveNav')?.click();if(action==='seller')document.getElementById('sellerBtn')?.click();if(action==='promo')document.querySelector('.promo-zone')?.scrollIntoView({behavior:'smooth'});if(action==='stores')document.querySelector('.stores-section')?.scrollIntoView({behavior:'smooth'});if(action==='chef')window.location.assign('https://chef.darnamall.tn/');});
   banner.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;stop()},{passive:true});
   banner.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)show(current+(dx<0?1:-1));start()},{passive:true});
   banner.addEventListener('mouseenter',stop);banner.addEventListener('mouseleave',start);
