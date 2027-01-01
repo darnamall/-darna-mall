@@ -2352,11 +2352,19 @@ body.dark-mode .home-search-results-head button,body.dark-mode .home-search-resu
 
 
 /* Unified customer scroll and navigation behavior */
-html,body{
+html{
   height:auto!important;
   min-height:100%!important;
   max-height:none!important;
   overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body{
+  height:auto!important;
+  min-height:100%!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:visible!important;
 }
 body:not(.seller-fullscreen):not(.view-open):not(.drawer-open){
   position:relative!important;
