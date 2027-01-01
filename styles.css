@@ -2722,3 +2722,34 @@ body:not(.seller-fullscreen) #app.app-shell>#brandBanner{
   z-index:auto!important;
   flex-shrink:0!important;
 }
+
+
+/* Recovery for the home document after the drawer scroll lock is released.
+   The drawer may have left inline fixed-position offsets behind on mobile WebViews. */
+body:not(.drawer-open):not(.view-open):not(.seller-fullscreen){
+  position:relative!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  width:auto!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  touch-action:pan-y!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+body:not(.drawer-open):not(.view-open):not(.seller-fullscreen) #app.app-shell{
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  touch-action:pan-y!important;
+}
+body:not(.drawer-open):not(.view-open):not(.seller-fullscreen) #app.app-shell>.topbar{
+  position:sticky!important;
+  top:0!important;
+}
+body:not(.drawer-open):not(.view-open):not(.seller-fullscreen) #app.app-shell>#brandBanner{
+  position:relative!important;
+  top:auto!important;
+}
