@@ -2468,3 +2468,28 @@ body.dark-mode .home-search-results-head button,body.dark-mode .home-search-resu
 .brand-banner .bslide:before,.brand-banner .bdots{display:none!important}
 .brand-banner .b-gif-slide{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;background:#07553f!important;cursor:pointer!important}
 .brand-banner .b-gif-slide img{display:block!important;width:100%!important;height:68px!important;object-fit:contain!important;object-position:center!important}
+
+
+/* Sticky storefront chrome: keep the topbar and compact GIF banner visible while browsing */
+body:not(.seller-fullscreen) #app.app-shell>.topbar{
+ position:sticky!important;top:0!important;z-index:90!important;
+ background:rgba(248,250,246,.96)!important;
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+ box-shadow:0 5px 18px rgba(18,61,50,.07);
+}
+body:not(.seller-fullscreen) #app.app-shell>#brandBanner{
+ position:sticky!important;top:76px!important;z-index:89!important;
+ margin:8px 0 16px!important;
+ border-radius:16px!important;
+ overflow:hidden!important;
+ box-shadow:0 7px 22px rgba(18,61,50,.14)!important;
+}
+body:not(.seller-fullscreen) #app.app-shell>#brandBanner .b-gif-slide,
+body:not(.seller-fullscreen) #app.app-shell>#brandBanner .b-gif-slide img{
+ border-radius:16px!important;overflow:hidden!important;
+}
+@media(max-width:620px){
+ body:not(.seller-fullscreen) #app.app-shell>#brandBanner{top:68px!important;border-radius:14px!important}
+ body:not(.seller-fullscreen) #app.app-shell>#brandBanner .b-gif-slide,
+ body:not(.seller-fullscreen) #app.app-shell>#brandBanner .b-gif-slide img{border-radius:14px!important}
+}
