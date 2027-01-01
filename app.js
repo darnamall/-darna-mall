@@ -355,7 +355,7 @@ let awardCeremonyRunning=false;
 function awardWeekNow(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Tunis",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),o=Object.fromEntries(p.map(x=>[x.type,x.value])),d=new Date(Date.UTC(+o.year,+o.month-1,+o.day)),thursday=new Date(d);thursday.setUTCDate(d.getUTCDate()+3-((d.getUTCDay()+6)%7));const isoYear=thursday.getUTCFullYear(),jan4=new Date(Date.UTC(isoYear,0,4)),week1=new Date(jan4);week1.setUTCDate(jan4.getUTCDate()-((jan4.getUTCDay()+6)%7));return isoYear+"-W"+String(1+Math.floor((thursday-week1)/604800000)).padStart(2,"0")}
 async function showWeeklyAwardCeremony(award){
  const api=window.DarnaAuth;
- if(awardCeremonyRunning||!api?.hasSeenWeeklyAwardCeremony||!api?.markWeeklyAwardCeremonySeen||award.status!=="active"||award.awardWeek!==awardWeekNow()||award.ceremonyEnabled===false)return;
+ if(awardCeremonyRunning||!api?.hasSeenWeeklyAwardCeremony||!api?.markWeeklyAwardCeremonySeen||award.status!=="active"||award.ceremonyEnabled===false)return;
  try{if(await api.hasSeenWeeklyAwardCeremony(award.awardWeek))return}catch(e){console.warn("Award ceremony check:",e);return}
  const candidates=(Array.isArray(award.candidateStores)&&award.candidateStores.length?award.candidateStores:[award.store]).filter(Boolean),winner=award.store;
  if(!winner||!candidates.some(s=>s.id===winner.id))return;
