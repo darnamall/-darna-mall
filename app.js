@@ -337,7 +337,7 @@ async function openStore(name){
   requireLogin(()=>startStoreChat(storeId));
  });
 
- $('[data-open-product]').forEach(btn=>btn.addEventListener('click',event=>{event.preventDefault();openProduct(name,btn.dataset.openProduct)}));
+ $$('[data-open-product]').forEach(btn=>btn.addEventListener('click',event=>{event.preventDefault();openProduct(name,btn.dataset.openProduct)}));
  $$('[data-add-product]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.addProduct,c=getCarts();c[name]=c[name]||{};c[name][id]=(c[name][id]||0)+1;saveCarts(c);btn.textContent='✓';const count=Object.values(c[name]).reduce((sum,q)=>sum+q,0);$('#openStoreCart').textContent=(lang==='ar'?'السلة':'Panier')+' · '+count;notice(lang==='ar'?'تمت الإضافة إلى السلة.':'Article ajouté au panier.')}));
  $('#openStoreCart').addEventListener('click',()=>openCart(name));$('#reportStoreBtn').addEventListener('click',()=>requireLogin(()=>openStoreReport(name)));
  let selectedRating=0;$$('[data-store-rating]').forEach(btn=>btn.addEventListener('click',()=>{selectedRating=Number(btn.dataset.storeRating);$$('[data-store-rating]').forEach(x=>x.classList.toggle('selected',Number(x.dataset.storeRating)<=selectedRating))}));
