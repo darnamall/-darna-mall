@@ -2361,3 +2361,39 @@ body.dark-mode .drawer-store-item,body.dark-mode .drawer-my-boutique-create,body
 .mall-home .home-featured-hero{margin-top:18px}
 @media(min-width:700px){.mall-promo-card{flex-basis:48%;min-height:190px}.mall-discovery{gap:16px}}
 @media(max-width:420px){.mall-promo-card{flex-basis:91%;min-height:168px}.mall-promo-card h2{font-size:21px}}
+
+/* Claude-inspired top navigation, live search and refined drawer */
+.app-chrome{overflow:visible}
+.app-chrome .topbar{display:grid!important;grid-template-columns:36px 40px minmax(0,1fr) 36px 36px!important;column-gap:6px!important;height:58px!important;margin:0 -8px!important;padding:0 6px!important;align-items:center}
+.app-chrome .topbar .settings-trigger{grid-column:1!important;width:36px!important;min-width:36px!important;height:36px!important}
+.app-chrome .topbar .brand{grid-column:2!important}
+.app-chrome .topbar .brand img{width:40px!important;height:40px!important;object-fit:contain}
+.app-chrome .topbar .home-search{grid-column:3;grid-row:1;height:38px;margin:0;padding:0 9px;min-width:0;white-space:nowrap;overflow:hidden}
+.app-chrome .topbar .language-toggle{grid-column:4!important;min-width:36px;height:36px}
+.app-chrome .topbar .header-action{grid-column:5!important;width:36px;height:36px}
+.home-search{display:flex;align-items:center;gap:6px;border:1px solid #cfdbd0;border-radius:13px;background:#fff;color:#4d6258;font-size:13px}
+.home-search svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.home-search input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;color:#173a2d;font:inherit;font-size:13px}
+.home-search:focus-within{border-color:#0f6849;box-shadow:0 0 0 3px #0f684914}
+.home-suggest{position:absolute;top:62px;inset-inline:10px;z-index:95;max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #cfdbd0;border-radius:16px;box-shadow:0 18px 40px #0c2c1f40;line-height:1.4}
+.home-suggest[hidden]{display:none}
+.home-suggest button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid #eef2ee;background:none;color:#173a2d;font:inherit;text-align:start}
+.home-suggest img,.home-suggest i{width:42px;height:42px;flex:0 0 42px;border-radius:10px;object-fit:cover;background:#e7f0e8;display:grid;place-items:center;font-style:normal}
+.home-suggest span{display:grid;min-width:0}.home-suggest strong{font-size:13px}.home-suggest small{font-size:11px;color:#667a6e}
+.home-suggest p{margin:0;padding:16px;text-align:center;font-size:13px;color:#667a6e}
+.app-chrome .brand-banner{height:68px!important;max-height:68px!important;aspect-ratio:auto!important}
+.app-chrome .brand-banner img{object-fit:contain!important}
+.drawer-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.side-drawer .drawer-shortcuts .drawer-link{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;margin:0;padding:8px;border:1px solid #d8e3d9;border-radius:15px;text-align:center!important;font-weight:700;background:#fff}
+.drawer-shortcuts .drawer-link b{display:none}
+.drawer-group{border-top:1px solid #e1e8e1;padding:4px 0}
+.drawer-group summary{padding:13px 6px;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink)}
+.drawer-group summary>span{pointer-events:none}
+.side-drawer .drawer-profile{background:linear-gradient(135deg,#0f4f3c,#1c6b52)!important;border:0!important;border-radius:18px}
+.side-drawer .drawer-profile *{color:#fff!important}
+.side-drawer .drawer-link{min-height:44px}
+.side-drawer{overflow-y:auto;overscroll-behavior:contain}
+body.dark-mode .home-search,body.dark-mode .home-suggest{background:#17251f;border-color:#30453a;color:#edf2ed}
+body.dark-mode .home-suggest button{color:#edf2ed;border-color:#30453a}
+body.dark-mode .drawer-group,body.dark-mode .drawer-shortcuts .drawer-link{border-color:#30453a}
+@media(max-width:390px){.app-chrome .topbar{grid-template-columns:32px 34px minmax(0,1fr) 32px 32px!important;column-gap:4px!important;padding-inline:3px!important}.app-chrome .topbar .brand img{width:34px;height:34px}.app-chrome .topbar .settings-trigger,.app-chrome .topbar .language-toggle,.app-chrome .topbar .header-action{width:32px;min-width:32px;height:32px}.home-search input{font-size:12px}}
