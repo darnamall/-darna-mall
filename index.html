@@ -115,27 +115,42 @@
     <div><strong data-i18n="drawerWelcome">Bienvenue chez vous</strong><small data-i18n="drawerSubtitle">Votre espace DARNA MALL</small></div>
     
   </div>
-  <p class="drawer-caption" data-i18n="drawerYourSpace">VOTRE ESPACE</p>
-  <button class="drawer-link drawer-my-boutique-toggle" id="drawerMyBoutiqueToggle" type="button" aria-expanded="false" aria-controls="drawerMyBoutiquesList"><span>♙</span><span id="drawerMyBoutiqueLabel">My Boutique</span><b id="drawerMyBoutiqueChevron">⌄</b></button>
+  <div class="drawer-menu-scroll">
+  <div class="drawer-profile">
+    <span class="drawer-profile-mark">✦</span>
+    <div><strong data-i18n="drawerWelcome">Bienvenue chez vous</strong><small data-i18n="drawerSubtitle">Votre espace DARNA MALL</small></div>
+  </div>
+  <button class="drawer-awards-link" id="drawerAwardsBtn" type="button"><span>🏆</span><strong>DARNA AWARDS</strong><b>›</b></button>
+  <p class="drawer-caption" data-i18n="drawerYourSpace">MON ESPACE</p>
+  <button class="drawer-link drawer-my-boutique-toggle" id="drawerMyBoutiqueToggle" type="button" aria-expanded="false" aria-controls="drawerMyBoutiquesList"><span>♙</span><span id="drawerMyBoutiqueLabel">Mes boutiques</span><b id="drawerMyBoutiqueChevron">⌄</b></button>
   <div class="drawer-my-boutiques-list" id="drawerMyBoutiquesList" hidden><p class="drawer-my-boutiques-status">Chargement de vos boutiques…</p></div>
   <button class="drawer-link" data-page="orders" type="button"><span>▤</span><span data-i18n="drawerOrders">Mes commandes</span><b>›</b></button>
   <button class="drawer-link" data-page="chat" type="button"><span>✉</span><span data-i18n="chat">Chat</span><b>›</b></button>
   <button class="drawer-link" data-page="live" type="button"><span>▶</span><span data-i18n="live">Live</span><b>›</b></button>
   <button class="drawer-link" data-page="loyalty" type="button"><span>★</span><span data-i18n="loyalty">Fidélité</span><b>›</b></button>
-  <p class="drawer-caption" data-i18n="drawerInformation">INFORMATIONS & PARAMÈTRES</p>
-  <button class="drawer-link" data-page="about" type="button"><span>ⓘ</span><span data-i18n="about">À propos de l’application</span><b>›</b></button>
-  <button class="drawer-link" data-page="privacy" type="button"><span>⌑</span><span data-i18n="privacy">Politique de confidentialité</span><b>›</b></button>
-  <button class="drawer-link" data-page="terms" type="button"><span>§</span><span data-i18n="terms">Conditions d’utilisation</span><b>›</b></button>
-  <button class="drawer-link" data-page="contact" type="button"><span>✉</span><span data-i18n="contact">Contact</span><b>›</b></button>
-  <button class="drawer-link" id="drawerInstallApp" type="button"><span>⬇</span><span id="drawerInstallLabel">Installer DARNA MALL</span><b>›</b></button>
-  <button class="drawer-link" id="drawerTutorial" type="button"><span>✦</span><span data-i18n="drawerTutorial">Visite guidée</span><b>›</b></button>
-  <button class="drawer-link" data-page="support" type="button"><span>✦</span><span data-i18n="support">Support technique</span><b>›</b></button>
-  <button class="drawer-link" data-page="settings" type="button"><span>⚙</span><span data-i18n="appSettings">Paramètres de l’application</span><b>›</b></button>
-  <button class="drawer-link" data-page="notifications" type="button"><span>♧</span><span data-i18n="notificationSettings">Paramètres des notifications</span><b>›</b></button>
+  <p class="drawer-caption">DARNA MALL</p>
+  <button class="drawer-group-toggle" type="button" aria-expanded="false" aria-controls="drawerHelpGroup"><span>ⓘ</span><span>Aide & informations</span><b>⌄</b></button>
+  <div class="drawer-group-content" id="drawerHelpGroup" hidden>
+    <button class="drawer-link" data-page="about" type="button"><span>ⓘ</span><span data-i18n="about">À propos de l’application</span><b>›</b></button>
+    <button class="drawer-link" data-page="privacy" type="button"><span>⌑</span><span data-i18n="privacy">Politique de confidentialité</span><b>›</b></button>
+    <button class="drawer-link" data-page="terms" type="button"><span>§</span><span data-i18n="terms">Conditions d’utilisation</span><b>›</b></button>
+    <button class="drawer-link" data-page="contact" type="button"><span>✉</span><span data-i18n="contact">Contact</span><b>›</b></button>
+    <button class="drawer-link" id="drawerInstallApp" type="button"><span>⬇</span><span id="drawerInstallLabel">Installer DARNA MALL</span><b>›</b></button>
+    <button class="drawer-link" id="drawerTutorial" type="button"><span>✦</span><span data-i18n="drawerTutorial">Visite guidée</span><b>›</b></button>
+    <button class="drawer-link" data-page="support" type="button"><span>✦</span><span data-i18n="support">Support technique</span><b>›</b></button>
+  </div>
+  <button class="drawer-group-toggle" type="button" aria-expanded="false" aria-controls="drawerSettingsGroup"><span>⚙</span><span>Paramètres</span><b>⌄</b></button>
+  <div class="drawer-group-content" id="drawerSettingsGroup" hidden>
+    <button class="drawer-link" data-page="settings" type="button"><span>⚙</span><span data-i18n="appSettings">Paramètres de l’application</span><b>›</b></button>
+    <button class="drawer-link" data-page="notifications" type="button"><span>♧</span><span data-i18n="notificationSettings">Paramètres des notifications</span><b>›</b></button>
+    <button id="drawerTheme" class="drawer-link" type="button"><span>☾</span><span data-i18n="darkMode">Mode sombre</span><b class="drawer-switch" id="themeState">OFF</b></button>
+  </div>
   <p class="drawer-caption" data-i18n="drawerSocial">حساباتنا</p>
-  <a class="drawer-link" href="https://www.facebook.com/profile.php?id=61597127279097" target="_blank" rel="noopener noreferrer"><span>f</span><span>Facebook DARNA MALL</span><b>↗</b></a>
-  <a class="drawer-link" href="https://www.instagram.com/darna.mall/" target="_blank" rel="noopener noreferrer"><span>◎</span><span>Instagram DARNA MALL</span><b>↗</b></a>
-  <button id="drawerTheme" class="drawer-link" type="button"><span>☾</span><span data-i18n="darkMode">Mode sombre</span><b class="drawer-switch" id="themeState">OFF</b></button>
+  <div class="drawer-social-links">
+    <a class="drawer-link" href="https://www.facebook.com/profile.php?id=61597127279097" target="_blank" rel="noopener noreferrer"><span>f</span><span>Facebook</span><b>↗</b></a>
+    <a class="drawer-link" href="https://www.instagram.com/darna.mall/" target="_blank" rel="noopener noreferrer"><span>◎</span><span>Instagram</span><b>↗</b></a>
+  </div>
+  </div>
   <button id="drawerLogout" class="drawer-logout" type="button"><span>↪</span><span data-i18n="drawerLogout">Se connecter / Se déconnecter</span></button>
   <div class="drawer-bottom"><span>© 2026 DARNA MALL</span><span data-i18n="footer">Le marché près de vous</span></div>
 </aside>
@@ -143,7 +158,7 @@
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <script>if("serviceWorker" in navigator){window.darnaServiceWorkerReady=navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>{console.warn("DARNA service worker registration:",error);return null})}</script>
 <script type="module" src="./firebase-auth.js?v=darna-hierarchical-public-links-20261229-1"></script>
-<script src="./app.js?v=darna-season-auto-visibility-20270101-20"></script>
+<script src="./app.js?v=darna-sidebar-groups-20270101-21"></script>
 <script src="./profile-follow.js?v=darna-hierarchical-public-links-20261229-1"></script>
 <script src="./social-discovery.js?v=darna-hierarchical-public-links-20261229-1"></script>
 <script src="./product-seo.js?v=darna-hierarchical-public-links-20261229-1"></script>
