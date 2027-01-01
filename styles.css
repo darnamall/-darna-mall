@@ -2690,3 +2690,21 @@ body.drawer-open #app.app-shell>#brandBanner{
 }
 body.drawer-open .drawer-backdrop{z-index:2000!important}
 body.drawer-open .side-drawer{z-index:2001!important;top:0!important;height:100dvh!important}
+
+
+/* Final visibility rules for homepage chrome during navigation overlays */
+body.view-open .topbar,
+body.view-open .brand-banner,
+body.drawer-open .topbar,
+body.drawer-open .brand-banner{
+  display:none!important;
+}
+body.drawer-open .drawer-backdrop{z-index:2000!important}
+body.drawer-open .side-drawer{
+  position:fixed!important;
+  z-index:2001!important;
+  top:0!important;
+  bottom:0!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+}
