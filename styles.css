@@ -2681,3 +2681,12 @@ body.rtl.view-open:not(.seller-fullscreen) #viewClose{
   right:auto!important;
   left:16px!important;
 }
+
+
+/* Side menu is a full-screen navigation state: hide homepage header/banner */
+body.drawer-open #app.app-shell>.topbar,
+body.drawer-open #app.app-shell>#brandBanner{
+  display:none!important;
+}
+body.drawer-open .drawer-backdrop{z-index:2000!important}
+body.drawer-open .side-drawer{z-index:2001!important;top:0!important;height:100dvh!important}
