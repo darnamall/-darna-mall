@@ -2329,3 +2329,35 @@ body.dark-mode .drawer-store-item,body.dark-mode .drawer-my-boutique-create,body
  #viewLayer{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
  #viewLayer .view-panel{width:100%;max-height:100%;border-radius:18px 18px 0 0}
 }
+
+/* Refined DARNA MALL discovery home inspired by the supplied concept */
+.mall-home{padding-top:14px}
+.mall-discovery{display:grid;gap:14px;margin:0 0 8px}
+.mall-searchbox{height:52px;display:flex;align-items:center;gap:10px;padding:0 15px;border:1px solid #dce5dd;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(16,55,39,.045);color:#315e4a}
+.mall-searchbox>span{font-size:27px;line-height:1}
+.mall-searchbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#173b2f;font:inherit;font-size:13px}
+.mall-searchbox input::placeholder{color:#91a097}
+.mall-searchbox kbd{border:0;background:#edf4ee;color:#47745c;border-radius:9px;padding:6px 9px;font-size:16px}
+.mall-promo-rail{display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:1px 1px 4px;overscroll-behavior-x:contain}
+.mall-promo-rail::-webkit-scrollbar,.mall-category-row::-webkit-scrollbar{display:none}
+.mall-promo-card{position:relative;isolation:isolate;overflow:hidden;flex:0 0 88%;min-height:174px;border-radius:20px;padding:19px 18px 15px;color:#fff;scroll-snap-align:start;box-shadow:0 10px 24px rgba(14,57,42,.12)}
+.mall-promo-card:after{content:"";position:absolute;z-index:-1;width:170px;height:170px;border:1px solid #ffffff26;border-radius:50%;right:-55px;bottom:-95px;box-shadow:0 0 0 22px #ffffff09,0 0 0 44px #ffffff07}
+.mall-promo-offers{background:linear-gradient(120deg,#0d4637,#1a7052)}
+.mall-promo-live{background:linear-gradient(120deg,#183e35,#426b53)}
+.mall-promo-local{background:linear-gradient(120deg,#4a3829,#967448)}
+.mall-promo-kicker{display:block;font-size:9px;font-weight:900;letter-spacing:.17em;color:#e7d19d;margin-bottom:8px}
+.mall-promo-card h2{position:relative;z-index:1;margin:0 0 6px;font-size:23px;line-height:1.13;letter-spacing:-.035em;max-width:80%}
+.mall-promo-card p{position:relative;z-index:1;margin:0;max-width:78%;font-size:11px;line-height:1.5;color:#e4eee8}
+.mall-promo-card button{position:relative;z-index:2;margin-top:12px;padding:8px 12px;border:1px solid #f2d89c;border-radius:999px;background:#f1d18b;color:#173d30;font-size:10px;font-weight:800}
+.mall-promo-mark{position:absolute;right:17px;bottom:17px;font-size:55px;font-weight:900;color:#ffffff20}
+.mall-promo-dots{display:flex;justify-content:center;gap:5px;margin-top:-5px}
+.mall-promo-dots i{width:6px;height:6px;border-radius:8px;background:#c7d2c9;transition:width .2s}
+.mall-promo-dots i.active{width:18px;background:#1b5b43}
+.mall-category-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 5px;overscroll-behavior-x:contain}
+.mall-category-row .category{flex:0 0 76px;min-height:74px;gap:6px;border-radius:14px;padding:8px 5px;box-shadow:0 3px 12px #183a2708}
+.mall-category-row .category span{width:30px;height:30px;border-radius:10px;background:#edf4ee;color:#1b6148;font-size:18px}
+.mall-category-row .category b{font-size:10px;white-space:nowrap}
+.mall-category-row .category.active{background:#eaf2eb;border-color:#a8c2ad;color:#154b37}
+.mall-home .home-featured-hero{margin-top:18px}
+@media(min-width:700px){.mall-promo-card{flex-basis:48%;min-height:190px}.mall-discovery{gap:16px}}
+@media(max-width:420px){.mall-promo-card{flex-basis:91%;min-height:168px}.mall-promo-card h2{font-size:21px}}
