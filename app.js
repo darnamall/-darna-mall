@@ -257,7 +257,7 @@ async function loadProductEngagement(storeId,productId,store,root=document){
   const like=find('#productLikeButton'),count=find('#productLikeCount'),summary=find('#productRatingSummary'),submit=find('#submitProductRating'),ratingButtons=[...root.querySelectorAll('[data-product-rating]')];
   if(like){like.textContent=(data.liked?'♥ ':'♡ ')+(lang==='ar'?'إعجاب':'J’aime');like.classList.toggle('is-liked',data.liked)}
   if(count)count.textContent=data.likesCount+' '+(lang==='ar'?'إعجاب':'J’aime');
-  window.DarnaProductSeoSetRating?.(data.ratingCount,data.ratingValue);
+  window.DarnaProductSeoSetRating?.(storeId,productId,data.ratingCount,data.ratingValue);
   if(summary)summary.innerHTML=data.ratingCount?'<span class="rating-stars">'+('★'.repeat(Math.round(data.ratingValue)))+('☆'.repeat(5-Math.round(data.ratingValue)))+'</span> <strong>'+data.ratingValue.toFixed(1)+'/5</strong> · '+data.ratingCount+' '+(lang==='ar'?'تقييم':'évaluations'):(lang==='ar'?'لا توجد تقييمات بعد':'Aucune évaluation pour le moment');
   ratingButtons.forEach(button=>{const n=Number(button.dataset.productRating);button.classList.toggle('selected',n<=data.ownRating);button.setAttribute('aria-pressed',String(n===data.ownRating))});
   if(submit){submit.disabled=isOwner;submit.textContent=isOwner?(lang==='ar'?'لا يمكنك تقييم منتجك':'Vous ne pouvez pas évaluer votre produit'):(data.ownRating?(lang==='ar'?'تحديث تقييمي':'Modifier mon évaluation'):(lang==='ar'?'إرسال التقييم':'Envoyer mon évaluation'))}
