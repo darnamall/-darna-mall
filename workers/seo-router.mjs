@@ -250,11 +250,38 @@ function renderProduct(item, product, productSlug, ratingSummary = { count: 0, v
     ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
     ...(gtinField && new RegExp("^[0-9]{" + gtin.length + "}$").test(gtin) ? { [gtinField]: gtin } : {}),
     ...(aggregateRating ? { aggregateRating } : {}), ...(offer ? { offers: offer } : {}) };
+  const appProductUrl = ORIGIN + "/?product=" + encodeURIComponent(item.id) + "&id=" + encodeURIComponent(product.id);
+  const ratingMarkup = aggregateRating
+    ? '<div class="product-rating"><span aria-label="' + Number(validRatingValue.toFixed(1)) + ' sur 5">' +
+      "★".repeat(Math.round(validRatingValue)) + "☆".repeat(5 - Math.round(validRatingValue)) +
+      '</span><strong>' + validRatingValue.toFixed(1) + '/5</strong><small>' + validRatingCount +
+      ' avis vérifiés</small></div>'
+    : '<p class="product-no-rating">Aucune évaluation pour le moment</p>';
+  const imageMarkup = image
+    ? '<div class="product-image-wrap"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(name) +
+      '" loading="eager" fetchpriority="high"></div>' : "";
+  const productBody = '<article class="public-product-card">' + imageMarkup +
+    '<section class="product-copy"><p class="product-kicker">PRODUIT · DARNA MALL</p><h1>' + escapeHtml(name) +
+    '</h1><p class="product-store">Boutique : <a href="' + escapeHtml(storeUrl) + '">' +
+    escapeHtml(String(item.store.store || "Boutique DARNA MALL")) + '</a></p>' + ratingMarkup +
+    '<p class="product-description">' + escapeHtml(description) + '</p>' +
+    (price > 0 ? '<p class="product-price">' + price.toFixed(3) + ' <small>TND</small></p>' : "") +
+    '<p class="product-availability">✓ Produit disponible sur DARNA MALL</p>' +
+    '<a class="product-buy" href="' + escapeHtml(appProductUrl) + '">Acheter maintenant <span aria-hidden="true">→</span></a>' +
+    '<p class="product-hint">La fiche du produit s’ouvrira dans DARNA MALL pour choisir la quantité et confirmer votre commande.</p>' +
+    '<a class="product-store-link" href="' + escapeHtml(storeUrl) + '">Découvrir la boutique</a></section></article>';
+  const productStyles = '<style>' +
+    '.wrap{max-width:1100px!important;padding:clamp(16px,4vw,36px)!important}' +
+    '.public-product-card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:clamp(20px,4vw,44px);align-items:center;margin:22px auto;padding:clamp(16px,3vw,30px);border:1px solid #c9a45d66;border-radius:26px;background:linear-gradient(145deg,#123c30,#09251f 75%);box-shadow:0 24px 70px #0005}' +
+    '.product-image-wrap{overflow:hidden;border-radius:20px;background:#f1f2ec;min-height:260px;display:grid;place-items:center}' +
+    '.product-image-wrap img{display:block;width:100%;max-height:600px;aspect-ratio:1/1;object-fit:contain}' +
+    '.product-copy{min-width:0}.product-kicker{color:#dfc17c;font-size:11px;font-weight:800;letter-spacing:.16em}.product-copy h1{margin:8px 0 12px;color:#fff;font-size:clamp(27px,4vw,42px);line-height:1.12}.product-store{color:#d9e2db}.product-store a,.product-store-link{color:#e4c77e;font-weight:700}' +
+    '.product-rating{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0;color:#f1d28a}.product-rating span{font-size:21px;letter-spacing:2px}.product-rating strong{font-size:18px;color:#fff}.product-rating small,.product-no-rating{color:#d2ddd5;font-size:13px}.product-description{color:#e0e8e2;line-height:1.8;overflow-wrap:anywhere}.product-price{margin:18px 0;color:#f0d48e;font-size:clamp(30px,4vw,38px);font-weight:850}.product-price small{font-size:15px}.product-availability{color:#c7e8d2;font-size:13px;font-weight:700}' +
+    '.product-buy{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;margin-top:18px;padding:12px 20px;border-radius:15px;background:linear-gradient(135deg,#e6c879,#c59b4f);color:#173328;text-decoration:none;font-size:17px;font-weight:900;box-shadow:0 12px 28px #0003}.product-buy span{font-size:22px}.product-hint{color:#d2ddd5;font-size:12px;line-height:1.6}.product-store-link{display:inline-block;margin-top:6px}.product-no-rating{margin:18px 0}' +
+    '@media(max-width:700px){.public-product-card{grid-template-columns:1fr;border-radius:20px;margin:14px auto;padding:14px;gap:16px}.product-image-wrap{min-height:180px}.product-image-wrap img{max-height:420px}.product-buy{position:sticky;bottom:12px;z-index:2}}' +
+    '</style>';
   return shell(name + (price > 0 ? " | " + price.toFixed(3) + " TND" : "") + " | DARNA MALL",
-    description, url, "<h1>" + escapeHtml(name) + "</h1>" + (image ? '<img src="' + escapeHtml(image) +
-    '" alt="' + escapeHtml(name) + '" style="max-width:100%;height:auto">' : "") + "<p>" + escapeHtml(description) +
-    "</p>" + (price > 0 ? "<p>" + price.toFixed(3) + " TND</p>" : "") +
-    '<p><a href="' + escapeHtml(storeUrl) + '">Voir la boutique</a></p>', jsonLd);
+    description, url, productStyles + productBody, jsonLd);
 }
 async function dynamicPage(url) {
   const parts = url.pathname.split("/").filter(Boolean);
