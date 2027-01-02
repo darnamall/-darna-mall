@@ -219,17 +219,37 @@ function renderStore(item, url) {
     escapeHtml(ORIGIN + "/@" + item.owner.username + "/") + "\">@" + escapeHtml(item.owner.username) + "</a></p><ul>" + cards + "</ul>",
     { "@context": "https://schema.org", "@type": "Store", name, url });
 }
-function renderProduct(item, product, productSlug) {
+function renderProduct(item, product, productSlug, ratingSummary = { count: 0, value: 0 }) {
   const storeUrl = ORIGIN + "/@" + item.owner.username + "/" + item.storeSlug + "/";
   const url = productPublicUrl(item.owner.username, item.storeSlug, productSlug), name = String(product.name || "Produit DARNA MALL");
   const description = String(product.details || ("Découvrez " + name + " dans la boutique " + item.store.store + " sur DARNA MALL.")).slice(0, 300);
   const price = priceOf(product), images = [...new Set([product.imageUrl, ...(Array.isArray(product.images) ? product.images : [])]
     .filter(value => typeof value === "string" && value.startsWith("https://res.cloudinary.com/")))];
-  const image = images[0] || "";
+  const image = images[0] || "", brand = String(product.brand || "").trim();
+  const gtin = String(product.gtin || "").replace(/\\s+/g, "");
+  const gtinField = ({ 8: "gtin8", 12: "gtin12", 13: "gtin13", 14: "gtin14" })[gtin.length];
+  const returnCategories = new Set(["MerchantReturnNotPermitted", "MerchantReturnFiniteReturnWindow", "MerchantReturnUnlimitedWindow", "MerchantReturnUnspecified"]);
+  const returnCategory = returnCategories.has(String(product.returnPolicyCategory || "")) ? String(product.returnPolicyCategory) : "";
+  const returnDays = Number(product.merchantReturnDays || 0);
+  const shippingFee = Number(product.deliveryFee || 0);
+  const shippingDetails = product.deliveryAvailable === true && Number.isFinite(shippingFee) && shippingFee >= 0
+    ? { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: shippingFee.toFixed(3), currency: "TND" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "TN" } } : undefined;
+  const hasMerchantReturnPolicy = returnCategory ? { "@type": "MerchantReturnPolicy", applicableCountry: "TN",
+    returnPolicyCategory: "https://schema.org/" + returnCategory,
+    ...(returnCategory === "MerchantReturnFiniteReturnWindow" && Number.isInteger(returnDays) && returnDays > 0 ? { merchantReturnDays: returnDays } : {}) } : undefined;
+  const validRatingCount = Number(ratingSummary.count) || 0, validRatingValue = Number(ratingSummary.value) || 0;
+  const aggregateRating = validRatingCount > 0 && validRatingValue >= 1 && validRatingValue <= 5
+    ? { "@type": "AggregateRating", ratingValue: Number(validRatingValue.toFixed(1)), ratingCount: validRatingCount, bestRating: 5, worstRating: 1 } : undefined;
+  const offer = price > 0 ? { "@type": "Offer", url, priceCurrency: "TND", price: price.toFixed(3),
+    availability: "https://schema.org/InStock", seller: { "@type": "Organization", name: String(item.store.store || "DARNA MALL") },
+    ...(shippingDetails ? { shippingDetails } : {}), ...(hasMerchantReturnPolicy ? { hasMerchantReturnPolicy } : {}) } : undefined;
   const jsonLd = { "@context": "https://schema.org", "@type": "Product", name, description, url,
-    ...(images.length ? { image: images } : {}),
-    ...(price > 0 ? { offers: { "@type": "Offer", url, priceCurrency: "TND", price: price.toFixed(3),
-      availability: "https://schema.org/InStock" } } : {}) };
+    sku: String(product.id || ""), ...(images.length ? { image: images } : {}),
+    ...(String(product.category || item.store.category || "").trim() ? { category: String(product.category || item.store.category).trim() } : {}),
+    ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
+    ...(gtinField && new RegExp("^[0-9]{" + gtin.length + "}$").test(gtin) ? { [gtinField]: gtin } : {}),
+    ...(aggregateRating ? { aggregateRating } : {}), ...(offer ? { offers: offer } : {}) };
   return shell(name + (price > 0 ? " | " + price.toFixed(3) + " TND" : "") + " | DARNA MALL",
     description, url, "<h1>" + escapeHtml(name) + "</h1>" + (image ? '<img src="' + escapeHtml(image) +
     '" alt="' + escapeHtml(name) + '" style="max-width:100%;height:auto">' : "") + "<p>" + escapeHtml(description) +
@@ -252,7 +272,17 @@ async function dynamicPage(url) {
   if (parts.length === 2) return renderStore(item, storeUrl);
   const productSlug = decodeURIComponent(parts[2]);
   const found = item.products.find(row => row.productSlug === productSlug);
-  return found ? renderProduct(item, found.product, found.productSlug) : null;
+  if (!found) return null;
+  let ratingSummary = { count: 0, value: 0 };
+  try {
+    const ratingDocs = await listDocuments("stores/" + item.id + "/products/" + found.product.id + "/ratings");
+    const stars = ratingDocs.map(document => Number(decodeFields(document.fields || {}).stars))
+      .filter(value => Number.isInteger(value) && value >= 1 && value <= 5);
+    if (stars.length) ratingSummary = { count: stars.length, value: stars.reduce((sum, value) => sum + value, 0) / stars.length };
+  } catch (error) {
+    // Product pages remain available even if public rating aggregation is temporarily unavailable.
+  }
+  return renderProduct(item, found.product, found.productSlug, ratingSummary);
 }
 export function manifestPathForRequest(url) {
   const parts = url.pathname.split("/").filter(Boolean).map(part => decodeURIComponent(part));
