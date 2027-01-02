@@ -2416,3 +2416,15 @@ body.view-open #viewLayer{z-index:70!important}
  .home-featured-hero{padding-inline:11px}
  .home-featured-hero .featured-slide{flex-basis:78vw;border-radius:21px}
 }
+
+/* DARNA MALL product star ratings */
+.product-rating-panel{display:grid;gap:9px;margin-top:15px;padding:14px;border:1px solid var(--line,#e1e6df);border-radius:14px;background:var(--surface,#fff)}
+.product-rating-panel h3{margin:0;font-size:14px}
+.product-rating-summary{font-size:13px;color:var(--muted,#6d786f)}
+.product-rating-summary strong{color:var(--text,#18362c)}
+.product-rating-input{display:flex;align-items:center;gap:7px}
+.product-rating-input button{width:38px;height:38px;border:1px solid var(--line,#d9dfd8);border-radius:10px;background:var(--surface-alt,#f6f8f4);color:#aab1aa;font-size:24px;cursor:pointer}
+.product-rating-input button.selected{color:#c69b43;border-color:#d9bd7c;background:#fffaf0}
+.product-rating-input button:focus-visible{outline:3px solid var(--gold,#c9a45d);outline-offset:2px}
+body.dark-mode .product-rating-panel{background:#17251f;border-color:#34463c}
+body.dark-mode .product-rating-input button{background:#22352b;border-color:#34463c}
