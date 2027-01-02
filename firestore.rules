@@ -74,9 +74,6 @@ service cloud.firestore {
         && data.category is string && data.category.size() <= 30
         && (!data.keys().hasAny(['brand']) || (data.brand is string && data.brand.size() <= 80))
         && (!data.keys().hasAny(['gtin']) || (data.gtin is string && (data.gtin == '' || data.gtin.matches('^(?:[0-9]{8}|[0-9]{12,14})
-        && (!data.keys().hasAny(['returnPolicyCategory']) || data.returnPolicyCategory in ['', 'MerchantReturnNotPermitted', 'MerchantReturnFiniteReturnWindow'])
-        && (!data.keys().hasAny(['merchantReturnDays']) || data.merchantReturnDays == null || (data.merchantReturnDays is int && data.merchantReturnDays >= 1 && data.merchantReturnDays <= 365))
-        && (!data.keys().hasAny(['returnPolicyCategory']) || data.returnPolicyCategory != 'MerchantReturnFiniteReturnWindow' || (data.merchantReturnDays is int && data.merchantReturnDays >= 1 && data.merchantReturnDays <= 365))
         && data.place is string && data.place.size() <= 50
         && (!data.keys().hasAny(['productKind']) || (data.productKind is string && data.productKind.size() <= 40))
         && (!data.keys().hasAny(['details']) || (data.details is string && data.details.size() <= 500))
@@ -1038,7 +1035,7 @@ service cloud.firestore {
 }))))
         && (!data.keys().hasAny(['returnPolicyCategory']) || data.returnPolicyCategory in ['', 'MerchantReturnNotPermitted', 'MerchantReturnFiniteReturnWindow'])
         && (!data.keys().hasAny(['merchantReturnDays']) || data.merchantReturnDays == null || (data.merchantReturnDays is int && data.merchantReturnDays >= 1 && data.merchantReturnDays <= 365))
-        && (data.returnPolicyCategory != 'MerchantReturnFiniteReturnWindow' || (data.merchantReturnDays is int && data.merchantReturnDays >= 1 && data.merchantReturnDays <= 365))
+        && (!data.keys().hasAny(['returnPolicyCategory']) || data.returnPolicyCategory != 'MerchantReturnFiniteReturnWindow' || (data.merchantReturnDays is int && data.merchantReturnDays >= 1 && data.merchantReturnDays <= 365))
         && data.place is string && data.place.size() <= 50
         && (!data.keys().hasAny(['productKind']) || (data.productKind is string && data.productKind.size() <= 40))
         && (!data.keys().hasAny(['details']) || (data.details is string && data.details.size() <= 500))
