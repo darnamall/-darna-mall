@@ -134,16 +134,25 @@ async function listPublicStores(){const snap=await getDocs(query(collection(db,"
 async function getFestivalSettings(){const snap=await getDoc(doc(db,"publicSettings","festivals"));return snap.exists()?snap.data():{occasions:[],autoActivate:true}}
 async function listProducts(storeId){const snap=await getDocs(collection(db,"stores",storeId,"products"));return snap.docs.map(d=>({id:d.id,...d.data()}))}
 async function getProductEngagement(storeId,productId){
- const likesRef=collection(db,"stores",String(storeId),"products",String(productId),"likes");
- const commentsRef=collection(db,"stores",String(storeId),"products",String(productId),"comments");
- const likeRef=currentUser?doc(db,"stores",String(storeId),"products",String(productId),"likes",currentUser.uid):null;
- const [likes,comments,ownLike]=await Promise.all([
-  getDocs(likesRef),
-  getDocs(commentsRef),
-  likeRef?getDoc(likeRef):Promise.resolve(null)
- ]);
- const rows=comments.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
- return{likesCount:likes.size,liked:!!ownLike?.exists(),comments:rows};
+ const base=doc(db,"stores",String(storeId),"products",String(productId));
+ const likesRef=collection(base,"likes"),ratingsRef=collection(base,"ratings");
+ const likeRef=currentUser?doc(base,"likes",currentUser.uid):null,ratingRef=currentUser?doc(base,"ratings",currentUser.uid):null;
+ const [likes,ratings,ownLike,ownRating]=await Promise.all([getDocs(likesRef),getDocs(ratingsRef),likeRef?getDoc(likeRef):Promise.resolve(null),ratingRef?getDoc(ratingRef):Promise.resolve(null)]);
+ const rows=ratings.docs.map(d=>({id:d.id,...d.data()})).filter(x=>Number.isInteger(x.stars)&&x.stars>=1&&x.stars<=5);
+ const ratingCount=rows.length,ratingValue=ratingCount?rows.reduce((sum,x)=>sum+x.stars,0)/ratingCount:0;
+ return{likesCount:likes.size,liked:!!ownLike?.exists(),ratings:rows,ratingCount,ratingValue,ownRating:ownRating?.exists()?Number(ownRating.data().stars)||0:0};
+}
+async function saveProductRating(storeId,productId,stars){
+ if(!currentUser)throw new Error("auth-required");
+ const value=Number(stars);if(!Number.isInteger(value)||value<1||value>5)throw new Error("invalid-rating");
+ if(await ownsStore(String(storeId)))throw new Error("cannot-rate-own-product");
+ const storeSnap=await getDoc(doc(db,"stores",String(storeId)));
+ if(!storeSnap.exists()||storeSnap.data().published!==true)throw new Error("product-unavailable");
+ const productSnap=await getDoc(doc(db,"stores",String(storeId),"products",String(productId)));
+ if(!productSnap.exists()||productSnap.data().available===false)throw new Error("product-unavailable");
+ const profile=await getUserProfile().catch(()=>null),authorName=String(profile?.name||currentUser.displayName||"Client DARNA").slice(0,80);
+ await setDoc(doc(db,"stores",String(storeId),"products",String(productId),"ratings",currentUser.uid),{authorUid:currentUser.uid,authorName,stars:value,createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+ return true;
 }
 async function toggleProductLike(storeId,productId){
  if(!currentUser)throw new Error("auth-required");
@@ -420,4 +429,4 @@ async function saveUserProfile(profile){
  });
  return data;
 }
-window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,getPublicProfile,getPublicStore,listOwnerStores,getFollowStats,isFollowingOwner,followOwner,unfollowOwner,listFollowingOwners,listFavoriteKeys,saveFavorite,removeFavorite,reportStore,saveStore, getMyStore,deleteMyStore,listMyLoyaltyTransactions,createLoyaltyRedemption,listAvailableLoyaltyCoupons,listStoreLoyaltyRedemptions,reviewLoyaltyRedemption,listActiveLoyaltyPrograms,getMyLoyaltyProgram,saveMyLoyaltyProgram,listPublicStores,getFestivalSettings,listProducts,getProductEngagement,toggleProductLike,addProductComment,replyProductComment,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listMyOfficialPromotionRequests,requestOfficialPromotion,listFeaturedProducts,listenFeaturedProducts,listMonthlyAwards,hasSeenWeeklyAwardCeremony,markWeeklyAwardCeremonySeen,listStoreRatings,saveStoreRating,createOrder,createPriceOffer,listStorePriceOffers,listCustomerPriceOffers,respondPriceOffer,listCustomerOrders,listStoreOrders,listenStoreOrders,getMyPendingOrderCount,updateOrderStatus,getOrCreateConversation,listMyConversations,getUnreadChatCount,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
+window.DarnaAuth={ready,publishLiveProduct,clearLiveProduct,listenLiveProduct,startLiveSession,getLiveSession,finishLiveSession,recordLiveTaps,listenLiveTaps,enterLive,leaveLive,listenLiveParticipants,listenLiveComments,sendLiveComment,setLiveCommentsEnabled,signIn,signOut:()=>signOut(auth),enablePush,syncPushPreferences,getUser:()=>currentUser,getUserProfile,saveUserProfile,getPublicProfile,getPublicStore,listOwnerStores,getFollowStats,isFollowingOwner,followOwner,unfollowOwner,listFollowingOwners,listFavoriteKeys,saveFavorite,removeFavorite,reportStore,saveStore, getMyStore,deleteMyStore,listMyLoyaltyTransactions,createLoyaltyRedemption,listAvailableLoyaltyCoupons,listStoreLoyaltyRedemptions,reviewLoyaltyRedemption,listActiveLoyaltyPrograms,getMyLoyaltyProgram,saveMyLoyaltyProgram,listPublicStores,getFestivalSettings,listProducts,getProductEngagement,toggleProductLike,saveProductRating,addProductComment,replyProductComment,saveProduct,removeProduct,listMyFeaturedRequests,requestFeaturedProduct,listMyOfficialPromotionRequests,requestOfficialPromotion,listFeaturedProducts,listenFeaturedProducts,listMonthlyAwards,hasSeenWeeklyAwardCeremony,markWeeklyAwardCeremonySeen,listStoreRatings,saveStoreRating,createOrder,createPriceOffer,listStorePriceOffers,listCustomerPriceOffers,respondPriceOffer,listCustomerOrders,listStoreOrders,listenStoreOrders,getMyPendingOrderCount,updateOrderStatus,getOrCreateConversation,listMyConversations,getUnreadChatCount,sendChatMessage,listenChatMessages,askSupportAI,getOrCreateSupportChat,sendSupportMessage,listenSupportMessages,listenSupportChatState,getSupportChatState,createSupportTicket,getMySupportTickets};
