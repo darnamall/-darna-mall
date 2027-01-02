@@ -318,7 +318,7 @@ async function openStore(name){
  const ownerStores=await window.DarnaAuth?.listOwnerStores(store.ownerUid||name).catch(()=>[])||[];
  const rows=products.map(p=>p.available===false?'':'<article class="store-product"><a class="store-product-open" href="'+safeText(window.DarnaProductSeoUrl?.(name,store,p,owner,ownerStores,products)||'#')+'" data-open-product="'+safeText(p.id)+'">'+(p.imageUrl?'<img class="store-product-art" src="'+safeImage(p.imageUrl)+'" width="800" height="800" loading="lazy" decoding="async" alt="">':'<div class="store-product-art">✳</div>')+'<div class="store-product-copy"><strong>'+safeText(p.name)+'</strong>'+(p.discountPrice?'<del>'+money(Number(p.price))+' TND</del> ':'')+'<b>'+money(Number(p.discountPrice||p.price))+' <small>TND</small></b>'+(productPromoLabel(p)?'<em>'+safeText(productPromoLabel(p))+'</em>':'')+(productEventLabel(p)?'<small>'+safeText(productEventLabel(p))+'</small>':'')+'<small>'+(p.deliveryAvailable?(lang==='ar'?' · التوصيل متاح':' · Livraison disponible'):(lang==='ar'?' · الاستلام فقط':' · Retrait uniquement'))+'</small></div></a><button class="add-to-cart" data-add-product="'+safeText(p.id)+'" type="button">＋</button></article>').join('');
  const count=Object.values(cart).reduce((x,y)=>x+y,0);
- showView('<p class="eyebrow">'+(lang==='ar'?'المتجر':'BOUTIQUE')+'</p><h2 id="viewTitle">'+safeText(store.store||name)+'</h2><p class="view-subtitle">'+safeText(store.description|| (lang==='ar'?'اكتشف منتجات هذا المتجر وتواصل مع صاحبه.':'Découvrez les produits de cette boutique et contactez son propriétaire.'))+'</p>'+(store.facebookUrl||store.instagramUrl||store.tiktokUrl?'<nav class="store-social-links" aria-label="Réseaux sociaux">'+(store.facebookUrl?'<a href="'+safeText(store.facebookUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>':'')+(store.instagramUrl?'<a href="'+safeText(store.instagramUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>':'')+(store.tiktokUrl?'<a href="'+safeText(store.tiktokUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="TikTok">♪</a>':'')+'</nav>':'')+'<div id="storeRatingSummary" class="store-rating-summary">'+(lang==='ar'?'جاري تحميل التقييمات…':'Chargement des avis…')+'</div><div class="store-product-list">'+(rows||'<p class="empty-state">'+(lang==='ar'?'لا توجد منتجات متاحة حالياً.':'Aucun produit disponible pour le moment.')+'</p>')+'</div><section class="store-review"><h3>'+(lang==='ar'?'قيّم هذا المتجر':'Évaluer cette boutique')+'</h3><p>'+(lang==='ar'?'اختر تقييماً من نجمة إلى خمس نجوم.':'Donnez une note de 1 à 5 étoiles.')+'</p><div class="store-rating-input">'+[1,2,3,4,5].map(n=>'<button type="button" data-store-rating="'+n+'" aria-label="'+n+' étoiles">★</button>').join('')+'</div><button class="primary-action" id="submitStoreRating" type="button">'+(lang==='ar'?'إرسال التقييم':'Envoyer mon avis')+'</button></section><div class="store-view-actions"><button class="secondary-action" id="chatWithStore" data-chat-store="'+safeText(name)+'" type="button">'+(lang==='ar'?'تحدث مع صاحب المتجر':'Contacter la boutique')+'</button><button class="secondary-action" id="reportStoreBtn" type="button">'+(lang==='ar'?'الإبلاغ عن المتجر':'Signaler la boutique')+'</button><button class="primary-action" id="openStoreCart" type="button">'+(lang==='ar'?'سلة المتجر':'Panier')+' · '+count+'</button></div>');
+ showView('<p class="eyebrow">'+(lang==='ar'?'المتجر':'BOUTIQUE')+'</p><h2 id="viewTitle">'+safeText(store.store||name)+'</h2><p class="view-subtitle">'+safeText(store.description|| (lang==='ar'?'اكتشف منتجات هذا المتجر وتواصل مع صاحبه.':'Découvrez les produits de cette boutique et contactez son propriétaire.'))+'</p>'+(store.facebookUrl||store.instagramUrl||store.tiktokUrl?'<nav class="store-social-links" aria-label="Réseaux sociaux">'+(store.facebookUrl?'<a href="'+safeText(store.facebookUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>':'')+(store.instagramUrl?'<a href="'+safeText(store.instagramUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>':'')+(store.tiktokUrl?'<a href="'+safeText(store.tiktokUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="TikTok">♪</a>':'')+'</nav>':'')+'<div id="storeRatingSummary" class="store-rating-summary">'+(lang==='ar'?'جاري تحميل التقييمات…':'Chargement des avis…')+'</div><div class="store-product-list">'+(rows||'<p class="empty-state">'+(lang==='ar'?'لا توجد منتجات متاحة حالياً.':'Aucun produit disponible pour le moment.')+'</p>')+'</div><section class="store-review"><h3>'+(lang==='ar'?'قيّم هذا المتجر':'Évaluer cette boutique')+'</h3><p>'+(lang==='ar'?'اختر تقييماً من نجمة إلى خمس نجوم.':'Donnez une note de 1 à 5 étoiles.')+'</p><p id="storeRatingHint" class="store-rating-hint" aria-live="polite"></p><div class="store-rating-input">'+[1,2,3,4,5].map(n=>'<button type="button" data-store-rating="'+n+'" aria-label="'+n+' étoiles">★</button>').join('')+'</div><button class="primary-action" id="submitStoreRating" type="button">'+(lang==='ar'?'إرسال التقييم':'Envoyer mon avis')+'</button></section><div class="store-view-actions"><button class="secondary-action" id="chatWithStore" data-chat-store="'+safeText(name)+'" type="button">'+(lang==='ar'?'تحدث مع صاحب المتجر':'Contacter la boutique')+'</button><button class="secondary-action" id="reportStoreBtn" type="button">'+(lang==='ar'?'الإبلاغ عن المتجر':'Signaler la boutique')+'</button><button class="primary-action" id="openStoreCart" type="button">'+(lang==='ar'?'سلة المتجر':'Panier')+' · '+count+'</button></div>');
  const chatButton=$('#chatWithStore');
  if(chatButton)chatButton.addEventListener('click',e=>{
   e.preventDefault();
@@ -330,14 +330,71 @@ async function openStore(name){
  $('[data-open-product]').forEach(btn=>btn.addEventListener('click',event=>{event.preventDefault();openProduct(name,btn.dataset.openProduct)}));
  $$('[data-add-product]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.addProduct,c=getCarts();c[name]=c[name]||{};c[name][id]=(c[name][id]||0)+1;saveCarts(c);btn.textContent='✓';const count=Object.values(c[name]).reduce((sum,q)=>sum+q,0);$('#openStoreCart').textContent=(lang==='ar'?'السلة':'Panier')+' · '+count;notice(lang==='ar'?'تمت الإضافة إلى السلة.':'Article ajouté au panier.')}));
  $('#openStoreCart').addEventListener('click',()=>openCart(name));$('#reportStoreBtn').addEventListener('click',()=>requireLogin(()=>openStoreReport(name)));
- let selectedRating=0;$$('[data-store-rating]').forEach(btn=>btn.addEventListener('click',()=>{selectedRating=Number(btn.dataset.storeRating);$$('[data-store-rating]').forEach(x=>x.classList.toggle('selected',Number(x.dataset.storeRating)<=selectedRating))}));
- $('#submitStoreRating').addEventListener('click',()=>{if(!selectedRating){notice(lang==='ar'?'اختر عدد النجوم أولاً.':'Choisissez une note.');return}requireLogin(async()=>{try{await window.DarnaAuth.saveStoreRating(name,selectedRating);notice(lang==='ar'?'شكراً على تقييمك.':'Merci pour votre avis.');const ratings=await window.DarnaAuth.listStoreRatings(name);renderStoreRatingSummary(ratings)}catch(error){notice((lang==='ar'?'تعذر حفظ التقييم: ':'Impossible d’enregistrer : ')+(error.message||''))}})});
- try{renderStoreRatingSummary(await window.DarnaAuth.listStoreRatings(name))}catch(error){$('#storeRatingSummary').textContent=lang==='ar'?'التقييمات غير متاحة حالياً.':'Avis indisponibles.'}
+ const ratingUser=window.DarnaAuth?.getUser?.()||null;
+  const isStoreOwner=!!ratingUser&&(String(store.ownerUid||'')===ratingUser.uid||String(name)===ratingUser.uid);
+  const ratingHint=$('#storeRatingHint'),ratingButtons=$$('[data-store-rating]'),submitRating=$('#submitStoreRating');
+  let selectedRating=0;
+  if(isStoreOwner){
+   ratingHint.textContent=lang==='ar'?'لا يمكنك تقييم متجرك الخاص.':'Vous ne pouvez pas évaluer votre propre boutique.';
+   ratingButtons.forEach(btn=>btn.disabled=true);submitRating.disabled=true;
+  }else if(!ratingUser){
+   ratingHint.textContent=lang==='ar'?'سجّل الدخول لتتمكن من تقييم هذا المتجر.':'Connectez-vous pour pouvoir évaluer cette boutique.';
+  }else{
+   ratingHint.textContent=lang==='ar'?'يمكنك تعديل تقييمك في أي وقت.':'Vous pouvez modifier votre note à tout moment.';
+  }
+  ratingButtons.forEach(btn=>btn.addEventListener('click',()=>{
+   if(isStoreOwner)return;
+   selectedRating=Number(btn.dataset.storeRating);
+   ratingButtons.forEach(item=>item.classList.toggle('selected',Number(item.dataset.storeRating)<=selectedRating));
+  }));
+  async function loadStoreRatings(){
+   const summary=$('#storeRatingSummary');if(!summary)return;
+   summary.textContent=lang==='ar'?'جاري تحميل التقييمات…':'Chargement des avis…';
+   try{
+    const ratings=await Promise.race([window.DarnaAuth.listStoreRatings(name),new Promise((_,reject)=>setTimeout(()=>reject(new Error('ratings-timeout')),10000))]);
+    if(!summary.isConnected||activeStore!==name)return;
+    renderStoreRatingSummary(Array.isArray(ratings)?ratings:[]);
+    if(ratingUser){
+     const ownRating=(ratings||[]).find(item=>item.id===ratingUser.uid);
+     if(ownRating&&Number.isInteger(Number(ownRating.stars))&&Number(ownRating.stars)>=1&&Number(ownRating.stars)<=5){
+      selectedRating=Number(ownRating.stars);
+      ratingButtons.forEach(item=>item.classList.toggle('selected',Number(item.dataset.storeRating)<=selectedRating));
+      if(ratingHint)ratingHint.textContent=lang==='ar'?'سبق أن قيّمت هذا المتجر، يمكنك تعديل تقييمك.':'Vous avez déjà évalué cette boutique. Vous pouvez modifier votre note.';
+     }
+    }
+   }catch(error){
+    console.error('DARNA store ratings loading:',name,error);
+    if(!summary.isConnected||activeStore!==name)return;
+    summary.textContent=lang==='ar'?'تعذر تحميل التقييمات.':'Impossible de charger les avis.';
+    const retry=document.createElement('button');retry.type='button';retry.className='secondary-action';retry.textContent=lang==='ar'?'إعادة المحاولة':'Réessayer';
+    retry.addEventListener('click',()=>loadStoreRatings());summary.append(' ',retry);
+   }
+  }
+  submitRating.addEventListener('click',()=>{
+   if(isStoreOwner)return;
+   if(!selectedRating){notice(lang==='ar'?'اختر عدد النجوم أولاً.':'Choisissez une note.');return}
+   requireLogin(async()=>{
+    const user=window.DarnaAuth?.getUser?.();
+    if(!user){notice(lang==='ar'?'سجّل الدخول أولاً.':'Connectez-vous pour continuer.');return}
+    if(String(store.ownerUid||'')===user.uid||String(name)===user.uid){notice(lang==='ar'?'لا يمكنك تقييم متجرك الخاص.':'Vous ne pouvez pas évaluer votre propre boutique.');return}
+    submitRating.disabled=true;
+    try{
+     await window.DarnaAuth.saveStoreRating(name,selectedRating);
+     notice(lang==='ar'?'شكراً على تقييمك.':'Merci pour votre avis.');
+     await loadStoreRatings();
+    }catch(error){
+     console.error('DARNA store rating save:',name,error);
+     const messages={'cannot-rate-own-store':lang==='ar'?'لا يمكنك تقييم متجرك الخاص.':'Vous ne pouvez pas évaluer votre propre boutique.','auth-required':lang==='ar'?'سجّل الدخول أولاً.':'Connectez-vous pour continuer.','permission-denied':lang==='ar'?'ليس لديك إذن لإرسال هذا التقييم. تحقق من قواعد Firebase المنشورة.':'Autorisation refusée. Vérifiez les règles Firebase publiées.'};
+     notice(messages[error.message]||(lang==='ar'?'تعذر حفظ التقييم: ':'Impossible d’enregistrer : ')+(error.message||''));
+    }finally{submitRating.disabled=false}
+   });
+  });
+  await loadStoreRatings();
 }
 window.DarnaOpenStore=(storeId)=>openStore(storeId);
 window.DarnaOpenProduct=async(storeId,productId)=>{storeId=String(storeId);productId=String(productId);try{if(!publicStores[storeId])publicStores[storeId]=await window.DarnaAuth.getPublicStore(storeId);if(!storeProducts[storeId])storeProducts[storeId]=await window.DarnaAuth.listProducts(storeId);if(!storeProducts[storeId].some(item=>String(item.id)===productId))storeProducts[storeId]=await window.DarnaAuth.listProducts(storeId);if(storeProducts[storeId].some(item=>String(item.id)===productId))openProduct(storeId,productId);else notice(lang==='ar'?'المنتج غير متاح حالياً.':'Produit indisponible.')}catch(error){console.warn('DARNA open product:',error);notice(lang==='ar'?'تعذر فتح المنتج حالياً.':'Impossible d’ouvrir ce produit.')}};
 function openStoreReport(storeId){const store=publicStores[storeId]||{};showView('<p class="eyebrow">DARNA MALL</p><h2 id="viewTitle">'+(lang==='ar'?'الإبلاغ عن متجر':'Signaler une boutique')+'</h2><p class="view-subtitle">'+safeText(store.store||storeId)+'</p><form id="storeReportForm" class="seller-form"><label>'+(lang==='ar'?'سبب البلاغ':'Motif du signalement')+'<select name="reason" required><option value="">'+(lang==='ar'?'اختر السبب':'Choisir un motif')+'</option><option value="fraud">'+(lang==='ar'?'احتيال أو تضليل':'Fraude ou tromperie')+'</option><option value="inappropriate">'+(lang==='ar'?'محتوى غير مناسب':'Contenu inapproprié')+'</option><option value="fake">'+(lang==='ar'?'متجر أو منتجات وهمية':'Boutique ou produits fictifs')+'</option><option value="other">'+(lang==='ar'?'سبب آخر':'Autre')+'</option></select></label><label>'+(lang==='ar'?'تفاصيل إضافية':'Détails complémentaires')+'<textarea name="details" maxlength="500"></textarea></label><button class="primary-action" type="submit">'+(lang==='ar'?'إرسال البلاغ':'Envoyer le signalement')+'</button></form>');$('#storeReportForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,d=new FormData(form),button=form.querySelector('button[type="submit"]');button.disabled=true;try{await window.DarnaAuth.reportStore(storeId,store.store||storeId,d.get('reason'),d.get('details'));notice(lang==='ar'?'تم إرسال البلاغ، شكراً لك.':'Signalement envoyé. Merci.');closeView()}catch(error){notice((lang==='ar'?'تعذر إرسال البلاغ: ':'Échec du signalement : ')+(error.message||''));button.disabled=false}})}
-function renderStoreRatingSummary(ratings){const host=$('#storeRatingSummary');if(!host)return;const count=ratings.length,avg=count?ratings.reduce((sum,x)=>sum+Number(x.stars||0),0)/count:0;host.innerHTML=count?'<span class="rating-stars">'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</span> <strong>'+avg.toFixed(1)+'/5</strong> · '+count+' '+(lang==='ar'?'تقييم':'avis'):(lang==='ar'?'لا توجد تقييمات بعد':'Aucun avis pour le moment')}
+function renderStoreRatingSummary(ratings){const host=$('#storeRatingSummary');if(!host)return;const valid=(Array.isArray(ratings)?ratings:[]).filter(item=>Number.isInteger(Number(item.stars))&&Number(item.stars)>=1&&Number(item.stars)<=5),count=valid.length,avg=count?valid.reduce((sum,x)=>sum+Number(x.stars),0)/count:0;host.textContent='';if(!count){host.textContent=lang==='ar'?'لا توجد تقييمات بعد':'Aucun avis pour le moment';return}const stars=document.createElement('span');stars.className='rating-stars';stars.textContent='★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg));const score=document.createElement('strong');score.textContent=' '+avg.toFixed(1)+'/5';host.append(stars,score,document.createTextNode(' · '+count+' '+(lang==='ar'?'تقييم':'avis')))}
 function openCart(name){
  const products=storeProducts[name]||[],cart=getCarts()[name]||{};let total=0;
  const rows=Object.entries(cart).filter(([i,q])=>q>0).map(([i,q])=>{const p=products.find(product=>String(product.id)===String(i));if(!p)return '';const lineTotal=productQuantityTotal(p,q),unitPrice=q?lineTotal/q:0;total+=lineTotal;return '<div class="cart-row"><div><strong>'+safeText(p.name)+'</strong><span>'+money(lineTotal)+' TND · '+q+' '+(lang==='ar'?'قطعة':'article(s)')+(productPromoLabel(p)?' · '+safeText(productPromoLabel(p)):'')+'</span></div><div class="cart-controls"><button data-qty="-1" data-index="'+safeText(i)+'" type="button">−</button><b>'+q+'</b><button data-qty="1" data-index="'+safeText(i)+'" type="button">＋</button></div></div>'}).join('');
