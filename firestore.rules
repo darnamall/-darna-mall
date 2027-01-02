@@ -53,7 +53,7 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
     function validProduct(data) {
-      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt','productKind','details','serves','preparationTime','sizes','promoType','packQuantity','packPrice','eventCategory','eventName','images'])
+      return data.keys().hasOnly(['name','price','unit','unitLabel','available','deliveryAvailable','deliveryFee','discountPercent','discountPrice','imageUrl','category','place','createdAt','updatedAt','productKind','details','serves','preparationTime','sizes','promoType','packQuantity','packPrice','eventCategory','eventName','images','brand','gtin'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 70
         && data.price is number && data.price > 0
         && data.unit in ['piece','kilo']
@@ -72,6 +72,8 @@ service cloud.firestore {
           && (data.images.size() < 4 || (data.images[3] is string && data.images[3].matches('https://res[.]cloudinary[.]com/.*')))
           && (data.images.size() < 5 || (data.images[4] is string && data.images[4].matches('https://res[.]cloudinary[.]com/.*')))))
         && data.category is string && data.category.size() <= 30
+        && (!data.keys().hasAny(['brand']) || (data.brand is string && data.brand.size() <= 80))
+        && (!data.keys().hasAny(['gtin']) || (data.gtin is string && data.gtin.matches('^(?:[0-9]{8}|[0-9]{12,14})$')))
         && data.place is string && data.place.size() <= 50
         && (!data.keys().hasAny(['productKind']) || (data.productKind is string && data.productKind.size() <= 40))
         && (!data.keys().hasAny(['details']) || (data.details is string && data.details.size() <= 500))
@@ -404,6 +406,21 @@ service cloud.firestore {
             && request.resource.data.replyUid == request.auth.uid
             && request.resource.data.replyAt is timestamp;
           allow delete: if signedIn() && (isStoreOwner(storeId) || isAdmin());
+        }
+        match /ratings/{userId} {
+          allow read: if isAdmin() || isStoreOwner(storeId)
+            || (exists(/databases/$(database)/documents/stores/$(storeId)) && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true);
+          allow create, update: if signedIn() && request.auth.uid == userId
+            && !isStoreOwner(storeId)
+            && exists(/databases/$(database)/documents/stores/$(storeId)/products/$(productId))
+            && get(/databases/$(database)/documents/stores/$(storeId)).data.published == true
+            && request.resource.data.keys().hasOnly(['authorUid','authorName','stars','createdAt','updatedAt'])
+            && request.resource.data.authorUid == userId
+            && request.resource.data.authorName is string && request.resource.data.authorName.size() > 0 && request.resource.data.authorName.size() <= 80
+            && request.resource.data.stars is int && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+            && request.resource.data.createdAt is timestamp
+            && request.resource.data.updatedAt is timestamp;
+          allow delete: if signedIn() && request.auth.uid == userId && !isStoreOwner(storeId);
         }
       }
     }
