@@ -2428,3 +2428,7 @@ body.view-open #viewLayer{z-index:70!important}
 .product-rating-input button:focus-visible{outline:3px solid var(--gold,#c9a45d);outline-offset:2px}
 body.dark-mode .product-rating-panel{background:#17251f;border-color:#34463c}
 body.dark-mode .product-rating-input button{background:#22352b;border-color:#34463c}
+
+.store-rating-hint{margin:6px 0;color:var(--muted,#68756d);font-size:12px;line-height:1.6}
+.store-rating-input button:disabled{opacity:.38;cursor:not-allowed}
+#submitStoreRating:disabled{opacity:.55;cursor:not-allowed}
